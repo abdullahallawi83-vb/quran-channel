@@ -652,7 +652,7 @@ def run_stats():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["daily", "single", "test", "stats", "check", "preview", "promote", "update_meta"])
+    p.add_argument("mode", choices=["daily", "single", "test", "stats", "check", "preview", "promote", "update_meta", "delete"])
     p.add_argument("--reciter", default="")
     p.add_argument("--surah", default="0")
     p.add_argument("--count", type=int, default=0)
@@ -666,6 +666,11 @@ if __name__ == "__main__":
             run_single(a.reciter, n, a.replace.lower() == "true")
     elif a.mode == "test":
         run_test(a.reciter)
+    elif a.mode == "delete":  # --reciter carries comma-separated video ids of failed uploads
+        yt = youtube.client()
+        for vid in [x for x in a.reciter.split(",") if x]:
+            youtube.delete_video(yt, vid)
+            log(f"deleted {vid}")
     elif a.mode == "update_meta":
         run_update_meta(a.reciter)
     elif a.mode == "promote":

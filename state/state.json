@@ -25,13 +25,7 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-002-Al-Baqarah.mp4"
     },
     "3": {
-     "attempts": 1,
-     "status": "uploaded",
-     "video_id": "kQGss67mlo8",
-     "at": "2026-12-02T17:40:16+00:00",
-     "error": null,
-     "duration": 4377,
-     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-003-Al-Imran.mp4"
+     "attempts": 1
     },
     "4": {
      "attempts": 1,
@@ -72,8 +66,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-02T17:49:30+00:00",
-  "text": "صناعة فيديو سورة الأنعام (الصورة، البسملة، الصوت، المؤثر)"
+  "at": "2026-12-02T17:55:27+00:00",
+  "text": "تنزيل تلاوة سورة آل عمران — ياسر الدوسري"
  },
  "delete_queue": []
 }

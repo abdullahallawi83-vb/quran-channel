@@ -58,12 +58,7 @@
    "basmala_end": 3.26
   }
  },
- "alerts": [
-  {
-   "at": "2026-12-02T16:44:55+00:00",
-   "msg": "yasser-aldosari: could not detect the basmala in Al-Fatihah; set basmala_end in config."
-  }
- ],
+ "alerts": [],
  "last_run": {
   "at": "2026-12-02T17:49:21+00:00",
   "mode": "single",

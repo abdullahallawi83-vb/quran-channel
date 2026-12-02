@@ -21,10 +21,23 @@
    "playlist_id": "PLciNoJ533u7g"
   }
  },
- "alerts": [],
+ "alerts": [
+  {
+   "at": "2026-12-02T16:44:55+00:00",
+   "msg": "yasser-aldosari: could not detect the basmala in Al-Fatihah; set basmala_end in config."
+  }
+ ],
  "last_run": {
   "at": "2026-12-02T16:38:09+00:00",
   "mode": "single",
   "published": 1
- }
+ },
+ "previews": [
+  {
+   "reciter": "yasser-aldosari",
+   "surah": 112,
+   "video_id": "acVZ6qa1ELM",
+   "at": "2026-12-02T16:45:14+00:00"
+  }
+ ]
 }

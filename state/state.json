@@ -16,7 +16,13 @@
      "replaced": "JhHx9xwwhng"
     },
     "2": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "DB4OYZCM-4E",
+     "at": "2026-12-02T17:35:21+00:00",
+     "error": null,
+     "duration": 7251,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-002-Al-Baqarah.mp4"
     }
    },
    "playlist_id": "PLciNoJ533u7g",
@@ -30,7 +36,7 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-02T16:38:09+00:00",
+  "at": "2026-12-02T17:35:46+00:00",
   "mode": "single",
   "published": 1
  },

@@ -682,6 +682,18 @@ if __name__ == "__main__":
     p.add_argument("--replace", default="false")
     a = p.parse_args()
     settings = load(SETTINGS, {})
+    _st = load(STATE, {})
+    if _st.get("delete_queue") and a.mode not in ("check",):
+        _yt = youtube.client()
+        for _vid in _st["delete_queue"]:
+            try:
+                youtube.delete_video(_yt, _vid)
+                log(f"deleted {_vid}")
+            except Exception as e:  # noqa: BLE001
+                log(f"delete {_vid}: {e}")
+        _st["delete_queue"] = []
+        save(STATE, _st)
+        commit("delete queue processed")
     if a.mode == "daily":
         run_daily(a.count or int(settings.get("daily_count", 5)), a.reciter or None)
     elif a.mode == "single":

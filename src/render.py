@@ -170,16 +170,58 @@ def _loudnorm_measure(path, target):
     return _json.loads(txt)
 
 
-def find_basmala_end(path, min_s=2.5, max_s=15.0):
-    """End of the first pause after the opening phrase (used to cut the basmala from Al-Fatihah)."""
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-t", str(max_s + 3), "-i", str(path),
-                        "-af", "silencedetect=noise=-35dB:d=0.35", "-f", "null", "-"], capture_output=True, text=True)
-    import re as _re
-    for start in _re.findall(r"silence_start: ([0-9.]+)", r.stderr):
-        t = float(start)
-        if min_s <= t <= max_s:
-            return t + 0.25
+def _envelope_db(path, seconds, sr=16000, hop=0.02):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-t", str(seconds), "-i", str(path), "-ac", "1", "-ar", str(sr),
+                          "-f", "s16le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768
+    n = int(sr * hop)
+    frames = x[: len(x) // n * n].reshape(-1, n)
+    return 20 * np.log10(np.sqrt((frames ** 2).mean(axis=1)) + 1e-6), hop
+
+
+def find_basmala_end(path, min_s=2.5, max_s=16.0):
+    """End of the first clear pause after the opening phrase, using a level-relative threshold
+    (works for quiet and loud recordings alike). Returns seconds or None."""
+    db, hop = _envelope_db(path, max_s + 2)
+    voiced = db[db > db.max() - 40]
+    if voiced.size == 0:
+        return None
+    floor = np.median(voiced) - 18
+    lo, hi = int(min_s / hop), min(len(db), int(max_s / hop))
+    best = None
+    i = lo
+    while i < hi:
+        if db[i] < floor:
+            j = i
+            while j < len(db) and db[j] < floor:
+                j += 1
+            gap = (j - i) * hop
+            if gap >= 0.25:
+                return round(i * hop + min(0.3, gap / 2), 3)
+            if best is None or gap > best[1]:
+                best = (i, gap)
+            i = j
+        else:
+            i += 1
+    if best and best[1] >= 0.12:
+        return round(best[0] * hop + best[1] / 2, 3)
     return None
+
+
+def basmala_similarity(surah, basmala, sr=16000):
+    """Max normalised cross-correlation of loudness envelopes between the basmala clip and the surah opening (0..1)."""
+    b, _ = _envelope_db(basmala, 15, sr)
+    dur = len(b) * 0.02
+    s_, _ = _envelope_db(surah, dur + 6, sr)
+    if len(s_) < len(b):
+        return 0.0
+    b = (b - b.mean()) / (b.std() + 1e-6)
+    best = 0.0
+    for k in range(0, len(s_) - len(b) + 1):
+        w = s_[k:k + len(b)]
+        w = (w - w.mean()) / (w.std() + 1e-6)
+        best = max(best, float((w * b).mean()))
+    return best
 
 
 def prepare_audio(src, out, prefix=None, target=-14):

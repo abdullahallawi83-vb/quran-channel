@@ -173,6 +173,7 @@ def basmala_clip(r, files, work, state):
     if 1 in files:
         fat = download(files[1], work / "basmala-src.mp3")
         end = float(r["basmala_end"]) if r.get("basmala_end") else render.find_basmala_end(fat)
+        log(f"basmala end for {r['id']}: {end}")
         if end:
             clip = render.cut(fat, work.parent / f"basmala-{r['id']}.wav", end)
             state["reciters"].setdefault(r["id"], {"surahs": {}})["basmala_end"] = round(end, 2)
@@ -185,6 +186,11 @@ def basmala_clip(r, files, work, state):
 def build_video(r, s, raw_audio, work, basmala=None):
     photo, theme = reciter_assets(r["id"])
     prefix = basmala if (basmala and r.get("add_basmala", True) and s["n"] not in (1, 9)) else None
+    if prefix:  # safety: skip if the recording already opens with the basmala
+        sim = render.basmala_similarity(raw_audio, prefix)
+        log(f"basmala similarity {s['n']:03d}: {sim:.2f}")
+        if sim >= 0.8:
+            prefix = None
     audio = render.prepare_audio(raw_audio, work / f"{s['n']:03d}.m4a", prefix)
     card = work / f"card-{s['n']:03d}.jpg"
     render.make_card(s["ar"], s["en"], r["name_ar"], r["name_en"], card, photo, theme)

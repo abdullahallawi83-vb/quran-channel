@@ -9,13 +9,11 @@
      "note": "uploaded manually before automation"
     },
     "112": {
-     "attempts": 1,
      "status": "uploaded",
-     "video_id": "JhHx9xwwhng",
-     "at": "2026-12-02T16:38:03+00:00",
+     "video_id": "0OFdnhjctLc",
+     "at": "2026-12-02T16:51:05+00:00",
      "error": null,
-     "duration": 11,
-     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-112-Al-Ikhlas.mp4"
+     "replaced": "JhHx9xwwhng"
     }
    },
    "playlist_id": "PLciNoJ533u7g",
@@ -33,18 +31,5 @@
   "mode": "single",
   "published": 1
  },
- "previews": [
-  {
-   "reciter": "yasser-aldosari",
-   "surah": 112,
-   "video_id": "0OFdnhjctLc",
-   "at": "2026-12-02T16:47:42+00:00"
-  },
-  {
-   "reciter": "yasser-aldosari",
-   "surah": 112,
-   "video_id": "acVZ6qa1ELM",
-   "at": "2026-12-02T16:45:14+00:00"
-  }
- ]
+ "previews": []
 }

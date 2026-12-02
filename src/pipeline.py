@@ -244,7 +244,7 @@ def publish_one(yt, r, n, state, settings, files):
         except Exception as e:  # noqa: BLE001
             if "invalid_grant" in str(e) or "invalid_client" in str(e):
                 entry["attempts"] -= 1
-                alert(state, "YouTube login rejected (invalid_grant/invalid_client). Re-create YT_REFRESH_TOKEN.")
+                alert(state, f"YouTube login rejected: {str(e)[:160]}")
                 save(STATE, state)
                 commit("auth failure")
                 raise SystemExit(1)
@@ -372,6 +372,16 @@ def run_test(rid):
     commit(f"rights test uploaded for {rid}")
 
 
+def run_check():
+    """Verify the three secrets work: prints the connected channel only."""
+    try:
+        ch = youtube.channel(youtube.client())
+    except Exception as e:  # noqa: BLE001
+        log(f"AUTH FAIL: {str(e)[:300]}")
+        sys.exit(1)
+    log(f"AUTH OK: channel = {ch['snippet']['title'] if ch else 'NO CHANNEL ON THIS ACCOUNT'}")
+
+
 def run_stats():
     state = load(STATE, {"reciters": {}})
     ids = [e["video_id"] for rs in state["reciters"].values() for e in rs.get("surahs", {}).values()
@@ -400,7 +410,7 @@ def run_stats():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["daily", "single", "test", "stats"])
+    p.add_argument("mode", choices=["daily", "single", "test", "stats", "check"])
     p.add_argument("--reciter", default="")
     p.add_argument("--surah", type=int, default=0)
     p.add_argument("--count", type=int, default=0)
@@ -412,5 +422,7 @@ if __name__ == "__main__":
         run_single(a.reciter, a.surah)
     elif a.mode == "test":
         run_test(a.reciter)
+    elif a.mode == "check":
+        run_check()
     else:
         run_stats()

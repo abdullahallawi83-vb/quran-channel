@@ -7,11 +7,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "daily | single | test | stats"
+        description: "daily | single | test | stats | check"
         required: true
         default: daily
         type: choice
-        options: [daily, single, test, stats]
+        options: [daily, single, test, stats, check]
       reciter:
         description: "reciter id (for single/test)"
         required: false

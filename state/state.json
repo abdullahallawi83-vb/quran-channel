@@ -34,7 +34,13 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-003-Al-Imran.mp4"
     },
     "4": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "-auJwbTzPIw",
+     "at": "2026-12-02T17:45:10+00:00",
+     "error": null,
+     "duration": 4424,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-004-An-Nisa.mp4"
     }
    },
    "playlist_id": "PLciNoJ533u7g",
@@ -48,7 +54,7 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-02T17:40:35+00:00",
+  "at": "2026-12-02T17:45:36+00:00",
   "mode": "single",
   "published": 1
  },

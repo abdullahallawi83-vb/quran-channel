@@ -7,9 +7,17 @@
      "video_id": "N__-M_ZISn4",
      "at": "2026-12-02T00:00:00+00:00",
      "note": "uploaded manually before automation"
+    },
+    "112": {
+     "attempts": 0
     }
    }
   }
  },
- "alerts": []
+ "alerts": [
+  {
+   "at": "2026-12-02T16:01:08+00:00",
+   "msg": "YouTube login rejected (invalid_grant/invalid_client). Re-create YT_REFRESH_TOKEN."
+  }
+ ]
 }

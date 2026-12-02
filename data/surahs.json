@@ -1,0 +1,800 @@
+[
+ {
+  "n": 1,
+  "ar": "الفاتحة",
+  "en": "Al-Fatihah",
+  "verses": 7,
+  "type": "meccan"
+ },
+ {
+  "n": 2,
+  "ar": "البقرة",
+  "en": "Al-Baqarah",
+  "verses": 286,
+  "type": "medinan"
+ },
+ {
+  "n": 3,
+  "ar": "آل عمران",
+  "en": "Aal-Imran",
+  "verses": 200,
+  "type": "medinan"
+ },
+ {
+  "n": 4,
+  "ar": "النساء",
+  "en": "An-Nisa",
+  "verses": 176,
+  "type": "medinan"
+ },
+ {
+  "n": 5,
+  "ar": "المائدة",
+  "en": "Al-Maidah",
+  "verses": 120,
+  "type": "medinan"
+ },
+ {
+  "n": 6,
+  "ar": "الأنعام",
+  "en": "Al-Anam",
+  "verses": 165,
+  "type": "meccan"
+ },
+ {
+  "n": 7,
+  "ar": "الأعراف",
+  "en": "Al-Araf",
+  "verses": 206,
+  "type": "meccan"
+ },
+ {
+  "n": 8,
+  "ar": "الأنفال",
+  "en": "Al-Anfal",
+  "verses": 75,
+  "type": "medinan"
+ },
+ {
+  "n": 9,
+  "ar": "التوبة",
+  "en": "At-Tawbah",
+  "verses": 129,
+  "type": "medinan"
+ },
+ {
+  "n": 10,
+  "ar": "يونس",
+  "en": "Yunus",
+  "verses": 109,
+  "type": "meccan"
+ },
+ {
+  "n": 11,
+  "ar": "هود",
+  "en": "Hud",
+  "verses": 123,
+  "type": "meccan"
+ },
+ {
+  "n": 12,
+  "ar": "يوسف",
+  "en": "Yusuf",
+  "verses": 111,
+  "type": "meccan"
+ },
+ {
+  "n": 13,
+  "ar": "الرعد",
+  "en": "Ar-Rad",
+  "verses": 43,
+  "type": "medinan"
+ },
+ {
+  "n": 14,
+  "ar": "إبراهيم",
+  "en": "Ibrahim",
+  "verses": 52,
+  "type": "meccan"
+ },
+ {
+  "n": 15,
+  "ar": "الحجر",
+  "en": "Al-Hijr",
+  "verses": 99,
+  "type": "meccan"
+ },
+ {
+  "n": 16,
+  "ar": "النحل",
+  "en": "An-Nahl",
+  "verses": 128,
+  "type": "meccan"
+ },
+ {
+  "n": 17,
+  "ar": "الإسراء",
+  "en": "Al-Isra",
+  "verses": 111,
+  "type": "meccan"
+ },
+ {
+  "n": 18,
+  "ar": "الكهف",
+  "en": "Al-Kahf",
+  "verses": 110,
+  "type": "meccan"
+ },
+ {
+  "n": 19,
+  "ar": "مريم",
+  "en": "Maryam",
+  "verses": 98,
+  "type": "meccan"
+ },
+ {
+  "n": 20,
+  "ar": "طه",
+  "en": "Taha",
+  "verses": 135,
+  "type": "meccan"
+ },
+ {
+  "n": 21,
+  "ar": "الأنبياء",
+  "en": "Al-Anbiya",
+  "verses": 112,
+  "type": "meccan"
+ },
+ {
+  "n": 22,
+  "ar": "الحج",
+  "en": "Al-Hajj",
+  "verses": 78,
+  "type": "medinan"
+ },
+ {
+  "n": 23,
+  "ar": "المؤمنون",
+  "en": "Al-Muminun",
+  "verses": 118,
+  "type": "meccan"
+ },
+ {
+  "n": 24,
+  "ar": "النور",
+  "en": "An-Nur",
+  "verses": 64,
+  "type": "medinan"
+ },
+ {
+  "n": 25,
+  "ar": "الفرقان",
+  "en": "Al-Furqan",
+  "verses": 77,
+  "type": "meccan"
+ },
+ {
+  "n": 26,
+  "ar": "الشعراء",
+  "en": "Ash-Shuara",
+  "verses": 227,
+  "type": "meccan"
+ },
+ {
+  "n": 27,
+  "ar": "النمل",
+  "en": "An-Naml",
+  "verses": 93,
+  "type": "meccan"
+ },
+ {
+  "n": 28,
+  "ar": "القصص",
+  "en": "Al-Qasas",
+  "verses": 88,
+  "type": "meccan"
+ },
+ {
+  "n": 29,
+  "ar": "العنكبوت",
+  "en": "Al-Ankabut",
+  "verses": 69,
+  "type": "meccan"
+ },
+ {
+  "n": 30,
+  "ar": "الروم",
+  "en": "Ar-Rum",
+  "verses": 60,
+  "type": "meccan"
+ },
+ {
+  "n": 31,
+  "ar": "لقمان",
+  "en": "Luqman",
+  "verses": 34,
+  "type": "meccan"
+ },
+ {
+  "n": 32,
+  "ar": "السجدة",
+  "en": "As-Sajdah",
+  "verses": 30,
+  "type": "meccan"
+ },
+ {
+  "n": 33,
+  "ar": "الأحزاب",
+  "en": "Al-Ahzab",
+  "verses": 73,
+  "type": "medinan"
+ },
+ {
+  "n": 34,
+  "ar": "سبأ",
+  "en": "Saba",
+  "verses": 54,
+  "type": "meccan"
+ },
+ {
+  "n": 35,
+  "ar": "فاطر",
+  "en": "Fatir",
+  "verses": 45,
+  "type": "meccan"
+ },
+ {
+  "n": 36,
+  "ar": "يس",
+  "en": "Ya-Sin",
+  "verses": 83,
+  "type": "meccan"
+ },
+ {
+  "n": 37,
+  "ar": "الصافات",
+  "en": "As-Saffat",
+  "verses": 182,
+  "type": "meccan"
+ },
+ {
+  "n": 38,
+  "ar": "ص",
+  "en": "Sad",
+  "verses": 88,
+  "type": "meccan"
+ },
+ {
+  "n": 39,
+  "ar": "الزمر",
+  "en": "Az-Zumar",
+  "verses": 75,
+  "type": "meccan"
+ },
+ {
+  "n": 40,
+  "ar": "غافر",
+  "en": "Ghafir",
+  "verses": 85,
+  "type": "meccan"
+ },
+ {
+  "n": 41,
+  "ar": "فصلت",
+  "en": "Fussilat",
+  "verses": 54,
+  "type": "meccan"
+ },
+ {
+  "n": 42,
+  "ar": "الشورى",
+  "en": "Ash-Shura",
+  "verses": 53,
+  "type": "meccan"
+ },
+ {
+  "n": 43,
+  "ar": "الزخرف",
+  "en": "Az-Zukhruf",
+  "verses": 89,
+  "type": "meccan"
+ },
+ {
+  "n": 44,
+  "ar": "الدخان",
+  "en": "Ad-Dukhan",
+  "verses": 59,
+  "type": "meccan"
+ },
+ {
+  "n": 45,
+  "ar": "الجاثية",
+  "en": "Al-Jathiyah",
+  "verses": 37,
+  "type": "meccan"
+ },
+ {
+  "n": 46,
+  "ar": "الأحقاف",
+  "en": "Al-Ahqaf",
+  "verses": 35,
+  "type": "meccan"
+ },
+ {
+  "n": 47,
+  "ar": "محمد",
+  "en": "Muhammad",
+  "verses": 38,
+  "type": "medinan"
+ },
+ {
+  "n": 48,
+  "ar": "الفتح",
+  "en": "Al-Fath",
+  "verses": 29,
+  "type": "medinan"
+ },
+ {
+  "n": 49,
+  "ar": "الحجرات",
+  "en": "Al-Hujurat",
+  "verses": 18,
+  "type": "medinan"
+ },
+ {
+  "n": 50,
+  "ar": "ق",
+  "en": "Qaf",
+  "verses": 45,
+  "type": "meccan"
+ },
+ {
+  "n": 51,
+  "ar": "الذاريات",
+  "en": "Adh-Dhariyat",
+  "verses": 60,
+  "type": "meccan"
+ },
+ {
+  "n": 52,
+  "ar": "الطور",
+  "en": "At-Tur",
+  "verses": 49,
+  "type": "meccan"
+ },
+ {
+  "n": 53,
+  "ar": "النجم",
+  "en": "An-Najm",
+  "verses": 62,
+  "type": "meccan"
+ },
+ {
+  "n": 54,
+  "ar": "القمر",
+  "en": "Al-Qamar",
+  "verses": 55,
+  "type": "meccan"
+ },
+ {
+  "n": 55,
+  "ar": "الرحمن",
+  "en": "Ar-Rahman",
+  "verses": 78,
+  "type": "medinan"
+ },
+ {
+  "n": 56,
+  "ar": "الواقعة",
+  "en": "Al-Waqiah",
+  "verses": 96,
+  "type": "meccan"
+ },
+ {
+  "n": 57,
+  "ar": "الحديد",
+  "en": "Al-Hadid",
+  "verses": 29,
+  "type": "medinan"
+ },
+ {
+  "n": 58,
+  "ar": "المجادلة",
+  "en": "Al-Mujadilah",
+  "verses": 22,
+  "type": "medinan"
+ },
+ {
+  "n": 59,
+  "ar": "الحشر",
+  "en": "Al-Hashr",
+  "verses": 24,
+  "type": "medinan"
+ },
+ {
+  "n": 60,
+  "ar": "الممتحنة",
+  "en": "Al-Mumtahanah",
+  "verses": 13,
+  "type": "medinan"
+ },
+ {
+  "n": 61,
+  "ar": "الصف",
+  "en": "As-Saff",
+  "verses": 14,
+  "type": "medinan"
+ },
+ {
+  "n": 62,
+  "ar": "الجمعة",
+  "en": "Al-Jumuah",
+  "verses": 11,
+  "type": "medinan"
+ },
+ {
+  "n": 63,
+  "ar": "المنافقون",
+  "en": "Al-Munafiqun",
+  "verses": 11,
+  "type": "medinan"
+ },
+ {
+  "n": 64,
+  "ar": "التغابن",
+  "en": "At-Taghabun",
+  "verses": 18,
+  "type": "medinan"
+ },
+ {
+  "n": 65,
+  "ar": "الطلاق",
+  "en": "At-Talaq",
+  "verses": 12,
+  "type": "medinan"
+ },
+ {
+  "n": 66,
+  "ar": "التحريم",
+  "en": "At-Tahrim",
+  "verses": 12,
+  "type": "medinan"
+ },
+ {
+  "n": 67,
+  "ar": "الملك",
+  "en": "Al-Mulk",
+  "verses": 30,
+  "type": "meccan"
+ },
+ {
+  "n": 68,
+  "ar": "القلم",
+  "en": "Al-Qalam",
+  "verses": 52,
+  "type": "meccan"
+ },
+ {
+  "n": 69,
+  "ar": "الحاقة",
+  "en": "Al-Haqqah",
+  "verses": 52,
+  "type": "meccan"
+ },
+ {
+  "n": 70,
+  "ar": "المعارج",
+  "en": "Al-Maarij",
+  "verses": 44,
+  "type": "meccan"
+ },
+ {
+  "n": 71,
+  "ar": "نوح",
+  "en": "Nuh",
+  "verses": 28,
+  "type": "meccan"
+ },
+ {
+  "n": 72,
+  "ar": "الجن",
+  "en": "Al-Jinn",
+  "verses": 28,
+  "type": "meccan"
+ },
+ {
+  "n": 73,
+  "ar": "المزمل",
+  "en": "Al-Muzzammil",
+  "verses": 20,
+  "type": "meccan"
+ },
+ {
+  "n": 74,
+  "ar": "المدثر",
+  "en": "Al-Muddaththir",
+  "verses": 56,
+  "type": "meccan"
+ },
+ {
+  "n": 75,
+  "ar": "القيامة",
+  "en": "Al-Qiyamah",
+  "verses": 40,
+  "type": "meccan"
+ },
+ {
+  "n": 76,
+  "ar": "الإنسان",
+  "en": "Al-Insan",
+  "verses": 31,
+  "type": "medinan"
+ },
+ {
+  "n": 77,
+  "ar": "المرسلات",
+  "en": "Al-Mursalat",
+  "verses": 50,
+  "type": "meccan"
+ },
+ {
+  "n": 78,
+  "ar": "النبأ",
+  "en": "An-Naba",
+  "verses": 40,
+  "type": "meccan"
+ },
+ {
+  "n": 79,
+  "ar": "النازعات",
+  "en": "An-Naziat",
+  "verses": 46,
+  "type": "meccan"
+ },
+ {
+  "n": 80,
+  "ar": "عبس",
+  "en": "Abasa",
+  "verses": 42,
+  "type": "meccan"
+ },
+ {
+  "n": 81,
+  "ar": "التكوير",
+  "en": "At-Takwir",
+  "verses": 29,
+  "type": "meccan"
+ },
+ {
+  "n": 82,
+  "ar": "الانفطار",
+  "en": "Al-Infitar",
+  "verses": 19,
+  "type": "meccan"
+ },
+ {
+  "n": 83,
+  "ar": "المطففين",
+  "en": "Al-Mutaffifin",
+  "verses": 36,
+  "type": "meccan"
+ },
+ {
+  "n": 84,
+  "ar": "الانشقاق",
+  "en": "Al-Inshiqaq",
+  "verses": 25,
+  "type": "meccan"
+ },
+ {
+  "n": 85,
+  "ar": "البروج",
+  "en": "Al-Buruj",
+  "verses": 22,
+  "type": "meccan"
+ },
+ {
+  "n": 86,
+  "ar": "الطارق",
+  "en": "At-Tariq",
+  "verses": 17,
+  "type": "meccan"
+ },
+ {
+  "n": 87,
+  "ar": "الأعلى",
+  "en": "Al-Ala",
+  "verses": 19,
+  "type": "meccan"
+ },
+ {
+  "n": 88,
+  "ar": "الغاشية",
+  "en": "Al-Ghashiyah",
+  "verses": 26,
+  "type": "meccan"
+ },
+ {
+  "n": 89,
+  "ar": "الفجر",
+  "en": "Al-Fajr",
+  "verses": 30,
+  "type": "meccan"
+ },
+ {
+  "n": 90,
+  "ar": "البلد",
+  "en": "Al-Balad",
+  "verses": 20,
+  "type": "meccan"
+ },
+ {
+  "n": 91,
+  "ar": "الشمس",
+  "en": "Ash-Shams",
+  "verses": 15,
+  "type": "meccan"
+ },
+ {
+  "n": 92,
+  "ar": "الليل",
+  "en": "Al-Layl",
+  "verses": 21,
+  "type": "meccan"
+ },
+ {
+  "n": 93,
+  "ar": "الضحى",
+  "en": "Ad-Duha",
+  "verses": 11,
+  "type": "meccan"
+ },
+ {
+  "n": 94,
+  "ar": "الشرح",
+  "en": "Ash-Sharh",
+  "verses": 8,
+  "type": "meccan"
+ },
+ {
+  "n": 95,
+  "ar": "التين",
+  "en": "At-Tin",
+  "verses": 8,
+  "type": "meccan"
+ },
+ {
+  "n": 96,
+  "ar": "العلق",
+  "en": "Al-Alaq",
+  "verses": 19,
+  "type": "meccan"
+ },
+ {
+  "n": 97,
+  "ar": "القدر",
+  "en": "Al-Qadr",
+  "verses": 5,
+  "type": "meccan"
+ },
+ {
+  "n": 98,
+  "ar": "البينة",
+  "en": "Al-Bayyinah",
+  "verses": 8,
+  "type": "medinan"
+ },
+ {
+  "n": 99,
+  "ar": "الزلزلة",
+  "en": "Az-Zalzalah",
+  "verses": 8,
+  "type": "medinan"
+ },
+ {
+  "n": 100,
+  "ar": "العاديات",
+  "en": "Al-Adiyat",
+  "verses": 11,
+  "type": "meccan"
+ },
+ {
+  "n": 101,
+  "ar": "القارعة",
+  "en": "Al-Qariah",
+  "verses": 11,
+  "type": "meccan"
+ },
+ {
+  "n": 102,
+  "ar": "التكاثر",
+  "en": "At-Takathur",
+  "verses": 8,
+  "type": "meccan"
+ },
+ {
+  "n": 103,
+  "ar": "العصر",
+  "en": "Al-Asr",
+  "verses": 3,
+  "type": "meccan"
+ },
+ {
+  "n": 104,
+  "ar": "الهمزة",
+  "en": "Al-Humazah",
+  "verses": 9,
+  "type": "meccan"
+ },
+ {
+  "n": 105,
+  "ar": "الفيل",
+  "en": "Al-Fil",
+  "verses": 5,
+  "type": "meccan"
+ },
+ {
+  "n": 106,
+  "ar": "قريش",
+  "en": "Quraysh",
+  "verses": 4,
+  "type": "meccan"
+ },
+ {
+  "n": 107,
+  "ar": "الماعون",
+  "en": "Al-Maun",
+  "verses": 7,
+  "type": "meccan"
+ },
+ {
+  "n": 108,
+  "ar": "الكوثر",
+  "en": "Al-Kawthar",
+  "verses": 3,
+  "type": "meccan"
+ },
+ {
+  "n": 109,
+  "ar": "الكافرون",
+  "en": "Al-Kafirun",
+  "verses": 6,
+  "type": "meccan"
+ },
+ {
+  "n": 110,
+  "ar": "النصر",
+  "en": "An-Nasr",
+  "verses": 3,
+  "type": "medinan"
+ },
+ {
+  "n": 111,
+  "ar": "المسد",
+  "en": "Al-Masad",
+  "verses": 5,
+  "type": "meccan"
+ },
+ {
+  "n": 112,
+  "ar": "الإخلاص",
+  "en": "Al-Ikhlas",
+  "verses": 4,
+  "type": "meccan"
+ },
+ {
+  "n": 113,
+  "ar": "الفلق",
+  "en": "Al-Falaq",
+  "verses": 5,
+  "type": "meccan"
+ },
+ {
+  "n": 114,
+  "ar": "الناس",
+  "en": "An-Nas",
+  "verses": 6,
+  "type": "meccan"
+ }
+]

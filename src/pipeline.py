@@ -1,0 +1,407 @@
+"""Quran channel pipeline.
+
+Modes:
+  daily   publish the next N surahs across approved reciters (N = settings.daily_count)
+  single  publish one surah for one reciter (--reciter, --surah)
+  test    rights check: upload the reciter's whole mushaf as 1-3 PRIVATE long videos
+  stats   refresh views/likes and video status for everything uploaded
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import render  # noqa: E402
+import youtube  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG = ROOT / "config" / "reciters.json"
+SETTINGS = ROOT / "config" / "settings.json"
+STATE = ROOT / "state" / "state.json"
+STATS = ROOT / "state" / "stats.json"
+SURAHS = {s["n"]: s for s in json.loads((ROOT / "data" / "surahs.json").read_text(encoding="utf-8"))}
+MAX_ATTEMPTS = 3
+TEST_PART_SECONDS = 11 * 3600  # YouTube max is 12h; keep margin
+RELEASE_LIMIT = 2 * 1024 ** 3 - 50 * 1024 ** 2
+
+
+def now():
+    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+
+
+def load(path, default):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+
+
+def save(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def log(msg):
+    print(f"[{now()}] {msg}", flush=True)
+
+
+def commit(msg):
+    """Persist state after every upload so a crash can never cause a duplicate upload."""
+    if not os.environ.get("GITHUB_ACTIONS"):
+        return
+    subprocess.run(["git", "add", "state"], cwd=ROOT, check=True)
+    if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode == 0:
+        return
+    subprocess.run(["git", "commit", "-m", msg], cwd=ROOT, check=True)
+    for _ in range(5):
+        if subprocess.run(["git", "push"], cwd=ROOT).returncode == 0:
+            return
+        subprocess.run(["git", "pull", "--rebase"], cwd=ROOT)
+        time.sleep(3)
+    raise RuntimeError("could not push state")
+
+
+def alert(state, msg):
+    state.setdefault("alerts", []).insert(0, {"at": now(), "msg": msg})
+    state["alerts"] = state["alerts"][:30]
+    log("ALERT " + msg)
+
+
+# ---------------------------------------------------------------- sources
+def archive_files(archive_id):
+    """Map surah number -> download URL from an archive.org item (any naming like 001.mp3, 001-Al-Fatihah.mp3)."""
+    with urllib.request.urlopen(f"https://archive.org/metadata/{urllib.parse.quote(archive_id)}", timeout=60) as r:
+        meta = json.load(r)
+    found = {}
+    for f in meta.get("files", []):
+        name = f.get("name", "")
+        if not name.lower().endswith(".mp3"):
+            continue
+        m = re.match(r"^(\d{3})(?!\d)", Path(name).name)
+        if not m:
+            continue
+        n = int(m.group(1))
+        if 1 <= n <= 114 and (n not in found or f.get("source") == "original"):
+            found[n] = f"https://archive.org/download/{urllib.parse.quote(archive_id)}/{urllib.parse.quote(name)}"
+    return found
+
+
+def download(url, dest):
+    for attempt in range(5):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "quran-channel/1.0"})
+            with urllib.request.urlopen(req, timeout=120) as r, open(dest, "wb") as f:
+                while chunk := r.read(1 << 20):
+                    f.write(chunk)
+            if Path(dest).stat().st_size < 10_000:
+                raise IOError("file too small")
+            render.audio_duration(dest)  # validates the file decodes
+            return dest
+        except Exception as e:  # noqa: BLE001
+            log(f"download retry {attempt + 1}: {e}")
+            time.sleep(5 * (attempt + 1))
+    raise RuntimeError(f"download failed: {url}")
+
+
+# ---------------------------------------------------------------- texts
+def reciter_assets(rid):
+    d = ROOT / "reciters" / rid
+    photo = next((p for p in (d / "photo.jpg", d / "photo.png") if p.exists()), None)
+    theme = next((p for p in (d / "theme.jpg", d / "theme.png") if p.exists()), None)
+    return photo, theme
+
+
+def playlist_title(r):
+    return f"القرآن الكريم كاملاً | الشيخ {r['name_ar']} - Full Quran | {r['name_en']}"
+
+
+def video_title(r, s):
+    t = f"سورة {s['ar']} | الشيخ {r['name_ar']} - Surah {s['en']} | {r['name_en']}"
+    return t if len(t) <= 100 else f"سورة {s['ar']} | الشيخ {r['name_ar']} - Surah {s['en']}"
+
+
+def video_description(r, s, playlist_id, settings):
+    kind = "مكية" if s["type"] == "meccan" else "مدنية"
+    kind_en = "Meccan" if s["type"] == "meccan" else "Medinan"
+    tag = lambda x: "#" + re.sub(r"\s+", "_", x.strip())  # noqa: E731
+    lines = [
+        f"سورة {s['ar']} بصوت الشيخ {r['name_ar']}",
+        f"رقم السورة: {s['n']} • عدد الآيات: {s['verses']} • {kind}",
+        "",
+        f"Surah {s['en']} recited by Sheikh {r['name_en']}",
+        f"Surah {s['n']} • {s['verses']} verses • {kind_en}",
+    ]
+    if playlist_id:
+        lines += ["", f"المصحف كاملاً بصوت الشيخ {r['name_ar']}:", f"https://www.youtube.com/playlist?list={playlist_id}"]
+    if settings.get("description_footer"):
+        lines += ["", settings["description_footer"]]
+    lines += ["", " ".join([tag("القرآن_الكريم"), tag(r["name_ar"]), tag("سورة " + s["ar"]), "#Quran"])]
+    return "\n".join(lines)
+
+
+def video_tags(r, s):
+    return ["القرآن الكريم", "قرآن", f"سورة {s['ar']}", r["name_ar"], f"الشيخ {r['name_ar']}",
+            "Quran", f"Surah {s['en']}", r["name_en"], "Quran recitation", "تلاوة"]
+
+
+# ---------------------------------------------------------------- build
+def build_video(r, s, audio, work):
+    photo, theme = reciter_assets(r["id"])
+    card = work / f"card-{s['n']:03d}.jpg"
+    render.make_card(s["ar"], s["en"], r["name_ar"], r["name_en"], card, photo, theme)
+    out = work / f"{r['id']}-{s['n']:03d}-{s['en']}.mp4"
+    if r.get("effect", True):
+        loop = work / f"loop-{s['n']:03d}.mp4"
+        render.make_loop(card, loop, float(r.get("density", 0.6)))
+        render.make_video(loop, audio, out)
+    else:
+        render.make_still_video(card, audio, out)
+    a, v = render.audio_duration(audio), render.audio_duration(out)
+    if abs(a - v) > 2.0:
+        raise RuntimeError(f"duration mismatch audio={a:.1f}s video={v:.1f}s")
+    return out, card
+
+
+def keep_copy(r, path):
+    """Downloadable copy as a GitHub Release asset (one release per reciter)."""
+    if not os.environ.get("GITHUB_ACTIONS") or not r.get("keep_copy", True):
+        return None
+    if path.stat().st_size > RELEASE_LIMIT:
+        log("copy skipped: file over 2GB release limit")
+        return None
+    tag = f"reciter-{r['id']}"
+    if subprocess.run(["gh", "release", "view", tag], cwd=ROOT, capture_output=True).returncode != 0:
+        subprocess.run(["gh", "release", "create", tag, "--title", f"{r['name_ar']} | {r['name_en']}",
+                        "--notes", "نسخ قابلة للتحميل من فيديوهات القناة"], cwd=ROOT, check=True)
+    subprocess.run(["gh", "release", "upload", tag, str(path), "--clobber"], cwd=ROOT, check=True)
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    return f"https://github.com/{repo}/releases/download/{tag}/{urllib.parse.quote(path.name)}"
+
+
+def publish_one(yt, r, n, state, settings, files):
+    rs = state["reciters"].setdefault(r["id"], {"surahs": {}})
+    entry = rs["surahs"].setdefault(str(n), {})
+    s = SURAHS[n]
+    if n not in files:
+        entry.update(status="missing", error="الملف غير موجود في المصدر", at=now())
+        return False
+    entry["attempts"] = entry.get("attempts", 0) + 1
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        try:
+            audio = download(files[n], work / f"{n:03d}.mp3")
+            out, card = build_video(r, s, audio, work)
+            if not rs.get("playlist_id"):
+                rs["playlist_id"] = youtube.ensure_playlist(
+                    yt, playlist_title(r), f"تلاوات الشيخ {r['name_ar']} لسور القرآن الكريم كاملة\n"
+                                           f"Full Quran recited by Sheikh {r['name_en']}")
+                commit(f"playlist for {r['id']}")
+            privacy = settings.get("privacy", "public")
+            resp = youtube.upload(yt, out, video_title(r, s), video_description(r, s, rs["playlist_id"], settings),
+                                  video_tags(r, s), privacy)
+            vid = resp["id"]
+            entry.update(status="uploaded", video_id=vid, at=now(), error=None,
+                         duration=round(render.audio_duration(audio)))
+            commit(f"{r['id']} {n:03d} uploaded {vid}")
+            got = resp.get("status", {}).get("privacyStatus")
+            if got != privacy:
+                alert(state, f"YouTube set {vid} to '{got}' instead of '{privacy}'. Uploads from this API project "
+                             "may be locked to private until the API audit is approved.")
+                state["locked_private"] = True
+            try:
+                youtube.set_thumbnail(yt, vid, card)
+            except Exception as e:  # noqa: BLE001
+                entry["thumb_error"] = str(e)[:200]
+            try:
+                youtube.add_to_playlist(yt, rs["playlist_id"], vid)
+            except Exception as e:  # noqa: BLE001
+                entry["playlist_error"] = str(e)[:200]
+            try:
+                entry["copy_url"] = keep_copy(r, out)
+            except Exception as e:  # noqa: BLE001
+                entry["copy_error"] = str(e)[:200]
+            commit(f"{r['id']} {n:03d} done")
+            log(f"OK {r['id']} {n:03d} -> https://youtu.be/{vid}")
+            return True
+        except youtube.QuotaExceeded:
+            entry["attempts"] -= 1
+            raise
+        except Exception as e:  # noqa: BLE001
+            if "invalid_grant" in str(e) or "invalid_client" in str(e):
+                entry["attempts"] -= 1
+                alert(state, "YouTube login rejected (invalid_grant/invalid_client). Re-create YT_REFRESH_TOKEN.")
+                save(STATE, state)
+                commit("auth failure")
+                raise SystemExit(1)
+            entry.update(status="error", error=str(e)[:300], at=now())
+            commit(f"{r['id']} {n:03d} error")
+            log(f"FAIL {r['id']} {n:03d}: {e}")
+            return False
+
+
+def next_surahs(r, state, order):
+    rs = state["reciters"].get(r["id"], {}).get("surahs", {})
+    for n in order:
+        e = rs.get(str(n), {})
+        if e.get("status") in ("uploaded", "missing"):
+            continue
+        if e.get("status") == "error" and e.get("attempts", 0) >= MAX_ATTEMPTS:
+            continue
+        yield n
+
+
+def run_daily(count, only=None):
+    cfg, settings, state = load(CONFIG, []), load(SETTINGS, {}), load(STATE, {"reciters": {}})
+    reciters = [r for r in cfg if r.get("status") == "approved" and (not only or r["id"] == only)]
+    if not reciters:
+        log("no approved reciters; nothing to publish")
+        return
+    order = settings.get("order") or list(range(1, 115))
+    yt = youtube.client()
+    queues = {r["id"]: next_surahs(r, state, order) for r in reciters}
+    sources = {}
+    done = fails = 0
+    try:
+        while done < count and queues:
+            for r in list(reciters):
+                if done >= count:
+                    break
+                n = next(queues.get(r["id"], iter(())), None)
+                if n is None:
+                    queues.pop(r["id"], None)
+                    reciters.remove(r)
+                    continue
+                if r["id"] not in sources:
+                    sources[r["id"]] = archive_files(r["archive_id"])
+                if publish_one(yt, r, n, state, settings, sources[r["id"]]):
+                    done, fails = done + 1, 0
+                else:
+                    fails += 1
+                    if fails >= 3:
+                        alert(state, "3 consecutive failures; stopping this run. Check the errors in the dashboard.")
+                        raise StopIteration
+            if not reciters:
+                break
+    except youtube.QuotaExceeded as e:
+        alert(state, f"YouTube quota reached ({e}); will continue next run.")
+    except StopIteration:
+        pass
+    state["last_run"] = {"at": now(), "mode": "daily", "published": done}
+    save(STATE, state)
+    commit(f"daily run: {done} published")
+
+
+def run_single(rid, n):
+    cfg, settings, state = load(CONFIG, []), load(SETTINGS, {}), load(STATE, {"reciters": {}})
+    r = next(x for x in cfg if x["id"] == rid)
+    yt = youtube.client()
+    ok = publish_one(yt, r, n, state, settings, archive_files(r["archive_id"]))
+    state["last_run"] = {"at": now(), "mode": "single", "published": int(ok)}
+    save(STATE, state)
+    commit(f"single {rid} {n:03d}")
+    if not ok:
+        sys.exit(1)
+
+
+def run_test(rid):
+    """Rights check: whole mushaf as long PRIVATE videos; review results in YouTube Studio > Content > Copyright."""
+    cfg, state = load(CONFIG, []), load(STATE, {"reciters": {}})
+    r = next(x for x in cfg if x["id"] == rid)
+    files = archive_files(r["archive_id"])
+    rs = state["reciters"].setdefault(rid, {"surahs": {}})
+    rs["source_count"] = len(files)
+    missing = [n for n in range(1, 115) if n not in files]
+    if missing:
+        alert(state, f"{rid}: source is missing surahs {missing}")
+    yt = youtube.client()
+    photo, theme = reciter_assets(rid)
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        parts, cur, cur_len = [], [], 0.0
+        for n in sorted(files):
+            a = download(files[n], work / f"{n:03d}.mp3")
+            d = render.audio_duration(a)
+            if cur and cur_len + d > TEST_PART_SECONDS:
+                parts.append(cur)
+                cur, cur_len = [], 0.0
+            cur.append((n, a))
+            cur_len += d
+        if cur:
+            parts.append(cur)
+        rs["tests"] = []
+        for i, part in enumerate(parts, 1):
+            lst = work / f"part{i}.txt"
+            lst.write_text("".join(f"file '{a}'\n" for _, a in part))
+            audio = work / f"part{i}.m4a"
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
+                            "-c:a", "aac", "-b:a", "96k", str(audio)], check=True)
+            card = work / f"test{i}.jpg"
+            first, last = SURAHS[part[0][0]], SURAHS[part[-1][0]]
+            render.make_card(f"{first['ar']} - {last['ar']}", "", r["name_ar"], r["name_en"], card, photo, theme)
+            video = work / f"test{i}.mp4"
+            render.make_still_video(card, audio, video, normalize=False)
+            title = f"[اختبار حقوق {i}/{len(parts)}] {r['name_ar']} {first['n']}-{last['n']}"
+            resp = youtube.upload(yt, video, title, "Private rights check. Do not publish.", [], "private")
+            rs["tests"].append({"part": i, "video_id": resp["id"], "from": first["n"], "to": last["n"], "at": now()})
+            save(STATE, state)
+            commit(f"test {rid} part {i}")
+            log(f"test part {i}: https://studio.youtube.com/video/{resp['id']}/copyright")
+    rs["test_done"] = now()
+    for x in cfg:
+        if x["id"] == rid and x.get("status") in (None, "new"):
+            x["status"] = "testing"
+    save(CONFIG, cfg)
+    save(STATE, state)
+    if os.environ.get("GITHUB_ACTIONS"):
+        subprocess.run(["git", "add", "config"], cwd=ROOT, check=True)
+    commit(f"rights test uploaded for {rid}")
+
+
+def run_stats():
+    state = load(STATE, {"reciters": {}})
+    ids = [e["video_id"] for rs in state["reciters"].values() for e in rs.get("surahs", {}).values()
+           if e.get("video_id")]
+    yt = youtube.client()
+    ch = youtube.channel(yt)
+    details = youtube.video_details(yt, ids) if ids else {}
+    stats = {
+        "updated": now(),
+        "channel": {
+            "title": ch["snippet"]["title"] if ch else None,
+            "subscribers": int(ch["statistics"].get("subscriberCount", 0)) if ch else 0,
+            "views": int(ch["statistics"].get("viewCount", 0)) if ch else 0,
+            "videos": int(ch["statistics"].get("videoCount", 0)) if ch else 0,
+        },
+        "videos": details,
+    }
+    for vid, d in details.items():
+        if d.get("blocked_in") or d.get("rejection"):
+            alert(state, f"video {vid}: restriction detected (blocked in {len(d['blocked_in'])} countries, "
+                         f"rejection={d.get('rejection')})")
+    save(STATS, stats)
+    save(STATE, state)
+    commit("stats refresh")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("mode", choices=["daily", "single", "test", "stats"])
+    p.add_argument("--reciter", default="")
+    p.add_argument("--surah", type=int, default=0)
+    p.add_argument("--count", type=int, default=0)
+    a = p.parse_args()
+    settings = load(SETTINGS, {})
+    if a.mode == "daily":
+        run_daily(a.count or int(settings.get("daily_count", 5)), a.reciter or None)
+    elif a.mode == "single":
+        run_single(a.reciter, a.surah)
+    elif a.mode == "test":
+        run_test(a.reciter)
+    else:
+        run_stats()

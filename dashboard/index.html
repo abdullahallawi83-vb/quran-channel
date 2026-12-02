@@ -81,6 +81,11 @@
   
 
   <section class="card">
+    <h2>ماذا يعمل النظام الآن</h2>
+    <div id="live" class="kpi" style="font-size:16px">...</div>
+  </section>
+
+  <section class="card">
     <div class="grid" id="kpis"></div>
     <div id="alerts"></div>
   </section>
@@ -135,9 +140,9 @@ async function gh(path, opts = {}) {
 const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), c => c.charCodeAt(0)));
 const b64enc = s => { const b = new TextEncoder().encode(s); let o = ""; b.forEach(x => o += String.fromCharCode(x)); return btoa(o); };
 async function readJSON(path, fallback) {
-  const r = await gh(`/contents/${path}?ref=${BRANCH}&t=${Date.now()}`);
-  if (r.status === 404) return [fallback, null];
-  const j = await r.json(); return [JSON.parse(b64dec(j.content)), j.sha];
+  const r = await fetch(`${RAW}/${path}?t=${Date.now()}`, { cache: "no-store" });
+  if (!r.ok) return [fallback, undefined];
+  return [await r.json(), undefined];
 }
 async function putFile(path, b64, message, sha) {
   if (!token()) { toast("أضف مفتاح GitHub أولاً"); toggle("tokenBox"); throw new Error("no token"); }
@@ -173,13 +178,9 @@ async function loadAll() {
     [[S.cfg, S.cfgSha], [S.settings, S.setSha], [S.state], [S.stats], [S.surahs]] = await Promise.all([
       readJSON("config/reciters.json", []), readJSON("config/settings.json", {}), readJSON("state/state.json", {}),
       readJSON("state/stats.json", {}), readJSON("data/surahs.json", [])]);
-    await Promise.all(S.cfg.map(async r => { try {
-      const l = await (await gh(`/contents/reciters/${r.id}?ref=${BRANCH}&t=${Date.now()}`)).json();
-      const imgs = Array.isArray(l) ? l.filter(f => /\.(jpe?g|png|webp)$/i.test(f.name)) : [];
-      const p = imgs.find(f => /^photo\./i.test(f.name)) || imgs.find(f => !/^theme\./i.test(f.name));
-      S.photos[r.id] = p ? p.download_url : ""; } catch { S.photos[r.id] = ""; } }));
+    S.cfg.forEach(r => { S.photos[r.id] = `${RAW}/reciters/${r.id}/photo.jpg?${Math.floor(Date.now() / 60000)}`; });
     if (!token()) $("tokenState").textContent = "عرض فقط";
-    renderKpis(); renderReciters(); renderTop(); loadRuns();
+    renderKpis(); renderReciters(); renderTop(); renderLive(null); loadRuns();
   } catch (e) { toast("خطأ في التحميل: " + e.message, 6000); }
 }
 
@@ -211,10 +212,10 @@ function renderReciters() {
       const tip = `${s.n}. ${s.ar}${e.error ? " — " + e.error : ""}${e.video_id ? " — " + ((vids[e.video_id] || {}).views || 0) + " مشاهدة" : ""}`;
       return `<a class="${cls}" title="${tip.replace(/"/g, "'")}" onclick="cellClick('${r.id}',${s.n})">${s.n}</a>`; }).join("");
     const st = r.status || "new";
-    const actions = `<button class="ghost" onclick="pickPhotoFor('${r.id}')">📷 ${S.photos[r.id] ? "تغيير الصورة" : "رفع صورة القارئ"}</button>
+    const actions = `<button class="ghost" onclick="pickPhotoFor('${r.id}')">📷 صورة القارئ</button>
       ${rs.playlist_id ? `<a class="btn ghost" target="_blank" href="https://www.youtube.com/playlist?list=${rs.playlist_id}">قائمة التشغيل</a>` : ""}`;
     return `<div class="kpi rec">
-      <img src="${S.photos[r.id] || ""}" onerror="this.style.opacity=.3">
+      <img src="${S.photos[r.id]}" onerror="this.removeAttribute('src');this.style.opacity=.25">
       <div>
         <div class="row" style="justify-content:space-between"><b style="font-size:18px">${r.name_ar} <span class="mute">${r.name_en}</span></b>
           <span class="badge b-${st}">${STATUS[st] || st}</span></div>
@@ -278,14 +279,28 @@ function renderTop() {
   if (S.stats.updated) $("top").insertAdjacentHTML("afterend", "");
 }
 
+function renderLive(runs) {
+  const nowS = S.state.now, last = S.state.last_run, run = (runs || [])[0];
+  let t;
+  if (run && run.status !== "completed") t = `⏳ يعمل الآن${nowS ? ": " + nowS.text : " (تجهيز بيئة التشغيل)"}`;
+  else if (nowS) t = `⏳ ${nowS.text}`;
+  else t = `✅ متوقف حتى النشر القادم (يومياً 5:43 مساءً بتوقيت مكة)` + (last ? ` — آخر تشغيل نشر ${last.published} فيديو` : "");
+  const st = Object.values(S.state.reciters || {}).flatMap(r => Object.entries(r.surahs || {}).map(([n, e]) => ({ n, ...e })))
+    .filter(e => e.at).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 5);
+  const sname = n => (S.surahs.find(x => x.n == n) || {}).ar || n;
+  $("live").innerHTML = `<b>${t}</b>` + (st.length ? `<div class="mute" style="margin-top:8px">آخر ما تم: ` +
+    st.map(e => e.video_id ? `<a href="https://youtu.be/${e.video_id}" target="_blank">${sname(e.n)} ✓</a>` : `${sname(e.n)} ${e.status === "error" ? "✗" : ""}`).join(" • ") + `</div>` : "");
+}
 async function loadRuns() {
   try {
-    const j = await (await gh(`/actions/workflows/${WF}/runs?per_page=8`)).json();
+    const j = await (await fetch(`${API}/actions/workflows/${WF}/runs?per_page=8`)).json();
+    if (!j.workflow_runs) throw new Error("سيتحدث خلال دقائق");
+    renderLive(j.workflow_runs);
     const icon = r => r.status !== "completed" ? "⏳ جاري" : r.conclusion === "success" ? "✅ نجح" : r.conclusion === "cancelled" ? "⏹ أُلغي" : "❌ فشل";
     $("runs").innerHTML = `<tr><th>الوقت</th><th>النوع</th><th>الحالة</th></tr>` + (j.workflow_runs || []).map(r =>
       `<tr><td>${new Date(r.created_at).toLocaleString("ar")}</td><td>${r.event === "schedule" ? "مجدول" : "يدوي"}</td>
        <td><a href="${r.html_url}" target="_blank">${icon(r)}</a></td></tr>`).join("");
-  } catch (e) { $("runs").innerHTML = `<tr><td class="mute">${e.message}</td></tr>`; }
+  } catch (e) { renderLive(null); $("runs").innerHTML = `<tr><td class="mute">${e.message}</td></tr>`; }
 }
 
 /* ---------- reciter form + live preview ---------- */
@@ -364,7 +379,7 @@ async function saveReciter() {
   resetForm();
 }
 
-loadAll(); setInterval(loadRuns, 30000);
+loadAll(); setInterval(loadAll, 90000);
 </script>
 </body>
 </html>

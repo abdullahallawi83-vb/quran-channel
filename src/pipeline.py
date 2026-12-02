@@ -69,6 +69,13 @@ def commit(msg):
     raise RuntimeError("could not push state")
 
 
+def progress(state, text):
+    """Live status shown on the dashboard ("what is the system doing now")."""
+    state["now"] = {"at": now(), "text": text} if text else None
+    save(STATE, state)
+    commit("status: " + (text or "idle"))
+
+
 def alert(state, msg):
     state.setdefault("alerts", []).insert(0, {"at": now(), "msg": msg})
     state["alerts"] = state["alerts"][:30]
@@ -340,8 +347,11 @@ def publish_one(yt, r, n, state, settings, files):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         try:
+            progress(state, f"تنزيل تلاوة سورة {s['ar']} — {r['name_ar']}")
             raw = download(files[n], work / f"{n:03d}.mp3")
+            progress(state, f"صناعة فيديو سورة {s['ar']} (الصورة، البسملة، الصوت، المؤثر)")
             out, card, audio = build_video(r, s, raw, work, basmala_clip(r, files, BASMALA_DIR, state))
+            progress(state, f"رفع سورة {s['ar']} إلى يوتيوب")
             if not rs.get("playlist_id"):
                 rs["playlist_id"] = youtube.ensure_playlist(
                     yt, playlist_title(r), f"تلاوات الشيخ {r['name_ar']} لسور القرآن الكريم كاملة\n"
@@ -441,6 +451,7 @@ def run_daily(count, only=None):
         alert(state, f"YouTube quota reached ({e}); will continue next run.")
     except StopIteration:
         pass
+    state["now"] = None
     state["last_run"] = {"at": now(), "mode": "daily", "published": done}
     save(STATE, state)
     commit(f"daily run: {done} published")

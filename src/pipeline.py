@@ -118,12 +118,15 @@ def reciter_assets(rid):
 
 
 def playlist_title(r):
-    return f"القرآن الكريم كاملاً | الشيخ {r['name_ar']} - Full Quran | {r['name_en']}"
+    return f"القرآن الكريم كاملاً الشيخ {r['name_ar']} - Full Quran – Sheikh {r['name_en']}"
 
 
-def video_title(r, s):
-    t = f"سورة {s['ar']} | الشيخ {r['name_ar']} - Surah {s['en']} | {r['name_en']}"
-    return t if len(t) <= 100 else f"سورة {s['ar']} | الشيخ {r['name_ar']} - Surah {s['en']}"
+def video_title(r, s, settings=None):
+    """Channel format: [prefix]سورة X الشيخ Y - Surah X – Sheikh Y"""
+    prefix = ((settings or {}).get("title_prefix") or "").strip()
+    prefix = prefix + " " if prefix else ""
+    t = f"{prefix}سورة {s['ar']} الشيخ {r['name_ar']} - Surah {s['en']} – Sheikh {r['name_en']}"
+    return t if len(t) <= 100 else f"{prefix}سورة {s['ar']} الشيخ {r['name_ar']} - Surah {s['en']}"
 
 
 def video_description(r, s, playlist_id, settings):
@@ -203,7 +206,7 @@ def publish_one(yt, r, n, state, settings, files):
                                            f"Full Quran recited by Sheikh {r['name_en']}")
                 commit(f"playlist for {r['id']}")
             privacy = settings.get("privacy", "public")
-            resp = youtube.upload(yt, out, video_title(r, s), video_description(r, s, rs["playlist_id"], settings),
+            resp = youtube.upload(yt, out, video_title(r, s, settings), video_description(r, s, rs["playlist_id"], settings),
                                   video_tags(r, s), privacy)
             vid = resp["id"]
             entry.update(status="uploaded", video_id=vid, at=now(), error=None,

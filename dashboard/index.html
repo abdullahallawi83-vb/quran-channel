@@ -123,6 +123,7 @@
     <div class="row">
       <label>عدد الفيديوهات يومياً<input id="sCount" type="number" min="1" max="50" style="width:90px"></label>
       <label>الخصوصية<select id="sPrivacy"><option value="public">عام</option><option value="unlisted">غير مدرج</option><option value="private">خاص</option></select></label>
+      <label>بادئة العنوان (اختياري)<input id="sPrefix" placeholder="مثال: ما تيسر من" style="width:150px"></label>
       <label style="flex:1;min-width:260px">سطر إضافي في الوصف<input id="sFooter"></label>
       <button onclick="saveSettings()">حفظ</button>
     </div>
@@ -262,9 +263,9 @@ async function setStatus(rid, status) {
 }
 
 function renderSettings() { $("sCount").value = S.settings.daily_count ?? 5; $("sPrivacy").value = S.settings.privacy || "public";
-  $("sFooter").value = S.settings.description_footer || ""; }
+  $("sFooter").value = S.settings.description_footer || ""; $("sPrefix").value = S.settings.title_prefix || ""; }
 async function saveSettings() {
-  S.settings = { ...S.settings, daily_count: +$("sCount").value || 5, privacy: $("sPrivacy").value, description_footer: $("sFooter").value };
+  S.settings = { ...S.settings, daily_count: +$("sCount").value || 5, privacy: $("sPrivacy").value, description_footer: $("sFooter").value, title_prefix: $("sPrefix").value.trim() };
   S.setSha = await putFile("config/settings.json", b64enc(JSON.stringify(S.settings, null, 1) + "\n"), "settings", S.setSha); toast("تم حفظ الإعدادات");
 }
 

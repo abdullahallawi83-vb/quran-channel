@@ -228,7 +228,8 @@ function renderReciters() {
       return `<a class="${cls}" title="${tip.replace(/"/g, "'")}" onclick="cellClick('${r.id}',${s.n})">${s.n}</a>`; }).join("");
     const st = r.status || "new";
     const actions = {
-      new: `<button class="warn" onclick="dispatch('test',{reciter:'${r.id}'})">1) تشغيل اختبار الحقوق</button>`,
+      new: `<button class="ok" onclick="setStatus('${r.id}','approved')">اعتماد وبدء النشر</button>
+            <button class="ghost" onclick="dispatch('test',{reciter:'${r.id}'})">اختبار الحقوق (اختياري)</button>`,
       testing: `${tests || '<span class="mute">جاري رفع فيديوهات الاختبار...</span>'}
                 <button class="ok" onclick="setStatus('${r.id}','approved')">2) النتيجة نظيفة: اعتماد القارئ</button>
                 <button class="ghost" onclick="dispatch('test',{reciter:'${r.id}'})">إعادة الاختبار</button>`,

@@ -25,7 +25,12 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-002-Al-Baqarah.mp4"
     },
     "3": {
-     "attempts": 2
+     "attempts": 2,
+     "status": "uploaded",
+     "video_id": "kQGss67mlo8",
+     "at": "2026-12-02T17:42:41Z",
+     "error": null,
+     "synced": true
     },
     "4": {
      "attempts": 1,
@@ -65,9 +70,6 @@
   "published": 1
  },
  "previews": [],
- "now": {
-  "at": "2026-12-02T20:54:55+00:00",
-  "text": "تنزيل تلاوة سورة آل عمران — ياسر الدوسري"
- },
+ "now": null,
  "delete_queue": []
 }

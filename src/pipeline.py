@@ -299,7 +299,7 @@ def basmala_clip(r, files, work, state):
 def build_video(r, s, raw_audio, work, basmala=None):
     photo, theme = reciter_assets(r["id"])
     prefix = basmala if (basmala and r.get("add_basmala", True) and s["n"] not in (1, 9)) else None
-    if prefix:  # safety: skip if the recording already opens with the basmala
+    if prefix and r.get("basmala_check"):  # optional: skip if the recording already opens with the basmala
         sim = render.basmala_similarity(raw_audio, prefix)
         log(f"basmala similarity {s['n']:03d}: {sim:.2f}")
         if sim >= 0.8:
@@ -654,7 +654,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("mode", choices=["daily", "single", "test", "stats", "check", "preview", "promote", "update_meta"])
     p.add_argument("--reciter", default="")
-    p.add_argument("--surah", type=int, default=0)
+    p.add_argument("--surah", default="0")
     p.add_argument("--count", type=int, default=0)
     p.add_argument("--replace", default="false")
     a = p.parse_args()
@@ -662,15 +662,16 @@ if __name__ == "__main__":
     if a.mode == "daily":
         run_daily(a.count or int(settings.get("daily_count", 5)), a.reciter or None)
     elif a.mode == "single":
-        run_single(a.reciter, a.surah, a.replace.lower() == "true")
+        for n in [int(x) for x in str(a.surah).split(",") if x.strip()]:
+            run_single(a.reciter, n, a.replace.lower() == "true")
     elif a.mode == "test":
         run_test(a.reciter)
     elif a.mode == "update_meta":
         run_update_meta(a.reciter)
     elif a.mode == "promote":
-        run_promote(a.reciter, a.surah)
+        run_promote(a.reciter, int(a.surah))
     elif a.mode == "preview":
-        run_preview(a.reciter, a.surah)
+        run_preview(a.reciter, int(a.surah))
     elif a.mode == "check":
         run_check()
     else:

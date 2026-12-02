@@ -109,7 +109,7 @@ def make_loop(card, out, rain=0.6):
     ff = subprocess.Popen([
         "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
         "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "28", "-pix_fmt", "yuv420p",
         "-g", str(n_frames), "-keyint_min", str(n_frames), "-movflags", "+faststart", str(out),
     ], stdin=subprocess.PIPE)
 

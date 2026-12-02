@@ -21,12 +21,7 @@
    "playlist_id": "PLciNoJ533u7g"
   }
  },
- "alerts": [
-  {
-   "at": "2026-12-02T16:01:08+00:00",
-   "msg": "YouTube login rejected (invalid_grant/invalid_client). Re-create YT_REFRESH_TOKEN."
-  }
- ],
+ "alerts": [],
  "last_run": {
   "at": "2026-12-02T16:38:09+00:00",
   "mode": "single",

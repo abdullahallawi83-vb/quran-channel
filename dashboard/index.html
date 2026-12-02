@@ -94,7 +94,7 @@
     <div class="row" style="justify-content:space-between">
       <h2>الحملات</h2>
       <span class="mute">القرّاء يُختارون تلقائياً بالتسلسل</span>
-      <button class="ok" onclick="publishNow()">▶ نشر دفعة الآن</button>
+      <button class="ok" id="pubBtn" style="display:none" onclick="publishNow()">▶ نشر دفعة الآن</button><span class="muted" id="autoNote">النشر تلقائي بالكامل · يستكمل النقص كل 4 ساعات</span>
       <input id="photoPick" type="file" accept="image/*" class="hide" onchange="uploadPhoto(event)">
     </div>
     <div id="reciters" class="grid" style="grid-template-columns:1fr"></div>
@@ -237,6 +237,7 @@ function renderQueue() {
   const next = QUEUE.filter(q => !done.some(d => d.includes(q) || q.includes(d)));
   $("queue").innerHTML = `<b>القرّاء القادمون بالترتيب:</b> ${next.join(" ← ")} ← ثم بقية 151 قارئاً`;
 }
+document.addEventListener("DOMContentLoaded",()=>{if(token()){const b=document.getElementById("pubBtn");if(b)b.style.display="";}});
 function cellClick(rid, n) {
   const e = (((S.state.reciters || {})[rid] || {}).surahs || {})[n] || {};
   if (e.video_id) window.open(`https://youtu.be/${e.video_id}`, "_blank");

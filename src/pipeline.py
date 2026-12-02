@@ -753,7 +753,23 @@ if __name__ == "__main__":
             run_sync()
         except Exception as e:  # noqa: BLE001
             log(f"sync skipped: {e}")
-        run_daily(a.count or int(settings.get("daily_count", 5)), a.reciter or None)
+        if a.count:
+            run_daily(a.count, a.reciter or None)
+        else:  # scheduled: top up to daily_count within a rolling 24h window
+            st = load(STATE, {"reciters": {}})
+            cut = dt.datetime.now(dt.timezone.utc).timestamp() - 86400
+            recent = 0
+            for rs in st.get("reciters", {}).values():
+                for e in rs.get("surahs", {}).values():
+                    try:
+                        if e.get("video_id") and dt.datetime.fromisoformat(e["at"].replace("Z", "+00:00")).timestamp() > cut:
+                            recent += 1
+                    except Exception:  # noqa: BLE001
+                        pass
+            left = int(settings.get("daily_count", 5)) - recent
+            log(f"published in last 24h: {recent}; remaining today: {max(left, 0)}")
+            if left > 0:
+                run_daily(left, a.reciter or None)
     elif a.mode == "single":
         for n in [int(x) for x in str(a.surah).split(",") if x.strip()]:
             run_single(a.reciter, n, a.replace.lower() == "true")

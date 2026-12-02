@@ -643,6 +643,39 @@ def run_audit(rid):
         run_single(rid, n, replace=True)
 
 
+def run_sync():
+    """Reconcile state with what is actually on the channel (fixes runs that stopped before saving)."""
+    cfg, state = load(CONFIG, []), load(STATE, {"reciters": {}})
+    yt = youtube.client()
+    vids = youtube.list_uploads(yt)
+    names = sorted(SURAHS.values(), key=lambda x: -len(x["ar"]))
+    found = {}
+    for v in vids:
+        if v["privacy"] == "private" or "اختبار" in v["title"] or "معاينة" in v["title"]:
+            continue
+        r = next((x for x in cfg if x["name_ar"] in v["title"]), None)
+        s = next((x for x in names if f"سورة {x['ar']} " in v["title"] + " "), None)
+        if r and s:
+            found.setdefault((r["id"], s["n"]), []).append(v)
+    fixed, dups = [], []
+    for (rid, n), lst in found.items():
+        lst.sort(key=lambda v: v["at"])
+        e = state["reciters"].setdefault(rid, {"surahs": {}})["surahs"].setdefault(str(n), {})
+        known = e.get("video_id")
+        if e.get("status") != "uploaded" or known not in [v["id"] for v in lst]:
+            keep = lst[-1]
+            e.update(status="uploaded", video_id=keep["id"], at=keep["at"], error=None, synced=True)
+            fixed.append(n)
+        if len(lst) > 1:
+            dups.append((n, [v["id"] for v in lst]))
+    state["now"] = None
+    if dups:
+        alert(state, "فيديوهات مكررة على القناة: " + "; ".join(f"سورة {SURAHS[n]['ar']}: {', '.join(i)}" for n, i in dups))
+    log(f"SYNC fixed={fixed} duplicates={dups}")
+    save(STATE, state)
+    commit("sync with channel")
+
+
 def run_check():
     """Verify the three secrets work: prints the connected channel only."""
     try:
@@ -686,7 +719,7 @@ def run_stats():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["daily", "single", "test", "stats", "check", "preview", "promote", "update_meta", "delete", "audit"])
+    p.add_argument("mode", choices=["daily", "single", "test", "stats", "check", "preview", "promote", "update_meta", "delete", "audit", "sync"])
     p.add_argument("--reciter", default="")
     p.add_argument("--surah", default="0")
     p.add_argument("--count", type=int, default=0)
@@ -694,7 +727,7 @@ if __name__ == "__main__":
     a = p.parse_args()
     settings = load(SETTINGS, {})
     _st = load(STATE, {})
-    if _st.get("delete_queue") and a.mode not in ("check",):
+    if _st.get("delete_queue") and a.mode not in ("check", "sync"):
         _yt = youtube.client()
         for _vid in _st["delete_queue"]:
             try:
@@ -706,12 +739,18 @@ if __name__ == "__main__":
         save(STATE, _st)
         commit("delete queue processed")
     if a.mode == "daily":
+        try:
+            run_sync()
+        except Exception as e:  # noqa: BLE001
+            log(f"sync skipped: {e}")
         run_daily(a.count or int(settings.get("daily_count", 5)), a.reciter or None)
     elif a.mode == "single":
         for n in [int(x) for x in str(a.surah).split(",") if x.strip()]:
             run_single(a.reciter, n, a.replace.lower() == "true")
     elif a.mode == "test":
         run_test(a.reciter)
+    elif a.mode == "sync":
+        run_sync()
     elif a.mode == "audit":
         run_audit(a.reciter)
     elif a.mode == "delete":  # --reciter carries comma-separated video ids of failed uploads

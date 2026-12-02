@@ -163,3 +163,18 @@ def set_privacy(yt, video_id, privacy):
     st["privacyStatus"] = privacy
     return _execute(yt.videos().update(part="status", body={"id": video_id, "status": {
         "privacyStatus": privacy, "selfDeclaredMadeForKids": False, "embeddable": st.get("embeddable", True)}}))
+
+
+def list_uploads(yt, limit=500):
+    ch = _execute(yt.channels().list(part="contentDetails", mine=True))["items"][0]
+    pl = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+    out, token = [], None
+    while len(out) < limit:
+        r = _execute(yt.playlistItems().list(part="snippet,status", playlistId=pl, maxResults=50, pageToken=token))
+        out += [{"id": i["snippet"]["resourceId"]["videoId"], "title": i["snippet"]["title"],
+                 "at": i["snippet"]["publishedAt"], "privacy": i.get("status", {}).get("privacyStatus")}
+                for i in r.get("items", [])]
+        token = r.get("nextPageToken")
+        if not token:
+            break
+    return out

@@ -311,19 +311,38 @@ function renderLive(runs) {
   let t;
   if (run && run.status !== "completed") t = `⏳ يعمل الآن${nowS ? ": " + nowS.text : " (تجهيز بيئة التشغيل)"}`;
   else if (nowS) t = `⏳ ${nowS.text}`;
-  else t = `✅ متوقف حتى النشر القادم (يومياً 5:43 مساءً بتوقيت مكة)` + (last ? ` — آخر تشغيل نشر ${last.published} فيديو` : "");
+  else if (last && last.stopped === "limit") t = `⛔ توقف: حد يوتيوب اليومي — يكمل تلقائياً في التشغيل القادم`;
+  else if (last && !last.published) t = `⏸ آخر تشغيل لم ينشر شيئاً — ينتظر التشغيل القادم`;
+  else t = `✅ متوقف حتى النشر القادم` + (last ? ` — آخر تشغيل نشر ${last.published} فيديو` + (last.stopped ? " ثم توقف عند حد يوتيوب" : "") : "");
   const st = Object.values(S.state.reciters || {}).flatMap(r => Object.entries(r.surahs || {}).map(([n, e]) => ({ n, ...e })))
     .filter(e => e.at).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 5);
   const sname = n => (S.surahs.find(x => x.n == n) || {}).ar || n;
   $("live").innerHTML = `<b>${t}</b>` + (st.length ? `<div class="mute" style="margin-top:8px">آخر ما تم: ` +
     st.map(e => e.video_id ? `<a href="https://youtu.be/${e.video_id}" target="_blank">${sname(e.n)} ✓</a>` : `${sname(e.n)} ${e.status === "error" ? "✗" : ""}`).join(" • ") + `</div>` : "");
 }
+// Outcome of a run: recorded by the pipeline (state.runs[run_id]); for older runs, inferred from limit alerts.
+function runResult(r) {
+  const rec = (S.state.runs || {})[r.id];
+  if (rec) return rec;
+  const a = Date.parse(r.created_at), b = Date.parse(r.updated_at) + 120000;
+  const hit = (S.state.alerts || []).some(x => x.msg.includes("حد الرفع") && Date.parse(x.at) >= a && Date.parse(x.at) <= b);
+  return hit ? { stopped: "limit", published: 0 } : null;
+}
 async function loadRuns() {
   try {
     const j = await (await fetch(`${API}/actions/workflows/${WF}/runs?per_page=8`)).json();
     if (!j.workflow_runs) throw new Error("سيتحدث خلال دقائق");
     renderLive(j.workflow_runs);
-    const icon = r => r.status !== "completed" ? "⏳ جاري" : r.conclusion === "success" ? "✅ نجح" : r.conclusion === "cancelled" ? "⏹ أُلغي" : "❌ فشل";
+    const icon = r => {
+      if (r.status !== "completed") return "⏳ جاري";
+      if (r.conclusion === "cancelled") return "⏹ أُلغي";
+      const x = runResult(r);
+      if (x && x.stopped === "limit") return "⛔ توقف: حد يوتيوب اليومي";
+      if (x && x.stopped === "limit_partial") return `✅ نشر ${x.published} ثم توقف (حد يوتيوب)`;
+      if (r.conclusion !== "success") return "❌ فشل";
+      if (x) return x.published ? `✅ نشر ${x.published}` : "⚪ لم يُنشر شيء";
+      return "✅ نجح";
+    };
     $("runs").innerHTML = `<tr><th>الوقت</th><th>النوع</th><th>الحالة</th></tr>` + (j.workflow_runs || []).map(r =>
       `<tr><td>${new Date(r.created_at).toLocaleString("ar")}</td><td>${r.event === "schedule" ? "مجدول" : "يدوي"}</td>
        <td><a href="${r.html_url}" target="_blank">${icon(r)}</a></td></tr>`).join("");

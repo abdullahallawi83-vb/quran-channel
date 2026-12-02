@@ -86,6 +86,27 @@ def progress(state, text):
     commit("status: " + (text or "idle"))
 
 
+LIMIT_MARK = "حد الرفع"
+
+
+def record_run(start, mode):
+    """Store this run's real outcome so the dashboard can tell 'published' from 'stopped by YouTube limit'."""
+    st = load(STATE, {"reciters": {}})
+    pub = sum(1 for rs in st.get("reciters", {}).values() for e in rs.get("surahs", {}).values()
+              if e.get("video_id") and e.get("status") == "uploaded" and (e.get("at") or "") >= start)
+    limit = any(a.get("at", "") >= start and LIMIT_MARK in a.get("msg", "") for a in st.get("alerts", []))
+    rec = {"at": now(), "mode": mode, "published": pub, "stopped": "limit" if limit and not pub else ("limit_partial" if limit else None)}
+    st["last_run"] = rec
+    rid = os.environ.get("GITHUB_RUN_ID")
+    if rid:
+        runs = st.setdefault("runs", {})
+        runs[rid] = rec
+        for k in sorted(runs, key=lambda k: runs[k]["at"])[:-40]:
+            runs.pop(k)
+    save(STATE, st)
+    commit(f"run result: {pub} published" + (" (YouTube daily limit)" if limit else ""))
+
+
 def alert(state, msg):
     state.setdefault("alerts", []).insert(0, {"at": now(), "msg": msg})
     state["alerts"] = state["alerts"][:30]
@@ -495,6 +516,7 @@ def _run_single(rid, n, replace=False):
         ok = publish_one(yt, r, n, state, settings, source_files(r))
     except youtube.QuotaExceeded:
         ok = False
+        alert(state, "وصلت القناة لحد الرفع اليومي في يوتيوب؛ يكمل النظام تلقائياً في التشغيل القادم.")
     if not ok and old_id and not state["reciters"][rid]["surahs"].get(str(n), {}).get("video_id"):
         state["reciters"][rid]["surahs"][str(n)] = old  # keep old record so it isn't treated as missing
         save(STATE, state)
@@ -734,7 +756,7 @@ def run_stats():
     commit("stats refresh")
 
 
-if __name__ == "__main__":
+def _cli():
     p = argparse.ArgumentParser()
     p.add_argument("mode", choices=["daily", "single", "test", "stats", "check", "preview", "promote", "update_meta", "delete", "audit", "sync"])
     p.add_argument("--reciter", default="")
@@ -742,6 +764,15 @@ if __name__ == "__main__":
     p.add_argument("--count", type=int, default=0)
     p.add_argument("--replace", default="false")
     a = p.parse_args()
+    _start = now()
+    try:
+        _main(a)
+    finally:
+        if a.mode in ("daily", "single"):
+            record_run(_start, a.mode)
+
+
+def _main(a):
     settings = load(SETTINGS, {})
     _st = load(STATE, {})
     if _st.get("delete_queue") and a.mode not in ("check", "sync"):
@@ -812,3 +843,7 @@ if __name__ == "__main__":
         run_check()
     else:
         run_stats()
+
+
+if __name__ == "__main__":
+    _cli()

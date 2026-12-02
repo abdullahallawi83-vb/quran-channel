@@ -81,7 +81,13 @@
 <main>
   <section id="tokenBox" class="card hide">
     <h2>مفتاح GitHub (للتحكم من اللوحة)</h2>
-    <p class="mute">يُحفظ في هذا المتصفح فقط. بدونه تعرض اللوحة البيانات ولا تستطيع التشغيل أو التعديل.</p>
+    <p class="mute">مطلوب مرة واحدة لتتمكن من بدء الحملات ورفع الصور. يُحفظ في هذا المتصفح فقط.</p>
+    <ol class="mute" style="margin:0 0 12px;padding-inline-start:18px">
+      <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">صفحة إنشاء المفتاح</a></li>
+      <li>Repository access ← Only select repositories ← <b>quran-channel</b></li>
+      <li>Permissions ← <b>Actions</b>: Read and write، و <b>Contents</b>: Read and write</li>
+      <li>Generate token، ثم الصقه هنا واضغط حفظ</li>
+    </ol>
     <div class="row">
       <input id="tokenInput" type="password" placeholder="github_pat_..." style="flex:1;min-width:260px">
       <button onclick="saveToken()">حفظ</button>
@@ -96,18 +102,18 @@
 
   <section class="card">
     <div class="row" style="justify-content:space-between">
-      <h2>القرّاء</h2>
+      <h2>الحملات</h2>
       <div class="row">
         <button onclick="dispatch('daily')">نشر دفعة اليوم الآن</button>
         <button class="ghost" onclick="dispatch('stats')">تحديث الإحصائيات</button>
-        <button class="ghost" onclick="toggle('addBox')">+ إضافة قارئ</button>
+        <button class="ok" onclick="resetForm();toggle('addBox')">+ حملة قارئ جديد</button>
       </div>
     </div>
     <div id="reciters" class="grid" style="grid-template-columns:1fr"></div>
   </section>
 
   <section id="addBox" class="card hide">
-    <h2 id="formTitle">إضافة قارئ</h2>
+    <h2 id="formTitle">حملة قارئ جديد</h2>
     <div class="two">
       <div style="display:grid;gap:10px">
         <label>الاسم بالعربي<input id="fAr" placeholder="ياسر الدوسري" oninput="preview()"></label>
@@ -156,7 +162,7 @@ const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}`;
 let S = { photos: {}, cfg: [], cfgSha: null, settings: {}, setSha: null, state: {}, stats: {}, surahs: [] };
 let form = { editing: null, photo: null, theme: null, photoImg: null, themeImg: null };
-const STATUS = { new: "جديد", testing: "قيد اختبار الحقوق", approved: "معتمد - ينشر يومياً", paused: "متوقف" };
+const STATUS = { new: "جاهز للبدء", testing: "قيد اختبار الحقوق", approved: "حملة نشطة • ينشر يومياً", paused: "الحملة متوقفة" };
 
 const $ = id => document.getElementById(id);
 const toggle = id => $(id).classList.toggle("hide");
@@ -247,15 +253,15 @@ function renderReciters() {
       return `<a class="${cls}" title="${tip.replace(/"/g, "'")}" onclick="cellClick('${r.id}',${s.n})">${s.n}</a>`; }).join("");
     const st = r.status || "new";
     const actions = {
-      new: `<button class="ok" onclick="setStatus('${r.id}','approved')">اعتماد وبدء النشر</button>
+      new: `<button class="ok" onclick="setStatus('${r.id}','approved')">▶ ابدأ الحملة</button>
             <button class="ghost" onclick="dispatch('test',{reciter:'${r.id}'})">اختبار الحقوق (اختياري)</button>`,
       testing: `${tests || '<span class="mute">جاري رفع فيديوهات الاختبار...</span>'}
                 <button class="ok" onclick="setStatus('${r.id}','approved')">2) النتيجة نظيفة: اعتماد القارئ</button>
                 <button class="ghost" onclick="dispatch('test',{reciter:'${r.id}'})">إعادة الاختبار</button>`,
-      approved: `<button class="ghost" onclick="setStatus('${r.id}','paused')">إيقاف مؤقت</button>
+      approved: `<button class="ghost" onclick="setStatus('${r.id}','paused')">⏸ إيقاف الحملة</button>
                  ${rs.playlist_id ? `<a class="btn" target="_blank" href="https://www.youtube.com/playlist?list=${rs.playlist_id}">قائمة التشغيل</a>` : ""}
                  <a class="btn ghost" target="_blank" href="https://github.com/${OWNER}/${REPO}/releases/tag/reciter-${r.id}">التحميلات</a>`,
-      paused: `<button class="ok" onclick="setStatus('${r.id}','approved')">استئناف</button>`,
+      paused: `<button class="ok" onclick="setStatus('${r.id}','approved')">▶ استئناف الحملة</button>`,
     }[st] || "";
     return `<div class="kpi rec">
       <img src="${S.photos[r.id] || ""}" onerror="this.style.opacity=.3">
@@ -361,7 +367,7 @@ async function checkArchive() {
 function resetForm() { form = { editing: null, photo: null, theme: null, photoImg: null, themeImg: null };
   ["fAr", "fEn", "fArchive"].forEach(i => $(i).value = ""); $("fPhoto").value = ""; $("fTheme").value = "";
   $("fEffect").checked = true; $("fCopy").checked = true; $("fDensity").value = .6; $("fArchive").disabled = false;
-  $("formTitle").textContent = "إضافة قارئ"; $("archiveResult").textContent = ""; $("addBox").classList.add("hide"); }
+  $("formTitle").textContent = "حملة قارئ جديد"; $("archiveResult").textContent = ""; $("addBox").classList.add("hide"); }
 
 async function editReciter(rid) {
   const r = S.cfg.find(x => x.id === rid); resetForm(); form.editing = rid;
@@ -391,6 +397,7 @@ async function saveReciter() {
   } catch (e) { toast("فشل الحفظ: " + e.message, 6000); }
 }
 
+if (!token()) $("tokenBox").classList.remove("hide");
 loadAll(); setInterval(loadRuns, 30000);
 </script>
 </body>

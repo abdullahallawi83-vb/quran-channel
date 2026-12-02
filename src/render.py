@@ -145,22 +145,69 @@ def make_video(loop, audio, out):
     dur = audio_duration(audio)
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", str(loop), "-i", str(audio),
-        "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-        "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k",
+        "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "copy",
         "-t", f"{dur:.3f}", "-movflags", "+faststart", str(out),
     ], check=True)
 
 
-def make_still_video(card, audio, out, normalize=True):
-    """No-effect version: still image, 1 fps."""
+def make_still_video(card, audio, out, normalize=False):
+    """No-effect version: still image, 1 fps. Audio is expected to be prepared already (prepare_audio)."""
     dur = audio_duration(audio)
-    af = ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11"] if normalize else []
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", "1", "-i", str(card), "-i", str(audio),
         "-c:v", "libx264", "-tune", "stillimage", "-preset", "veryfast", "-pix_fmt", "yuv420p",
-        *af, "-c:a", "aac", "-b:a", "192k",
+        "-c:a", "aac", "-b:a", "192k",
         "-t", f"{dur:.3f}", "-movflags", "+faststart", str(out),
     ], check=True)
+
+
+def _loudnorm_measure(path, target):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af",
+                        f"loudnorm=I={target}:TP=-1.0:LRA=11:print_format=json", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    txt = r.stderr[r.stderr.rfind("{"):r.stderr.rfind("}") + 1]
+    import json as _json
+    return _json.loads(txt)
+
+
+def find_basmala_end(path, min_s=2.5, max_s=15.0):
+    """End of the first pause after the opening phrase (used to cut the basmala from Al-Fatihah)."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-t", str(max_s + 3), "-i", str(path),
+                        "-af", "silencedetect=noise=-35dB:d=0.35", "-f", "null", "-"], capture_output=True, text=True)
+    import re as _re
+    for start in _re.findall(r"silence_start: ([0-9.]+)", r.stderr):
+        t = float(start)
+        if min_s <= t <= max_s:
+            return t + 0.25
+    return None
+
+
+def prepare_audio(src, out, prefix=None, target=-14):
+    """[optional basmala prefix] + recitation, two-pass loudness normalisation to YouTube level, AAC 192k."""
+    tmp = Path(out).with_suffix(".joined.wav")
+    if prefix:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(prefix), "-i", str(src), "-filter_complex",
+                        "[0:a]aresample=44100,aformat=channel_layouts=stereo[a0];"
+                        "[1:a]aresample=44100,aformat=channel_layouts=stereo[a1];"
+                        "[a0][a1]concat=n=2:v=0:a=1[a]", "-map", "[a]", str(tmp)], check=True)
+    else:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-ar", "44100", "-ac", "2", str(tmp)],
+                       check=True)
+    m = _loudnorm_measure(tmp, target)
+    af = (f"loudnorm=I={target}:TP=-1.0:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+          f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:"
+          f"linear=true,aresample=44100")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp), "-af", af, "-c:a", "aac", "-b:a", "192k",
+                    str(out)], check=True)
+    tmp.unlink(missing_ok=True)
+    return out
+
+
+def cut(src, out, end):
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-t", f"{end:.3f}",
+                    "-af", "afade=t=out:st=%.3f:d=0.15" % max(0, end - 0.15), "-ar", "44100", "-ac", "2", str(out)],
+                   check=True)
+    return out
 
 
 if __name__ == "__main__":

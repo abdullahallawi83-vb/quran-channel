@@ -32,6 +32,8 @@ SURAHS = {s["n"]: s for s in json.loads((ROOT / "data" / "surahs.json").read_tex
 MAX_ATTEMPTS = 3
 TEST_PART_SECONDS = 11 * 3600  # YouTube max is 12h; keep margin
 RELEASE_LIMIT = 2 * 1024 ** 3 - 50 * 1024 ** 2
+BASMALA_DIR = Path(tempfile.mkdtemp(prefix="basmala-")) / "w"
+BASMALA_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def now():
@@ -160,8 +162,30 @@ def video_tags(r, s):
 
 
 # ---------------------------------------------------------------- build
-def build_video(r, s, audio, work):
+_BASMALA = {}
+
+
+def basmala_clip(r, files, work, state):
+    """Cut the basmala from this reciter's Al-Fatihah (verse 1) once per run."""
+    if r["id"] in _BASMALA:
+        return _BASMALA[r["id"]]
+    clip = None
+    if 1 in files:
+        fat = download(files[1], work / "basmala-src.mp3")
+        end = float(r["basmala_end"]) if r.get("basmala_end") else render.find_basmala_end(fat)
+        if end:
+            clip = render.cut(fat, work.parent / f"basmala-{r['id']}.wav", end)
+            state["reciters"].setdefault(r["id"], {"surahs": {}})["basmala_end"] = round(end, 2)
+        else:
+            alert(state, f"{r['id']}: could not detect the basmala in Al-Fatihah; set basmala_end in config.")
+    _BASMALA[r["id"]] = clip
+    return clip
+
+
+def build_video(r, s, raw_audio, work, basmala=None):
     photo, theme = reciter_assets(r["id"])
+    prefix = basmala if (basmala and r.get("add_basmala", True) and s["n"] not in (1, 9)) else None
+    audio = render.prepare_audio(raw_audio, work / f"{s['n']:03d}.m4a", prefix)
     card = work / f"card-{s['n']:03d}.jpg"
     render.make_card(s["ar"], s["en"], r["name_ar"], r["name_en"], card, photo, theme)
     out = work / f"{r['id']}-{s['n']:03d}-{s['en']}.mp4"
@@ -174,7 +198,7 @@ def build_video(r, s, audio, work):
     a, v = render.audio_duration(audio), render.audio_duration(out)
     if abs(a - v) > 2.0:
         raise RuntimeError(f"duration mismatch audio={a:.1f}s video={v:.1f}s")
-    return out, card
+    return out, card, audio
 
 
 def keep_copy(r, path):
@@ -204,8 +228,8 @@ def publish_one(yt, r, n, state, settings, files):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         try:
-            audio = download(files[n], work / f"{n:03d}.mp3")
-            out, card = build_video(r, s, audio, work)
+            raw = download(files[n], work / f"{n:03d}.mp3")
+            out, card, audio = build_video(r, s, raw, work, basmala_clip(r, files, BASMALA_DIR, state))
             if not rs.get("playlist_id"):
                 rs["playlist_id"] = youtube.ensure_playlist(
                     yt, playlist_title(r), f"تلاوات الشيخ {r['name_ar']} لسور القرآن الكريم كاملة\n"
@@ -306,11 +330,24 @@ def run_daily(count, only=None):
     commit(f"daily run: {done} published")
 
 
-def run_single(rid, n):
+def run_single(rid, n, replace=False):
     cfg, settings, state = load(CONFIG, []), load(SETTINGS, {}), load(STATE, {"reciters": {}})
     r = next(x for x in cfg if x["id"] == rid)
     yt = youtube.client()
+    old = state["reciters"].get(rid, {}).get("surahs", {}).get(str(n), {})
+    if old.get("video_id") and not replace:
+        log(f"{rid} {n:03d} already uploaded as {old['video_id']}; use replace to re-publish")
+        return
+    old_id = old.get("video_id")
+    if old_id:
+        state["reciters"][rid]["surahs"][str(n)] = {}
     ok = publish_one(yt, r, n, state, settings, archive_files(r["archive_id"]))
+    if ok and old_id:
+        try:
+            youtube.delete_video(yt, old_id)
+            log(f"deleted previous version {old_id}")
+        except Exception as e:  # noqa: BLE001
+            alert(state, f"new version uploaded but old video {old_id} could not be deleted: {str(e)[:120]}")
     state["last_run"] = {"at": now(), "mode": "single", "published": int(ok)}
     save(STATE, state)
     commit(f"single {rid} {n:03d}")
@@ -414,12 +451,13 @@ if __name__ == "__main__":
     p.add_argument("--reciter", default="")
     p.add_argument("--surah", type=int, default=0)
     p.add_argument("--count", type=int, default=0)
+    p.add_argument("--replace", default="false")
     a = p.parse_args()
     settings = load(SETTINGS, {})
     if a.mode == "daily":
         run_daily(a.count or int(settings.get("daily_count", 5)), a.reciter or None)
     elif a.mode == "single":
-        run_single(a.reciter, a.surah)
+        run_single(a.reciter, a.surah, a.replace.lower() == "true")
     elif a.mode == "test":
         run_test(a.reciter)
     elif a.mode == "check":

@@ -134,3 +134,7 @@ def video_details(yt, ids):
                 "blocked_in": it.get("contentDetails", {}).get("regionRestriction", {}).get("blocked", []),
             }
     return out
+
+
+def delete_video(yt, video_id):
+    return _execute(yt.videos().delete(id=video_id))

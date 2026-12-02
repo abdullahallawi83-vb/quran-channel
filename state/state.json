@@ -9,9 +9,16 @@
      "note": "uploaded manually before automation"
     },
     "112": {
-     "attempts": 0
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "JhHx9xwwhng",
+     "at": "2026-12-02T16:38:03+00:00",
+     "error": null,
+     "duration": 11,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-112-Al-Ikhlas.mp4"
     }
-   }
+   },
+   "playlist_id": "PLciNoJ533u7g"
   }
  },
  "alerts": [
@@ -19,5 +26,10 @@
    "at": "2026-12-02T16:01:08+00:00",
    "msg": "YouTube login rejected (invalid_grant/invalid_client). Re-create YT_REFRESH_TOKEN."
   }
- ]
+ ],
+ "last_run": {
+  "at": "2026-12-02T16:38:09+00:00",
+  "mode": "single",
+  "published": 1
+ }
 }

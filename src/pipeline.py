@@ -450,7 +450,7 @@ def run_daily(count, only=None):
             if not reciters:
                 break
     except youtube.QuotaExceeded as e:
-        alert(state, f"YouTube quota reached ({e}); will continue next run.")
+        alert(state, f"وصلت القناة لحد الرفع اليومي في يوتيوب ({e})؛ يكمل النظام تلقائياً في التشغيل القادم.")
     except StopIteration:
         pass
     state["now"] = None
@@ -460,6 +460,17 @@ def run_daily(count, only=None):
 
 
 def run_single(rid, n, replace=False):
+    try:
+        _run_single(rid, n, replace)
+    except youtube.QuotaExceeded:
+        st = load(STATE, {"reciters": {}})
+        st["now"] = None
+        alert(st, "وصلت القناة لحد الرفع اليومي في يوتيوب؛ أعد المحاولة غداً.")
+        save(STATE, st)
+        commit("upload limit reached")
+
+
+def _run_single(rid, n, replace=False):
     cfg, settings, state = load(CONFIG, []), load(SETTINGS, {}), load(STATE, {"reciters": {}})
     r = next(x for x in cfg if x["id"] == rid)
     yt = youtube.client()

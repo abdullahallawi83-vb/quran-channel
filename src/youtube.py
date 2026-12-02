@@ -42,8 +42,10 @@ def _reason(err: HttpError) -> str:
 
 
 def _check_quota(err: HttpError):
-    if _reason(err) in {"quotaExceeded", "uploadLimitExceeded", "dailyLimitExceeded", "rateLimitExceeded"}:
-        raise QuotaExceeded(_reason(err)) from err
+    text = str(err)
+    if _reason(err) in {"quotaExceeded", "uploadLimitExceeded", "dailyLimitExceeded", "rateLimitExceeded"} or \
+            "exceeded the number of videos" in text or "uploadLimitExceeded" in text or "quotaExceeded" in text:
+        raise QuotaExceeded("YouTube daily upload limit reached") from err
 
 
 def _execute(request, tries=5):

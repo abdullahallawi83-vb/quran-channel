@@ -94,6 +94,70 @@ def archive_files(archive_id):
     return found
 
 
+PRIORITY = ["ياسر الدوسري", "ماهر المعيقلي", "عبدالرحمن السديس", "سعود الشريم", "مشاري العفاسي",
+            "عبدالباسط عبدالصمد", "محمد صديق المنشاوي", "محمود خليل الحصري", "سعد الغامدي", "أحمد العجمي",
+            "ناصر القطامي", "إدريس أبكر", "بندر بليلة", "عبدالله الجهني", "فارس عباد", "هاني الرفاعي",
+            "خالد الجليل", "منصور السالمي", "عبدالله الموسى", "محمد اللحيدان"]
+
+
+def _get_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "quran-channel/1.0"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)
+
+
+def mp3quran_candidates():
+    """Hafs murattal complete mushafs from mp3quran.net, priority names first, then the rest in API order."""
+    ar = _get_json("https://www.mp3quran.net/api/v3/reciters?language=ar")["reciters"]
+    en = {x["id"]: x["name"] for x in _get_json("https://www.mp3quran.net/api/v3/reciters?language=eng")["reciters"]}
+    out = []
+    for rec in ar:
+        for m in rec.get("moshaf", []):
+            if m.get("rewaya_id") == 1 and "مرتل" in m.get("name", "") and int(m.get("surah_total", 0)) == 114:
+                out.append({"mp3q_id": rec["id"], "name_ar": rec["name"].strip(), "name_en": en.get(rec["id"], "").strip(),
+                            "server": m["server"], "surah_list": m["surah_list"]})
+                break
+    rank = lambda c: next((i for i, p in enumerate(PRIORITY) if p in c["name_ar"]), len(PRIORITY))  # noqa: E731
+    return sorted(out, key=rank)
+
+
+def source_files(r):
+    if r.get("source") == "mp3quran":
+        return {int(n): f"{r['server']}{int(n):03d}.mp3" for n in str(r["surah_list"]).split(",") if n.strip()}
+    return archive_files(r["archive_id"])
+
+
+def remaining(r, state):
+    return next(next_surahs(r, state, list(range(1, 115))), None) is not None
+
+
+def auto_queue(cfg, state, settings):
+    """Keep exactly one active campaign: when the active reciter is finished, start the next one automatically."""
+    if not settings.get("auto_queue", True):
+        return cfg
+    active = [r for r in cfg if r.get("status") == "approved" and remaining(r, state)]
+    if active:
+        return cfg
+    for r in cfg:
+        if r.get("status") == "approved":
+            r["status"] = "complete"
+    waiting = [r for r in cfg if r.get("status") in (None, "new")]
+    if waiting:
+        waiting[0]["status"] = "approved"
+        alert(state, f"بدأت حملة {waiting[0]['name_ar']} تلقائياً")
+        return cfg
+    names = {r["name_ar"] for r in cfg}
+    for c in mp3quran_candidates():
+        if any(c["name_ar"] in n or n in c["name_ar"] for n in names):
+            continue
+        cfg.append({"id": f"mp3q-{c['mp3q_id']}", "name_ar": c["name_ar"], "name_en": c["name_en"] or c["name_ar"],
+                    "source": "mp3quran", "server": c["server"], "surah_list": c["surah_list"],
+                    "status": "approved", "effect": True, "density": 0.6, "keep_copy": True})
+        alert(state, f"بدأت حملة {c['name_ar']} تلقائياً")
+        break
+    return cfg
+
+
 def download(url, dest):
     for attempt in range(5):
         try:
@@ -339,6 +403,10 @@ def next_surahs(r, state, order):
 
 def run_daily(count, only=None):
     cfg, settings, state = load(CONFIG, []), load(SETTINGS, {}), load(STATE, {"reciters": {}})
+    cfg = auto_queue(cfg, state, settings)
+    save(CONFIG, cfg)
+    if os.environ.get("GITHUB_ACTIONS"):
+        subprocess.run(["git", "add", "config"], cwd=ROOT)
     reciters = [r for r in cfg if r.get("status") == "approved" and (not only or r["id"] == only)]
     if not reciters:
         log("no approved reciters; nothing to publish")
@@ -359,7 +427,7 @@ def run_daily(count, only=None):
                     reciters.remove(r)
                     continue
                 if r["id"] not in sources:
-                    sources[r["id"]] = archive_files(r["archive_id"])
+                    sources[r["id"]] = source_files(r)
                 if publish_one(yt, r, n, state, settings, sources[r["id"]]):
                     done, fails = done + 1, 0
                 else:
@@ -389,7 +457,7 @@ def run_single(rid, n, replace=False):
     old_id = old.get("video_id")
     if old_id:
         state["reciters"][rid]["surahs"][str(n)] = {}
-    ok = publish_one(yt, r, n, state, settings, archive_files(r["archive_id"]))
+    ok = publish_one(yt, r, n, state, settings, source_files(r))
     if ok and old_id:
         try:
             youtube.delete_video(yt, old_id)
@@ -407,7 +475,7 @@ def run_test(rid):
     """Rights check: whole mushaf as long PRIVATE videos; review results in YouTube Studio > Content > Copyright."""
     cfg, state = load(CONFIG, []), load(STATE, {"reciters": {}})
     r = next(x for x in cfg if x["id"] == rid)
-    files = archive_files(r["archive_id"])
+    files = source_files(r)
     rs = state["reciters"].setdefault(rid, {"surahs": {}})
     rs["source_count"] = len(files)
     missing = [n for n in range(1, 115) if n not in files]
@@ -461,7 +529,7 @@ def run_preview(rid, n):
     """Comparison copy: full production pipeline, uploaded UNLISTED, no playlist, state of the surah untouched."""
     cfg, settings, state = load(CONFIG, []), load(SETTINGS, {}), load(STATE, {"reciters": {}})
     r = next(x for x in cfg if x["id"] == rid)
-    files = archive_files(r["archive_id"])
+    files = source_files(r)
     yt = youtube.client()
     s = SURAHS[n]
     with tempfile.TemporaryDirectory() as tmp:
@@ -538,6 +606,11 @@ def run_check():
         log(f"AUTH FAIL: {str(e)[:300]}")
         sys.exit(1)
     log(f"AUTH OK: channel = {ch['snippet']['title'] if ch else 'NO CHANNEL ON THIS ACCOUNT'}")
+    try:
+        c = mp3quran_candidates()
+        log(f"QUEUE OK: {len(c)} reciters available; next: {', '.join(x['name_ar'] for x in c[:6])}")
+    except Exception as e:  # noqa: BLE001
+        log(f"QUEUE FAIL: {e}")
 
 
 def run_stats():

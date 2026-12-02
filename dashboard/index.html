@@ -88,53 +88,15 @@
   <section class="card">
     <div class="row" style="justify-content:space-between">
       <h2>الحملات</h2>
-      <div class="row">
-        <button onclick="dispatch('daily')">نشر دفعة اليوم الآن</button>
-        <button class="ghost" onclick="dispatch('stats')">تحديث الإحصائيات</button>
-        <button class="ok" onclick="resetForm();toggle('addBox')">+ حملة قارئ جديد</button>
-      </div>
+      <span class="mute">القرّاء يُختارون تلقائياً بالتسلسل • 5 فيديوهات يومياً</span>
+      <input id="photoPick" type="file" accept="image/*" class="hide" onchange="uploadPhoto(event)">
     </div>
     <div id="reciters" class="grid" style="grid-template-columns:1fr"></div>
   </section>
 
-  <section id="addBox" class="card hide">
-    <h2 id="formTitle">حملة قارئ جديد</h2>
-    <div class="two">
-      <div style="display:grid;gap:10px">
-        <label>الاسم بالعربي<input id="fAr" placeholder="ياسر الدوسري" oninput="preview()"></label>
-        <label>الاسم بالإنجليزي<input id="fEn" placeholder="Yasser Al-Dosari"></label>
-        <label>الصفة (عربي، اختياري)<input id="fBioAr" placeholder="إمام وخطيب المسجد الحرام"></label>
-        <label>الصفة (إنجليزي، اختياري)<input id="fBioEn" placeholder="Imam of Masjid Al-Haram in Makkah"></label>
-        <label>معرّف المجموعة على archive.org
-          <div class="row"><input id="fArchive" placeholder="Yasser_Aldosari_MP3_Quran" style="flex:1">
-          <button class="ghost" onclick="checkArchive()">فحص</button></div>
-          <span id="archiveResult" class="mute"></span></label>
-        <label>صورة القارئ (للمعاينة هنا، وتُرفع بالسحب في صفحة GitHub)<input id="fPhoto" type="file" accept="image/*" onchange="pickPhoto(event)"></label>
-        <label>ثيم خاص (اختياري، وإلا يُستخدم الافتراضي)<input id="fTheme" type="file" accept="image/*" onchange="pickTheme(event)"></label>
-        <div class="row">
-          <label class="row" style="color:var(--text);display:flex"><input id="fEffect" type="checkbox" checked> مؤثر القطرات</label>
-          <label>الكثافة <input id="fDensity" type="range" min="0.2" max="1.2" step="0.1" value="0.6"></label>
-          <label class="row" style="color:var(--text);display:flex"><input id="fCopy" type="checkbox" checked> حفظ نسخة للتحميل</label>
-        </div>
-        <label>سورة المعاينة<select id="fSurah" onchange="preview()"></select></label>
-        <div class="row"><button class="ok" onclick="saveReciter()">حفظ ← GitHub</button>
-          <button class="ghost" onclick="resetForm()">إلغاء</button></div>
-      </div>
-      <div><canvas id="cv" width="1920" height="1080"></canvas>
-        <p class="mute">معاينة البطاقة كما ستظهر في الفيديو (المؤثر يُضاف عند التوليد).</p></div>
-    </div>
-  </section>
+  
 
-  <section class="card">
-    <h2>الإعدادات</h2>
-    <div class="row">
-      <label>عدد الفيديوهات يومياً<input id="sCount" type="number" min="1" max="50" style="width:90px"></label>
-      <label>الخصوصية<select id="sPrivacy"><option value="public">عام</option><option value="unlisted">غير مدرج</option><option value="private">خاص</option></select></label>
-      <label>بادئة العنوان (اختياري)<input id="sPrefix" placeholder="مثال: ما تيسر من" style="width:150px"></label>
-      <label style="flex:1;min-width:260px">سطر إضافي في الوصف<input id="sFooter"></label>
-      <button onclick="saveSettings()">حفظ</button>
-    </div>
-  </section>
+  
 
   <section class="two">
     <div class="card"><h2>أعلى الفيديوهات مشاهدة</h2><table id="top"></table></div>
@@ -149,7 +111,7 @@ const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}`;
 let S = { photos: {}, cfg: [], cfgSha: null, settings: {}, setSha: null, state: {}, stats: {}, surahs: [] };
 let form = { editing: null, photo: null, theme: null, photoImg: null, themeImg: null };
-const STATUS = { new: "جاهز للبدء", testing: "قيد اختبار الحقوق", approved: "حملة نشطة • ينشر يومياً", paused: "الحملة متوقفة" };
+const STATUS = { new: "في الانتظار", testing: "قيد اختبار الحقوق", approved: "الحملة النشطة • ينشر يومياً", paused: "متوقفة", complete: "مكتملة ✓" };
 
 const $ = id => document.getElementById(id);
 const toggle = id => $(id).classList.toggle("hide");
@@ -217,8 +179,7 @@ async function loadAll() {
       const p = imgs.find(f => /^photo\./i.test(f.name)) || imgs.find(f => !/^theme\./i.test(f.name));
       S.photos[r.id] = p ? p.download_url : ""; } catch { S.photos[r.id] = ""; } }));
     if (!token()) $("tokenState").textContent = "عرض فقط";
-    renderKpis(); renderReciters(); renderSettings(); renderTop(); loadRuns();
-    if (!$("fSurah").options.length) $("fSurah").innerHTML = S.surahs.map(s => `<option value="${s.n}">${s.n}. ${s.ar}</option>`).join("");
+    renderKpis(); renderReciters(); renderTop(); loadRuns();
   } catch (e) { toast("خطأ في التحميل: " + e.message, 6000); }
 }
 
@@ -250,25 +211,16 @@ function renderReciters() {
       const tip = `${s.n}. ${s.ar}${e.error ? " — " + e.error : ""}${e.video_id ? " — " + ((vids[e.video_id] || {}).views || 0) + " مشاهدة" : ""}`;
       return `<a class="${cls}" title="${tip.replace(/"/g, "'")}" onclick="cellClick('${r.id}',${s.n})">${s.n}</a>`; }).join("");
     const st = r.status || "new";
-    const actions = {
-      new: `<button class="ok" onclick="setStatus('${r.id}','approved')">▶ ابدأ الحملة</button>
-            <button class="ghost" onclick="dispatch('test',{reciter:'${r.id}'})">اختبار الحقوق (اختياري)</button>`,
-      testing: `${tests || '<span class="mute">جاري رفع فيديوهات الاختبار...</span>'}
-                <button class="ok" onclick="setStatus('${r.id}','approved')">2) النتيجة نظيفة: اعتماد القارئ</button>
-                <button class="ghost" onclick="dispatch('test',{reciter:'${r.id}'})">إعادة الاختبار</button>`,
-      approved: `<button class="ghost" onclick="setStatus('${r.id}','paused')">⏸ إيقاف الحملة</button>
-                 ${rs.playlist_id ? `<a class="btn" target="_blank" href="https://www.youtube.com/playlist?list=${rs.playlist_id}">قائمة التشغيل</a>` : ""}
-                 <a class="btn ghost" target="_blank" href="https://github.com/${OWNER}/${REPO}/releases/tag/reciter-${r.id}">التحميلات</a>`,
-      paused: `<button class="ok" onclick="setStatus('${r.id}','approved')">▶ استئناف الحملة</button>`,
-    }[st] || "";
+    const actions = `<button class="ghost" onclick="pickPhotoFor('${r.id}')">📷 ${S.photos[r.id] ? "تغيير الصورة" : "رفع صورة القارئ"}</button>
+      ${rs.playlist_id ? `<a class="btn ghost" target="_blank" href="https://www.youtube.com/playlist?list=${rs.playlist_id}">قائمة التشغيل</a>` : ""}`;
     return `<div class="kpi rec">
       <img src="${S.photos[r.id] || ""}" onerror="this.style.opacity=.3">
       <div>
         <div class="row" style="justify-content:space-between"><b style="font-size:18px">${r.name_ar} <span class="mute">${r.name_en}</span></b>
           <span class="badge b-${st}">${STATUS[st] || st}</span></div>
-        <div class="mute">${up.length} / 114 سورة • ${views.toLocaleString("ar")} مشاهدة • المصدر: ${r.archive_id}${rs.source_count ? ` (${rs.source_count} ملف)` : ""}</div>
+        <div class="mute">${up.length} / 114 سورة • ${views.toLocaleString("ar")} مشاهدة • المصدر: ${r.source === "mp3quran" ? "mp3quran" : r.archive_id}${rs.source_count ? ` (${rs.source_count} ملف)` : ""}</div>
         <div class="bar"><i style="width:${up.length / 114 * 100}%"></i></div>
-        <div class="row">${actions}<button class="ghost" onclick="editReciter('${r.id}')">تعديل</button></div>
+        <div class="row">${actions}</div>
         <div class="cells">${cells}</div>
       </div></div>`;
   }).join("") || `<p class="mute">لا يوجد قرّاء بعد.</p>`;
@@ -276,8 +228,30 @@ function renderReciters() {
 
 function cellClick(rid, n) {
   const e = (((S.state.reciters || {})[rid] || {}).surahs || {})[n] || {};
-  if (e.video_id) return window.open(`https://youtu.be/${e.video_id}`, "_blank");
-  dispatch("single", { reciter: rid, surah: String(n) });
+  if (e.video_id) window.open(`https://youtu.be/${e.video_id}`, "_blank");
+}
+let photoTarget = null;
+const PAT_URL = `https://github.com/settings/personal-access-tokens/new?name=quran-dashboard&description=Quran+channel+photo+upload&target_name=${OWNER}&expires_in=366&contents=write`;
+function pickPhotoFor(rid) {
+  if (!token()) {
+    const k = prompt("لرفع الصور مباشرة من اللوحة يلزم مفتاح لمرة واحدة فقط.\nاضغط OK فارغاً لفتح صفحة إنشائه (اختر مستودع quran-channel ثم Generate)، ثم ارجع والصق المفتاح هنا.");
+    if (k === null) return;
+    if (!k.trim()) { window.open(PAT_URL, "_blank"); return; }
+    localStorage.setItem("gh_token", k.trim());
+  }
+  photoTarget = rid; $("photoPick").value = ""; $("photoPick").click();
+}
+async function uploadPhoto(e) {
+  const f = e.target.files[0]; if (!f || !photoTarget) return;
+  try {
+    toast("جاري رفع الصورة...", 20000);
+    const img = await createImageBitmap(f);
+    await putFile(`reciters/${photoTarget}/photo.jpg`, toJpeg(img, 700, true), `${photoTarget}: photo`);
+    toast("تم رفع الصورة ✓ وستظهر في الفيديوهات القادمة"); setTimeout(loadAll, 3000);
+  } catch (err) {
+    if (/401|403/.test(err.message)) localStorage.removeItem("gh_token");
+    toast("فشل الرفع: " + err.message, 7000);
+  }
 }
 async function setStatus(rid, status) {
   const r = S.cfg.find(x => x.id === rid);

@@ -3,5 +3,6 @@
  "privacy": "public",
  "order": [],
  "description_footer": "",
- "title_prefix": ""
+ "title_prefix": "",
+ "auto_queue": true
 }

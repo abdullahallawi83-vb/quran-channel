@@ -1,0 +1,29 @@
+{
+ "updated": "2026-12-02T16:42:52+00:00",
+ "channel": {
+  "title": "القران الكريم",
+  "subscribers": 0,
+  "views": 0,
+  "videos": 2
+ },
+ "videos": {
+  "N__-M_ZISn4": {
+   "views": 5,
+   "likes": 1,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "JhHx9xwwhng": {
+   "views": 1,
+   "likes": 0,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  }
+ }
+}

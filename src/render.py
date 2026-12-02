@@ -70,18 +70,14 @@ def make_card(surah, surah_en, reciter, reciter_en, out, photo=None, theme=None)
     draw_text_centered(img, reciter, 235, 110, WHITE)
     draw_text_centered(img, f"سورة {surah}", 380, 110, WHITE)
 
-    d, cx, cy, ring = 330, 1450, 255, 8
-    border = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    bd = ImageDraw.Draw(border)
-    bd.ellipse((cx - d // 2 - ring, cy - d // 2 - ring, cx + d // 2 + ring, cy + d // 2 + ring),
-               fill=(255, 255, 255, 255))
-    glow = border.filter(ImageFilter.GaussianBlur(18))
-    img.alpha_composite(glow)
-    img.alpha_composite(border)
-    if photo:
+    if photo:  # round photo with white ring; omitted entirely when no photo is provided
+        d, cx, cy, ring = 330, 1450, 255, 8
+        border = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(border).ellipse((cx - d // 2 - ring, cy - d // 2 - ring, cx + d // 2 + ring, cy + d // 2 + ring),
+                                       fill=(255, 255, 255, 255))
+        img.alpha_composite(border.filter(ImageFilter.GaussianBlur(18)))
+        img.alpha_composite(border)
         img.alpha_composite(circle_photo(photo, d), (cx - d // 2, cy - d // 2))
-    else:  # placeholder until the reciter photo is provided
-        ImageDraw.Draw(img).ellipse((cx - d // 2, cy - d // 2, cx + d // 2, cy + d // 2), fill=(40, 50, 80, 255))
     img.convert("RGB").save(out, quality=92)
 
 

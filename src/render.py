@@ -224,6 +224,31 @@ def basmala_similarity(surah, basmala, sr=16000):
     return best
 
 
+_WHISPER = None
+
+
+def _norm_ar(t):
+    import re as _re
+    t = _re.sub(r"[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]", "", t)
+    return t.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ٱ", "ا").replace("ة", "ه").replace("ى", "ي")
+
+
+def has_basmala(path, seconds=12):
+    """Speech recognition on the opening seconds: does the recitation already start with the basmala?"""
+    global _WHISPER
+    from faster_whisper import WhisperModel
+    if _WHISPER is None:
+        _WHISPER = WhisperModel("small", device="cpu", compute_type="int8")
+    clip = Path(path).with_suffix(".head.wav")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-t", str(seconds), "-i", str(path), "-ac", "1", "-ar", "16000",
+                    str(clip)], check=True)
+    segs, _ = _WHISPER.transcribe(str(clip), language="ar", beam_size=5, vad_filter=False)
+    text = _norm_ar(" ".join(s.text for s in segs))
+    clip.unlink(missing_ok=True)
+    found = "بسم" in text and ("الله" in text or "الرحمن" in text or "الرحيم" in text)
+    return found, text.strip()[:80]
+
+
 def prepare_audio(src, out, prefix=None, target=-14):
     """[optional basmala prefix] + recitation, two-pass loudness normalisation to YouTube level, AAC 192k."""
     tmp = Path(out).with_suffix(".joined.wav")

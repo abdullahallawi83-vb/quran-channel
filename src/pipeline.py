@@ -299,12 +299,13 @@ def basmala_clip(r, files, work, state):
 def build_video(r, s, raw_audio, work, basmala=None):
     photo, theme = reciter_assets(r["id"])
     prefix = basmala if (basmala and r.get("add_basmala", True) and s["n"] not in (1, 9)) else None
-    if prefix and r.get("basmala_check"):  # optional: skip if the recording already opens with the basmala
-        sim = render.basmala_similarity(raw_audio, prefix)
-        log(f"basmala similarity {s['n']:03d}: {sim:.2f}")
-        if sim >= 0.8:
+    if prefix:  # many sources are inconsistent: some surahs include the basmala, some don't
+        found, heard = render.has_basmala(raw_audio)
+        log(f"basmala in source {s['n']:03d}: {found} | {heard}")
+        if found:
             prefix = None
     audio = render.prepare_audio(raw_audio, work / f"{s['n']:03d}.m4a", prefix)
+    build_video.basmala_added = bool(prefix)
     card = work / f"card-{s['n']:03d}.jpg"
     render.make_card(s["ar"], s["en"], r["name_ar"], r["name_en"], card, photo, theme)
     out = work / f"{r['id']}-{s['n']:03d}-{s['en']}.mp4"
@@ -362,6 +363,7 @@ def publish_one(yt, r, n, state, settings, files):
                                   video_tags(r, s), privacy)
             vid = resp["id"]
             entry.update(status="uploaded", video_id=vid, at=now(), error=None,
+                         basmala_added=getattr(build_video, "basmala_added", None),
                          duration=round(render.audio_duration(audio)))
             commit(f"{r['id']} {n:03d} uploaded {vid}")
             got = resp.get("status", {}).get("privacyStatus")
@@ -609,6 +611,27 @@ def run_update_meta(rid):
         log(f"updated {n} {e['video_id']}")
 
 
+def run_audit(rid):
+    """Re-publish surahs where a basmala was prefixed although the source already contains it."""
+    cfg, state = load(CONFIG, []), load(STATE, {"reciters": {}})
+    r = next(x for x in cfg if x["id"] == rid)
+    files = source_files(r)
+    bad = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for n, e in sorted(state["reciters"].get(rid, {}).get("surahs", {}).items(), key=lambda kv: int(kv[0])):
+            n = int(n)
+            if e.get("status") != "uploaded" or e.get("note") or n in (1, 9) or e.get("basmala_added") is False:
+                continue
+            raw = download(files[n], Path(tmp) / f"{n:03d}.mp3")
+            found, heard = render.has_basmala(raw)
+            log(f"audit {n:03d}: source has basmala={found} | {heard}")
+            if found:
+                bad.append(n)
+    log(f"AUDIT to re-publish: {bad}")
+    for n in bad:
+        run_single(rid, n, replace=True)
+
+
 def run_check():
     """Verify the three secrets work: prints the connected channel only."""
     try:
@@ -652,7 +675,7 @@ def run_stats():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["daily", "single", "test", "stats", "check", "preview", "promote", "update_meta", "delete"])
+    p.add_argument("mode", choices=["daily", "single", "test", "stats", "check", "preview", "promote", "update_meta", "delete", "audit"])
     p.add_argument("--reciter", default="")
     p.add_argument("--surah", default="0")
     p.add_argument("--count", type=int, default=0)
@@ -666,6 +689,8 @@ if __name__ == "__main__":
             run_single(a.reciter, n, a.replace.lower() == "true")
     elif a.mode == "test":
         run_test(a.reciter)
+    elif a.mode == "audit":
+        run_audit(a.reciter)
     elif a.mode == "delete":  # --reciter carries comma-separated video ids of failed uploads
         yt = youtube.client()
         for vid in [x for x in a.reciter.split(",") if x]:

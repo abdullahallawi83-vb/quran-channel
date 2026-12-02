@@ -438,6 +438,40 @@ def run_preview(rid, n):
     log(f"PREVIEW https://youtu.be/{resp['id']}")
 
 
+def run_promote(rid, n):
+    """Turn the latest preview of (reciter, surah) into the official public video.
+    Older versions are set to PRIVATE (reversible), never deleted."""
+    cfg, settings, state = load(CONFIG, []), load(SETTINGS, {}), load(STATE, {"reciters": {}})
+    r = next(x for x in cfg if x["id"] == rid)
+    pv = [p for p in state.get("previews", []) if p["reciter"] == rid and p["surah"] == n]
+    if not pv:
+        raise SystemExit("no preview found")
+    new_id, s = pv[0]["video_id"], SURAHS[n]
+    yt = youtube.client()
+    rs = state["reciters"].setdefault(rid, {"surahs": {}})
+    if not rs.get("playlist_id"):
+        rs["playlist_id"] = youtube.ensure_playlist(yt, playlist_title(r), f"Full Quran – Sheikh {r['name_en']}")
+    youtube.update_video(yt, new_id, video_title(r, s, settings), video_description(r, s, rs["playlist_id"], settings),
+                         video_tags(r, s), settings.get("privacy", "public"))
+    try:
+        youtube.add_to_playlist(yt, rs["playlist_id"], new_id)
+    except Exception as e:  # noqa: BLE001
+        log(f"playlist: {e}")
+    old = rs["surahs"].get(str(n), {}).get("video_id")
+    for vid in {old, *[p["video_id"] for p in pv[1:]]} - {None, new_id}:
+        try:
+            youtube.set_privacy(yt, vid, "private")
+            log(f"older version {vid} set to private")
+        except Exception as e:  # noqa: BLE001
+            log(f"could not hide {vid}: {e}")
+    rs["surahs"][str(n)] = {"status": "uploaded", "video_id": new_id, "at": now(), "error": None,
+                            "replaced": old}
+    state["previews"] = [p for p in state.get("previews", []) if not (p["reciter"] == rid and p["surah"] == n)]
+    save(STATE, state)
+    commit(f"promote {rid} {n:03d} -> {new_id}")
+    log(f"PUBLIC https://youtu.be/{new_id}")
+
+
 def run_check():
     """Verify the three secrets work: prints the connected channel only."""
     try:
@@ -476,7 +510,7 @@ def run_stats():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["daily", "single", "test", "stats", "check", "preview"])
+    p.add_argument("mode", choices=["daily", "single", "test", "stats", "check", "preview", "promote"])
     p.add_argument("--reciter", default="")
     p.add_argument("--surah", type=int, default=0)
     p.add_argument("--count", type=int, default=0)
@@ -489,6 +523,8 @@ if __name__ == "__main__":
         run_single(a.reciter, a.surah, a.replace.lower() == "true")
     elif a.mode == "test":
         run_test(a.reciter)
+    elif a.mode == "promote":
+        run_promote(a.reciter, a.surah)
     elif a.mode == "preview":
         run_preview(a.reciter, a.surah)
     elif a.mode == "check":

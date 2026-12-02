@@ -11,7 +11,7 @@ on:
         required: true
         default: daily
         type: choice
-        options: [daily, single, test, stats, check, preview]
+        options: [daily, single, test, stats, check, preview, promote]
       reciter:
         description: "reciter id (for single/test)"
         required: false

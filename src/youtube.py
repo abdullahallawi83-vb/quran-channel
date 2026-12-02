@@ -138,3 +138,21 @@ def video_details(yt, ids):
 
 def delete_video(yt, video_id):
     return _execute(yt.videos().delete(id=video_id))
+
+
+def update_video(yt, video_id, title, description, tags, privacy):
+    body = {"id": video_id,
+            "snippet": {"title": title[:100], "description": description[:5000], "tags": tags, "categoryId": "22",
+                        "defaultLanguage": "ar", "defaultAudioLanguage": "ar"},
+            "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False, "embeddable": True}}
+    return _execute(yt.videos().update(part="snippet,status", body=body))
+
+
+def set_privacy(yt, video_id, privacy):
+    cur = _execute(yt.videos().list(part="status", id=video_id)).get("items", [])
+    if not cur:
+        return None
+    st = cur[0]["status"]
+    st["privacyStatus"] = privacy
+    return _execute(yt.videos().update(part="status", body={"id": video_id, "status": {
+        "privacyStatus": privacy, "selfDeclaredMadeForKids": False, "embeddable": st.get("embeddable", True)}}))

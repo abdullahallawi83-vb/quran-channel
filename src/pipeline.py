@@ -409,6 +409,29 @@ def run_test(rid):
     commit(f"rights test uploaded for {rid}")
 
 
+def run_preview(rid, n):
+    """Comparison copy: full production pipeline, uploaded UNLISTED, no playlist, state of the surah untouched."""
+    cfg, settings, state = load(CONFIG, []), load(SETTINGS, {}), load(STATE, {"reciters": {}})
+    r = next(x for x in cfg if x["id"] == rid)
+    files = archive_files(r["archive_id"])
+    yt = youtube.client()
+    s = SURAHS[n]
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        raw = download(files[n], work / f"{n:03d}.mp3")
+        out, card, audio = build_video(r, s, raw, work, basmala_clip(r, files, BASMALA_DIR, state))
+        resp = youtube.upload(yt, out, "[معاينة] " + video_title(r, s, settings),
+                              video_description(r, s, None, settings), video_tags(r, s), "unlisted")
+        try:
+            youtube.set_thumbnail(yt, resp["id"], card)
+        except Exception:  # noqa: BLE001
+            pass
+    state.setdefault("previews", []).insert(0, {"reciter": rid, "surah": n, "video_id": resp["id"], "at": now()})
+    save(STATE, state)
+    commit(f"preview {rid} {n:03d}")
+    log(f"PREVIEW https://youtu.be/{resp['id']}")
+
+
 def run_check():
     """Verify the three secrets work: prints the connected channel only."""
     try:
@@ -447,7 +470,7 @@ def run_stats():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["daily", "single", "test", "stats", "check"])
+    p.add_argument("mode", choices=["daily", "single", "test", "stats", "check", "preview"])
     p.add_argument("--reciter", default="")
     p.add_argument("--surah", type=int, default=0)
     p.add_argument("--count", type=int, default=0)
@@ -460,6 +483,8 @@ if __name__ == "__main__":
         run_single(a.reciter, a.surah, a.replace.lower() == "true")
     elif a.mode == "test":
         run_test(a.reciter)
+    elif a.mode == "preview":
+        run_preview(a.reciter, a.surah)
     elif a.mode == "check":
         run_check()
     else:

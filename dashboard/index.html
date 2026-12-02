@@ -53,14 +53,18 @@
              color:var(--mute); text-decoration:none; cursor:pointer; transition:transform .1s; }
   .cells a:hover { transform:scale(1.12); }
   .cells a.up { background:var(--green); color:#fff; } .cells a.err { background:var(--err); color:#fff; }
-  .cells a.miss { background:rgba(255,159,10,.35); }
+  .cells a.miss { background:rgba(255,159,10,.35); } .cells a.pl { background:rgba(10,132,255,.25); color:#0a4fa0; }
   table { width:100%; border-collapse:collapse; font-size:14px; }
   td, th { padding:8px 6px; border-bottom:1px solid var(--line); text-align:right; }
   th { color:var(--mute); font-weight:500; }
   a { color:var(--blue); }
   .mute { color:var(--mute); font-size:13px; }
   .alert { padding:8px 12px; background:rgba(255,159,10,.12); color:#8a5300; border-radius:12px; margin:8px 0; font-size:14px; }
-  canvas { width:100%; max-width:640px; border-radius:16px; border:1px solid var(--line); }
+  .ok-t { color:#138a49; } .err-t { color:#c62a20; } .warn-t { color:#b26a00; }
+  .plan td:first-child { white-space:nowrap; } .chip { display:inline-block; padding:2px 9px; margin:2px; border-radius:12px;
+    background:rgba(40,199,111,.12); font-size:13px; } .chip.re { background:rgba(10,132,255,.12); } .chip.nx { background:rgba(0,0,0,.05); }
+  .legend span { display:inline-flex; align-items:center; gap:4px; margin-left:12px; } .legend i { width:12px; height:12px; border-radius:3px; display:inline-block; }
+  .big { font-size:17px; font-weight:600; } ul.d { margin:4px 0 0; padding-inline-start:18px; } ul.d li { margin:2px 0; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
   @media (max-width:860px) { .two { grid-template-columns:1fr; } .cells { grid-template-columns:repeat(12,1fr); } }
   .hide { display:none !important; }
@@ -71,361 +75,259 @@
 <body>
 <header>
   <h1>لوحة قناة القرآن الكريم</h1>
-  <div class="row">
-    <span id="tokenState" class="mute"></span>
-    <button class="ghost" onclick="loadAll()">تحديث</button>
-  </div>
+  <div class="row"><span class="mute" id="upd"></span><button class="ghost" onclick="loadAll()">تحديث</button></div>
 </header>
 
 <main>
-  
-
   <section class="card">
-    <h2>ماذا يعمل النظام الآن</h2>
-    <div id="live" class="kpi" style="font-size:16px">...</div>
-  </section>
-
-  <section class="card">
-    <div class="grid" id="kpis"></div>
+    <h2>الآن</h2>
+    <div id="live" class="kpi">...</div>
+    <div class="grid" id="kpis" style="margin-top:14px"></div>
     <div id="alerts"></div>
   </section>
 
   <section class="card">
-    <div class="row" style="justify-content:space-between">
-      <h2>الحملات</h2>
-      <span class="mute">القرّاء يُختارون تلقائياً بالتسلسل</span>
-      <button class="ok" id="pubBtn" style="display:none" onclick="publishNow()">▶ نشر دفعة الآن</button><span class="muted" id="autoNote">النشر تلقائي بالكامل · يستكمل النقص كل 4 ساعات</span>
-      <input id="photoPick" type="file" accept="image/*" class="hide" onchange="uploadPhoto(event)">
-    </div>
-    <div id="reciters" class="grid" style="grid-template-columns:1fr"></div>
+    <h2>خطة النشر القادمة <span class="mute">(بتوقيت مكة · تقدير تلقائي يتحدث مع كل تشغيل)</span></h2>
+    <table class="plan" id="plan"></table>
+    <p class="mute" id="planNote"></p>
+  </section>
+
+  <section class="card">
+    <h2>سجل التشغيلات <span class="mute">(ماذا نُشر، ماذا فشل، ولماذا)</span></h2>
+    <table id="runs"></table>
+  </section>
+
+  <section class="card">
+    <h2>القرّاء</h2>
+    <div class="legend mute"><span><i style="background:var(--green)"></i>منشورة</span><span><i style="background:var(--blue)"></i>مخطط خلال 48 ساعة</span>
+      <span><i style="background:var(--err)"></i>فشلت</span><span><i style="background:rgba(255,159,10,.5)"></i>غير موجودة في المصدر</span><span><i style="background:rgba(0,0,0,.08)"></i>لاحقاً</span></div>
+    <div id="reciters" class="grid" style="grid-template-columns:1fr;margin-top:10px"></div>
     <p class="mute" id="queue"></p>
   </section>
-
-  
-
-  
-
-  <section class="two">
-    <div class="card"><h2>أعلى الفيديوهات مشاهدة</h2><table id="top"></table></div>
-    <div class="card"><h2>آخر عمليات التشغيل</h2><table id="runs"></table></div>
-  </section>
 </main>
-<div id="toast"></div>
 
 <script>
 const OWNER = "abdullahallawi83-vb", REPO = "quran-channel", BRANCH = "main", WF = "pipeline.yml";
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}`;
-let S = { photos: {}, cfg: [], cfgSha: null, settings: {}, setSha: null, state: {}, stats: {}, surahs: [] };
-let form = { editing: null, photo: null, theme: null, photoImg: null, themeImg: null };
-const STATUS = { new: "في الانتظار", testing: "قيد اختبار الحقوق", approved: "الحملة النشطة • ينشر يومياً", paused: "متوقفة", complete: "مكتملة ✓" };
-
+const H = 3600e3, DAY = 24 * H, SLOTS_UTC = [2, 6, 10, 14, 18, 22], SLOT_MIN = 43, MAX_ATTEMPTS = 3;
+let S = { cfg: [], settings: {}, state: {}, surahs: [], runs: [], plan: [] };
 const $ = id => document.getElementById(id);
-const toggle = id => $(id).classList.toggle("hide");
-const token = () => localStorage.getItem("gh_token") || "";
-function toast(msg, ms = 3500) { const t = $("toast"); t.textContent = msg; t.style.display = "block";
-  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", ms); }
-function saveToken() { localStorage.setItem("gh_token", $("tokenInput").value.trim()); $("tokenInput").value = "";
-  toast("تم حفظ المفتاح"); loadAll(); }
-function clearToken() { localStorage.removeItem("gh_token"); loadAll(); }
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const T = (d, o = {}) => new Date(d).toLocaleString("ar-SA-u-ca-gregory-nu-latn", { timeZone: "Asia/Riyadh", ...o });
+const tFull = d => T(d, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+const tHour = d => T(d, { hour: "numeric", minute: "2-digit" });
+const sname = n => (S.surahs.find(x => x.n == n) || {}).ar || n;
+const rname = id => (S.cfg.find(x => x.id === id) || {}).name_ar || id;
+const ago = d => { const m = Math.round((Date.now() - Date.parse(d)) / 60000);
+  return m < 60 ? `قبل ${m} دقيقة` : m < 1440 ? `قبل ${Math.round(m / 60)} ساعة` : `قبل ${Math.round(m / 1440)} يوم`; };
+const until = t => { const m = Math.round((t - Date.now()) / 60000);
+  return m < 60 ? `بعد ${m} دقيقة` : m < 1440 ? `بعد ${Math.floor(m / 60)} ساعة${m % 60 ? " و" + (m % 60) + " دقيقة" : ""}` : `بعد ${Math.round(m / 1440)} يوم`; };
 
-async function gh(path, opts = {}) {
-  const headers = { Accept: "application/vnd.github+json", ...(opts.headers || {}) };
-  if (token()) headers.Authorization = `Bearer ${token()}`;
-  const r = await fetch(path.startsWith("http") ? path : API + path, { ...opts, headers });
-  const exp = r.headers.get("github-authentication-token-expiration");
-  if (exp) { const days = Math.round((new Date(exp) - Date.now()) / 864e5);
-    $("tokenState").innerHTML = days < 14 ? `<span style="color:var(--warn)">المفتاح ينتهي خلال ${days} يوم</span>` : "متصل ✓"; }
-  if (!r.ok && r.status !== 404) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
-  return r;
-}
-const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), c => c.charCodeAt(0)));
-const b64enc = s => { const b = new TextEncoder().encode(s); let o = ""; b.forEach(x => o += String.fromCharCode(x)); return btoa(o); };
-async function readJSON(path, fallback) {
-  const r = await fetch(`${RAW}/${path}?t=${Date.now()}`, { cache: "no-store" });
-  if (!r.ok) return [fallback, undefined];
-  return [await r.json(), undefined];
-}
-async function putFile(path, b64, message, sha) {
-  if (!token()) { toast("أضف مفتاح GitHub أولاً"); toggle("tokenBox"); throw new Error("no token"); }
-  if (sha === undefined) { const r = await gh(`/contents/${path}?ref=${BRANCH}`); sha = r.status === 404 ? null : (await r.json()).sha; }
-  const body = { message, content: b64, branch: BRANCH }; if (sha) body.sha = sha;
-  const r = await gh(`/contents/${path}`, { method: "PUT", body: JSON.stringify(body) });
-  return (await r.json()).content.sha;
-}
-async function saveCfg(msg) { S.cfgSha = await putFile("config/reciters.json", b64enc(JSON.stringify(S.cfg, null, 1) + "\n"), msg, S.cfgSha); }
-
-function cmd(title, body = "") {
-  const u = `https://github.com/${OWNER}/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body + "\n\n<!-- اضغط الزر الأخضر Create لتنفيذ الأمر -->")}`;
-  window.open(u, "_blank");
-  toast("فُتحت صفحة GitHub: اضغط Create لتنفيذ الأمر، ويُطبَّق خلال دقيقة", 7000);
-  setTimeout(loadAll, 60000);
-}
-async function dispatch(mode, inputs = {}) {
-  const labels = { daily: "نشر دفعة اليوم", stats: "تحديث الإحصائيات", test: "اختبار الحقوق", single: "نشر سورة" };
-  if (!confirm(`تشغيل: ${labels[mode] || mode}؟`)) return;
-  return cmd(`cmd: run ${mode} ${inputs.reciter || ""} ${inputs.surah && inputs.surah !== "0" ? inputs.surah : ""}`.replace(/\s+/g, " ").trim(), "تشغيل من لوحة التحكم.");
-}
-async function dispatchOld(mode, inputs = {}) {
-  if (!token()) { toast("أضف مفتاح GitHub أولاً"); toggle("tokenBox"); return; }
-  const labels = { daily: "نشر دفعة اليوم", stats: "تحديث الإحصائيات", test: "اختبار الحقوق", single: "نشر سورة" };
-  if (!confirm(`تشغيل: ${labels[mode]}؟`)) return;
-  await gh(`/actions/workflows/${WF}/dispatches`, { method: "POST",
-    body: JSON.stringify({ ref: BRANCH, inputs: { mode, reciter: "", surah: "0", count: "0", ...inputs } }) });
-  toast("بدأ التشغيل. تابع في جدول العمليات."); setTimeout(loadRuns, 4000);
+// Technical errors -> plain Arabic reason
+function why(x) {
+  const s = String(x || "");
+  if (/حد الرفع|uploadLimitExceeded|exceeded the number of videos|daily upload limit/i.test(s)) return "حد يوتيوب اليومي للرفع";
+  if (/quotaExceeded/i.test(s)) return "نفدت حصة يوتيوب اليومية للتشغيل";
+  if (/invalid_grant|invalid_client|login rejected/i.test(s)) return "يوتيوب رفض تسجيل الدخول (يحتاج تجديد الربط)";
+  if (/download failed|file too small/i.test(s)) return "تعذر تنزيل التلاوة من المصدر";
+  if (/duration mismatch/i.test(s)) return "مدة الفيديو لا تطابق مدة التلاوة";
+  if (/missing|غير موجود/i.test(s)) return "السورة غير موجودة في مصدر هذا القارئ";
+  if (/ffmpeg|render/i.test(s)) return "خطأ في صناعة الفيديو";
+  if (/timed? ?out|Connection|reset/i.test(s)) return "انقطاع في الاتصال";
+  return s.slice(0, 160);
 }
 
+async function readJSON(path, fb) {
+  try { const r = await fetch(`${RAW}/${path}?t=${Date.now()}`, { cache: "no-store" }); return r.ok ? await r.json() : fb; } catch { return fb; }
+}
 async function loadAll() {
-  try {
-    [[S.cfg, S.cfgSha], [S.settings, S.setSha], [S.state], [S.stats], [S.surahs]] = await Promise.all([
-      readJSON("config/reciters.json", []), readJSON("config/settings.json", {}), readJSON("state/state.json", {}),
-      readJSON("state/stats.json", {}), readJSON("data/surahs.json", [])]);
-    S.cfg.forEach(r => { S.photos[r.id] = `${RAW}/reciters/${r.id}/photo.jpg?${Math.floor(Date.now() / 60000)}`; });
-    if (!token()) $("tokenState").textContent = "عرض فقط";
-    renderKpis(); renderReciters(); renderQueue(); renderTop(); renderLive(null); loadRuns();
-  } catch (e) { toast("خطأ في التحميل: " + e.message, 6000); }
+  [S.cfg, S.settings, S.state, S.surahs] = await Promise.all([readJSON("config/reciters.json", []),
+    readJSON("config/settings.json", {}), readJSON("state/state.json", {}), readJSON("data/surahs.json", [])]);
+  try { const j = await (await fetch(`${API}/actions/workflows/${WF}/runs?per_page=15`)).json(); S.runs = j.workflow_runs || S.runs; } catch { }
+  S.plan = makePlan(); renderLive(); renderPlan(); renderRuns(); renderReciters(); renderQueue();
+  $("upd").textContent = "آخر تحديث " + tHour(Date.now());
 }
 
-function renderKpis() {
-  const ch = (S.stats.channel || {}), vids = S.stats.videos || {};
-  const uploaded = Object.values(S.state.reciters || {}).reduce((a, r) => a + Object.values(r.surahs || {}).filter(x => x.status === "uploaded").length, 0);
-  const views = Object.values(vids).reduce((a, v) => a + (v.views || 0), 0);
-  const last = S.state.last_run;
+/* ---------- plan: replays the pipeline's scheduling rules ---------- */
+function uploadsAt() {
+  const out = [];
+  for (const rs of Object.values(S.state.reciters || {})) for (const e of Object.values(rs.surahs || {}))
+    if (e.video_id && e.at && !e.note) out.push(Date.parse(e.at));
+  return out;
+}
+function ytCap(ups) {  // what YouTube allowed in 24h before its last "limit" refusal (estimate)
+  if (S.settings.youtube_cap) return +S.settings.youtube_cap;
+  const a = (S.state.alerts || []).find(x => /حد الرفع/.test(x.msg));
+  if (!a || Date.now() - Date.parse(a.at) > 7 * DAY) return null;
+  const t = Date.parse(a.at); return Math.max(1, ups.filter(x => x > t - DAY && x <= t).length);
+}
+function pending(r) {
+  const su = ((S.state.reciters || {})[r.id] || {}).surahs || {}, out = [];
+  for (let n = 1; n <= 114; n++) { const e = su[n] || {};
+    if (e.status === "uploaded" || e.status === "missing") continue;
+    if (e.status === "error" && (e.attempts || 0) >= MAX_ATTEMPTS) continue;
+    out.push({ r: r.id, n }); }
+  return out;
+}
+function slotsFrom(t0, count) {
+  const out = [], d = new Date(t0); d.setUTCMinutes(0, 0, 0);
+  for (let t = d.getTime(); out.length < count; t += H) {
+    const x = new Date(t); if (SLOTS_UTC.includes(x.getUTCHours())) { const s = t + SLOT_MIN * 60e3; if (s > t0) out.push(s); }
+  }
+  return out;
+}
+function makePlan() {
+  const ups = uploadsAt(), cap = ytCap(ups), daily = +(S.settings.daily_count || 5);
+  const active = S.cfg.filter(r => r.status === "approved");
+  const replace = (S.state.replace_queue || []).map(([r, n]) => ({ r, n: +n, re: true }));
+  const lists = active.map(pending), queue = [];
+  while (lists.some(l => l.length)) for (const l of lists) if (l.length) queue.push(l.shift());
+  let nextN = 1;
+  const sim = ups.slice(), plan = [];
+  for (const slot of slotsFrom(Date.now(), 400)) {
+    const recent = sim.filter(x => x > slot - DAY && x <= slot);
+    let room = cap != null ? Math.max(0, cap - recent.length) : 99;
+    const items = [];
+    while (replace.length && room > 0) { items.push(replace.shift()); room--; }
+    let allow = Math.min(room, Math.max(0, daily - recent.length - items.length));
+    while (allow-- > 0) items.push(queue.length ? queue.shift() : { next: true, n: nextN++ });
+    items.forEach((_, i) => sim.push(slot + (i + 1) * 6 * 60e3));
+    let reason = "";
+    if (!items.length) {
+      const free = recent.length ? Math.min(...recent) + DAY : null;
+      reason = cap != null && recent.length >= cap
+        ? `محجوب بحد يوتيوب (يسمح حالياً بنحو ${cap} فيديو كل 24 ساعة)` + (free ? ` — يُفتح بعد ${tHour(free)}` : "")
+        : `اكتمل العدد اليومي (${daily} كل 24 ساعة)`;
+    }
+    plan.push({ t: slot, items, reason, cap });
+    if (!queue.length && !replace.length && plan.length >= 12) break;
+  }
+  return plan;
+}
+function chip(x) {
+  if (x.next) return `<span class="chip nx">القارئ التالي: ${esc(sname(x.n))}</span>`;
+  return `<span class="chip ${x.re ? "re" : ""}">${esc(sname(x.n))}${x.re ? " (إعادة رفع)" : ""}</span>`;
+}
+function renderPlan() {
+  const rows = []; let pubs = 0;
+  for (const p of S.plan) {
+    if (pubs >= 8) break;
+    const last = rows[rows.length - 1];
+    if (!p.items.length && last && last.empty) { last.to = p.t; continue; }
+    rows.push({ ...p, empty: !p.items.length, to: null }); if (p.items.length) pubs++;
+  }
+  $("plan").innerHTML = `<tr><th>الموعد</th><th>ماذا سيُنشر</th></tr>` + rows.map(p => p.empty
+    ? `<tr><td class="mute">${tFull(p.t)}${p.to ? `<br>حتى ${tFull(p.to)}` : ""}</td><td class="mute">لا نشر${p.to ? " في هذه المواعيد" : ""} — ${esc(p.reason)}</td></tr>`
+    : `<tr><td><b>${tFull(p.t)}</b><div class="mute">${until(p.t)}</div></td><td>${p.items.map(chip).join("")} <span class="mute">(${p.items.length})</span></td></tr>`).join("");
+  const cap = (S.plan[0] || {}).cap;
+  $("planNote").textContent = `النظام يعمل 6 مرات يومياً ويكمّل حتى ${S.settings.daily_count || 5} فيديوهات كل 24 ساعة.` +
+    (cap != null ? ` يوتيوب أوقف الرفع مؤخراً، فالخطة تفترض أنه يسمح بنحو ${cap} فيديو كل 24 ساعة؛ إذا سمح بأكثر ستتقدم الخطة تلقائياً.` : "");
+}
+
+/* ---------- now + KPIs ---------- */
+function renderLive() {
+  const run = S.runs[0], nowS = S.state.now, last = S.state.last_run;
+  const next = S.plan.find(p => p.items.length);
+  let t;
+  if (run && run.status !== "completed") t = `⏳ يعمل الآن: ${esc(nowS ? nowS.text : "تجهيز بيئة التشغيل")}`;
+  else if (last && last.stopped === "limit") t = `⛔ متوقف: حد يوتيوب اليومي — يستأنف تلقائياً`;
+  else t = `✅ بانتظار الموعد القادم`;
+  const names = last && last.items && last.items.length ? ` (${last.items.map(x => esc(sname(x.n))).join("، ")})` : "";
+  const lastTxt = last ? `آخر تشغيل ${ago(last.at)}: ` + (last.published ? `نُشر ${last.published}${names}` : "لم يُنشر شيء")
+    + (last.stopped ? " — السبب: حد يوتيوب اليومي" : "") : "";
+  $("live").innerHTML = `<div class="big">${t}</div>` +
+    (next ? `<div style="margin-top:6px">النشر القادم: <b>${tFull(next.t)}</b> (${until(next.t)}) — ${next.items.map(chip).join("")}</div>` : "") +
+    (lastTxt ? `<div class="mute" style="margin-top:6px">${lastTxt}</div>` : "");
+  const ups = uploadsAt(), day = ups.filter(x => x > Date.now() - DAY).length;
+  const cur = S.cfg.find(r => r.status === "approved");
+  const done = cur ? Object.values(((S.state.reciters || {})[cur.id] || {}).surahs || {}).filter(e => e.status === "uploaded").length : 0;
+  let finish = null;
+  if (cur) for (const p of S.plan) if (p.items.some(x => x.r === cur.id)) finish = p.t;
+  const allPub = Object.values(S.state.reciters || {}).reduce((a, r) => a + Object.values(r.surahs || {}).filter(e => e.status === "uploaded").length, 0);
   $("kpis").innerHTML = [
-    [ch.subscribers ?? "—", "المشتركون"], [(ch.views ?? views).toLocaleString("ar"), "مشاهدات القناة"],
-    [uploaded, "فيديو منشور عبر النظام"], [S.cfg.filter(r => r.status === "approved").length, "قرّاء معتمدون"],
-    [last ? new Date(last.at).toLocaleString("ar") : "—", last ? `آخر تشغيل: ${last.published} فيديو` : "آخر تشغيل"],
+    [cur ? `${done} / 114` : "—", cur ? `تقدم ${cur.name_ar}` : "لا يوجد قارئ نشط"],
+    [cur ? 114 - done : "—", "سور متبقية للقارئ الحالي"],
+    [finish ? T(finish, { day: "numeric", month: "long" }) : "—", "الإكمال المتوقع للقارئ الحالي"],
+    [day, "نُشر خلال آخر 24 ساعة"],
+    [allPub, "إجمالي ما نشره النظام"],
   ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
-  const al = (S.state.alerts || []).slice(0, 5);
-  $("alerts").innerHTML = (S.state.locked_private ? `<div class="alert">⚠️ يوتيوب يحوّل الرفع إلى "خاص" تلقائياً: المشروع يحتاج تدقيق API من يوتيوب.</div>` : "") +
-    al.map(a => `<div class="alert">${new Date(a.at).toLocaleString("ar")} — ${a.msg}</div>`).join("");
+  const al = (S.state.alerts || []).slice(0, 4);
+  $("alerts").innerHTML = al.map(a => `<div class="alert">${tFull(a.at)} — ${esc(a.msg)}</div>`).join("");
 }
 
+/* ---------- run log ---------- */
+function runInfo(r) {
+  const rec = (S.state.runs || {})[r.id];
+  const h = new Date(r.created_at).getUTCHours(), m = new Date(r.created_at).getUTCMinutes();
+  let kind = r.event !== "schedule" ? "تشغيل يدوي" : (h === 3 && m >= 10 && m < 40) ? "تحديث حالة الفيديوهات" : h === 14 ? "النشر اليومي" : "استكمال النشر";
+  if (rec && rec.mode === "stats") kind = "تحديث حالة الفيديوهات وترتيب قوائم التشغيل";
+  if (r.status !== "completed") return { kind, cls: "", head: "⏳ يعمل الآن", lines: S.state.now ? [esc(S.state.now.text)] : [] };
+  if (r.conclusion === "cancelled") return { kind, cls: "mute", head: "⏹ أُلغي", lines: [] };
+  if (!rec) {
+    const a = Date.parse(r.created_at), b = Date.parse(r.updated_at) + 120e3;
+    const al = (S.state.alerts || []).filter(x => Date.parse(x.at) >= a && Date.parse(x.at) <= b);
+    if (al.some(x => /حد الرفع/.test(x.msg))) return { kind, cls: "err-t", head: "⛔ توقف: حد يوتيوب اليومي", lines: [] };
+    if (r.conclusion !== "success") return { kind, cls: "err-t", head: "❌ فشل قبل حفظ النتيجة", lines: ["خطأ في بيئة التشغيل؛ يعيد النظام المحاولة تلقائياً في الموعد القادم"] };
+    return { kind, cls: "mute", head: kind.startsWith("تحديث") ? "✓ تم" : "تفاصيل غير متوفرة (قبل تحديث اللوحة)", lines: al.map(x => esc(x.msg)) };
+  }
+  const lines = [];
+  if (rec.items && rec.items.length) lines.push("نُشر: " + rec.items.map(x => `<a href="https://youtu.be/${x.v}" target="_blank">${esc(sname(x.n))}</a>`).join("، "));
+  (rec.failed || []).forEach(f => lines.push(`<span class="err-t">فشل ${esc(sname(f.n))} — ${esc(why(f.why))}</span>`));
+  (rec.notes || []).forEach(n => lines.push(`<span class="mute">${esc(/حد الرفع/.test(n) ? "يوتيوب رفض الرفع: وصلت القناة لحدها اليومي — يستأنف تلقائياً" : n)}</span>`));
+  if (rec.error) lines.push(`<span class="err-t">سبب التوقف: ${esc(why(rec.error))}</span>`);
+  let head, cls;
+  if (rec.mode === "stats" || rec.mode === "sync") { head = rec.error ? "❌ فشل" : "✓ تم"; cls = rec.error ? "err-t" : "ok-t"; }
+  else if (rec.stopped === "limit") { head = "⛔ توقف: حد يوتيوب اليومي"; cls = "err-t"; }
+  else if (rec.stopped === "limit_partial") { head = `✅ نُشر ${rec.published} ثم توقف (حد يوتيوب)`; cls = "warn-t"; }
+  else if (rec.published) { head = `✅ نُشر ${rec.published}` + ((rec.failed || []).length ? ` · فشل ${rec.failed.length}` : ""); cls = "ok-t"; }
+  else if ((rec.failed || []).length || rec.error) { head = "❌ لم يُنشر شيء"; cls = "err-t"; }
+  else { head = "⚪ لم يُنشر شيء"; cls = "mute"; }
+  return { kind, cls, head, lines };
+}
+function renderRuns() {
+  if (!S.runs.length) { $("runs").innerHTML = `<tr><td class="mute">يتحدث خلال دقائق.</td></tr>`; return; }
+  $("runs").innerHTML = `<tr><th>الوقت</th><th>النوع</th><th>النتيجة والتفاصيل</th></tr>` + S.runs.map(r => {
+    const x = runInfo(r);
+    return `<tr><td>${tFull(r.created_at)}</td><td>${x.kind}</td><td><b class="${x.cls}">${x.head}</b>${x.lines.length ? `<ul class="d">${x.lines.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}</td></tr>`;
+  }).join("");
+}
+
+/* ---------- reciters ---------- */
+const STATUS = { new: "في الانتظار", testing: "قيد الاختبار", approved: "الحملة النشطة", paused: "متوقفة", complete: "مكتملة ✓" };
 function renderReciters() {
-  const vids = S.stats.videos || {};
-  $("reciters").innerHTML = S.cfg.map(r => {
+  const planned = new Map(); S.plan.filter(p => p.t < Date.now() + 2 * DAY).forEach(p => p.items.forEach(x => !x.next && planned.set(`${x.r}:${x.n}`, p.t)));
+  $("reciters").innerHTML = S.cfg.filter(r => r.status !== "new" || (S.state.reciters || {})[r.id]).map(r => {
     const rs = (S.state.reciters || {})[r.id] || {}, su = rs.surahs || {};
-    const up = Object.values(su).filter(x => x.status === "uploaded");
-    const views = up.reduce((a, x) => a + ((vids[x.video_id] || {}).views || 0), 0);
-    const tests = (rs.tests || []).map(t => `<a class="btn ghost" target="_blank"
-        href="https://studio.youtube.com/video/${t.video_id}/copyright">فحص ${t.part} (${t.from}-${t.to})</a>`).join(" ");
-    const cells = S.surahs.map(s => { const e = su[s.n] || {};
-      const cls = e.status === "uploaded" ? "up" : e.status === "error" ? "err" : e.status === "missing" ? "miss" : "";
-      const tip = `${s.n}. ${s.ar}${e.error ? " — " + e.error : ""}${e.video_id ? " — " + ((vids[e.video_id] || {}).views || 0) + " مشاهدة" : ""}`;
-      return `<a class="${cls}" title="${tip.replace(/"/g, "'")}" onclick="cellClick('${r.id}',${s.n})">${s.n}</a>`; }).join("");
+    const up = Object.values(su).filter(x => x.status === "uploaded").length;
+    const cells = S.surahs.map(s => { const e = su[s.n] || {}, pt = planned.get(`${r.id}:${s.n}`);
+      const cls = e.status === "uploaded" ? "up" : e.status === "error" ? "err" : e.status === "missing" ? "miss" : pt ? "pl" : "";
+      const tip = `${s.n}. ${s.ar}` + (e.status === "uploaded" ? ` — نُشرت ${tFull(e.at)}` : e.error ? ` — ${why(e.error)}` + (e.attempts ? ` (محاولات: ${e.attempts}/${MAX_ATTEMPTS})` : "") : pt ? ` — مخطط: ${tFull(pt)}` : "");
+      return `<a class="${cls}" title="${esc(tip)}" ${e.video_id ? `href="https://youtu.be/${e.video_id}" target="_blank"` : ""}>${s.n}</a>`; }).join("");
+    const errs = Object.entries(su).filter(([, e]) => e.status === "error" || e.status === "missing");
     const st = r.status || "new";
-    const actions = `<button class="ghost" onclick="pickPhotoFor('${r.id}')">📷 صورة القارئ</button>
-      ${rs.playlist_id ? `<a class="btn ghost" target="_blank" href="https://www.youtube.com/playlist?list=${rs.playlist_id}">قائمة التشغيل</a>` : ""}`;
     return `<div class="kpi rec">
-      <img src="${S.photos[r.id]}" onerror="this.removeAttribute('src');this.style.opacity=.25">
+      <img src="${RAW}/reciters/${r.id}/photo.jpg" onerror="this.removeAttribute('src');this.style.opacity=.25">
       <div>
-        <div class="row" style="justify-content:space-between"><b style="font-size:18px">${r.name_ar} <span class="mute">${r.name_en}</span></b>
+        <div class="row" style="justify-content:space-between"><b style="font-size:18px">${esc(r.name_ar)} <span class="mute">${esc(r.name_en)}</span></b>
           <span class="badge b-${st}">${STATUS[st] || st}</span></div>
-        <div class="mute">${up.length} / 114 سورة • ${views.toLocaleString("ar")} مشاهدة • المصدر: ${r.source === "mp3quran" ? "mp3quran" : r.archive_id}${rs.source_count ? ` (${rs.source_count} ملف)` : ""}</div>
-        <div class="bar"><i style="width:${up.length / 114 * 100}%"></i></div>
-        <div class="row">${actions}</div>
+        <div class="mute">${up} / 114 سورة${rs.playlist_id ? ` • <a href="https://www.youtube.com/playlist?list=${rs.playlist_id}" target="_blank">قائمة التشغيل (مرتبة حسب المصحف)</a>` : ""}</div>
+        <div class="bar"><i style="width:${up / 114 * 100}%"></i></div>
+        ${errs.length ? `<div class="err-t" style="font-size:13px">${errs.map(([n, e]) => `${esc(sname(n))}: ${esc(why(e.error || e.status))}`).join(" • ")}</div>` : ""}
         <div class="cells">${cells}</div>
       </div></div>`;
   }).join("") || `<p class="mute">لا يوجد قرّاء بعد.</p>`;
 }
-
 const QUEUE = ["ياسر الدوسري", "ماهر المعيقلي", "عبدالرحمن السديس", "سعود الشريم", "مشاري العفاسي", "عبدالباسط عبدالصمد",
   "محمد صديق المنشاوي", "محمود خليل الحصري", "سعد الغامدي", "أحمد العجمي", "ناصر القطامي", "إدريس أبكر", "بندر بليلة",
   "عبدالله الجهني", "فارس عباد", "هاني الرفاعي", "خالد الجليل", "منصور السالمي", "عبدالله الموسى", "محمد اللحيدان"];
 function renderQueue() {
   const done = S.cfg.map(r => r.name_ar);
   const next = QUEUE.filter(q => !done.some(d => d.includes(q) || q.includes(d)));
-  $("queue").innerHTML = `<b>القرّاء القادمون بالترتيب:</b> ${next.join(" ← ")} ← ثم بقية 151 قارئاً`;
-}
-document.addEventListener("DOMContentLoaded",()=>{if(token()){const b=document.getElementById("pubBtn");if(b)b.style.display="";}});
-function cellClick(rid, n) {
-  const e = (((S.state.reciters || {})[rid] || {}).surahs || {})[n] || {};
-  if (e.video_id) window.open(`https://youtu.be/${e.video_id}`, "_blank");
-}
-let photoTarget = null;
-const PAT_URL = `https://github.com/settings/personal-access-tokens/new?name=quran-dashboard&description=Quran+channel+photo+upload&target_name=${OWNER}&expires_in=366&contents=write&actions=write`;
-function ensureKey() {
-  if (token()) return true;
-  const k = prompt("يلزم مفتاح لمرة واحدة فقط.\nاضغط OK فارغاً لفتح صفحة إنشائه (اختر مستودع quran-channel ثم Generate)، ثم ارجع والصق المفتاح هنا.");
-  if (k === null) return false;
-  if (!k.trim()) { window.open(PAT_URL, "_blank"); return false; }
-  localStorage.setItem("gh_token", k.trim()); return true;
-}
-async function publishNow() {
-  const n = prompt("كم فيديو تريد نشره الآن؟", "5");
-  if (!n || !ensureKey()) return;
-  try {
-    await gh(`/actions/workflows/${WF}/dispatches`, { method: "POST",
-      body: JSON.stringify({ ref: BRANCH, inputs: { mode: "daily", reciter: "", surah: "0", count: String(+n || 5), replace: "false" } }) });
-    toast(`بدأ نشر ${+n || 5} فيديو ✓ تابع في "ماذا يعمل النظام الآن"`, 6000); setTimeout(loadRuns, 8000);
-  } catch (e) { if (/401|403/.test(e.message)) localStorage.removeItem("gh_token"); toast("تعذر البدء: " + e.message, 7000); }
-}
-function pickPhotoFor(rid) {
-  if (!token()) {
-    const k = prompt("لرفع الصور مباشرة من اللوحة يلزم مفتاح لمرة واحدة فقط.\nاضغط OK فارغاً لفتح صفحة إنشائه (اختر مستودع quran-channel ثم Generate)، ثم ارجع والصق المفتاح هنا.");
-    if (k === null) return;
-    if (!k.trim()) { window.open(PAT_URL, "_blank"); return; }
-    localStorage.setItem("gh_token", k.trim());
-  }
-  photoTarget = rid; $("photoPick").value = ""; $("photoPick").click();
-}
-async function uploadPhoto(e) {
-  const f = e.target.files[0]; if (!f || !photoTarget) return;
-  try {
-    toast("جاري رفع الصورة...", 20000);
-    const img = await createImageBitmap(f);
-    await putFile(`reciters/${photoTarget}/photo.jpg`, toJpeg(img, 700, true), `${photoTarget}: photo`);
-    toast("تم رفع الصورة ✓ وستظهر في الفيديوهات القادمة"); setTimeout(loadAll, 3000);
-  } catch (err) {
-    if (/401|403/.test(err.message)) localStorage.removeItem("gh_token");
-    toast("فشل الرفع: " + err.message, 7000);
-  }
-}
-async function setStatus(rid, status) {
-  const r = S.cfg.find(x => x.id === rid);
-  if (status === "approved" && r.status === "testing" &&
-      !confirm("هل راجعت فيديوهات الاختبار في YouTube Studio ولم تظهر مطالبات حقوق؟")) return;
-  cmd(`cmd: ${status === "approved" ? "start" : "pause"} ${rid}`, `${status === "approved" ? "بدء" : "إيقاف"} حملة ${r.name_ar}`);
+  $("queue").innerHTML = `<b>القرّاء القادمون بالترتيب (تلقائياً بعد إكمال كل قارئ، ولكل قارئ قائمة تشغيل مستقلة):</b> ${next.join(" ← ")}`;
 }
 
-function renderSettings() { $("sCount").value = S.settings.daily_count ?? 5; $("sPrivacy").value = S.settings.privacy || "public";
-  $("sFooter").value = S.settings.description_footer || ""; $("sPrefix").value = S.settings.title_prefix || ""; }
-async function saveSettings() {
-  S.settings = { ...S.settings, daily_count: +$("sCount").value || 5, privacy: $("sPrivacy").value, description_footer: $("sFooter").value, title_prefix: $("sPrefix").value.trim() };
-  cmd("cmd: settings", "```json\n" + JSON.stringify(S.settings, null, 1) + "\n```");
-}
-
-function renderTop() {
-  const map = {}; for (const [rid, rs] of Object.entries(S.state.reciters || {}))
-    for (const [n, e] of Object.entries(rs.surahs || {})) if (e.video_id) map[e.video_id] = { rid, n };
-  const rows = Object.entries(S.stats.videos || {}).filter(([id]) => map[id]).sort((a, b) => b[1].views - a[1].views).slice(0, 12);
-  $("top").innerHTML = `<tr><th>السورة</th><th>القارئ</th><th>مشاهدات</th><th>إعجابات</th></tr>` + rows.map(([id, v]) => {
-    const m = map[id], s = S.surahs.find(x => x.n == m.n) || {}, r = S.cfg.find(x => x.id === m.rid) || {};
-    return `<tr><td><a href="https://youtu.be/${id}" target="_blank">${s.ar || m.n}</a></td><td>${r.name_ar || m.rid}</td><td>${v.views}</td><td>${v.likes}</td></tr>`;
-  }).join("") + (rows.length ? "" : `<tr><td class="mute" colspan="4">تظهر بعد أول تحديث إحصائيات.</td></tr>`);
-  if (S.stats.updated) $("top").insertAdjacentHTML("afterend", "");
-}
-
-function renderLive(runs) {
-  const nowS = S.state.now, last = S.state.last_run, run = (runs || [])[0];
-  let t;
-  if (run && run.status !== "completed") t = `⏳ يعمل الآن${nowS ? ": " + nowS.text : " (تجهيز بيئة التشغيل)"}`;
-  else if (nowS) t = `⏳ ${nowS.text}`;
-  else if (last && last.stopped === "limit") t = `⛔ توقف: حد يوتيوب اليومي — يكمل تلقائياً في التشغيل القادم`;
-  else if (last && !last.published) t = `⏸ آخر تشغيل لم ينشر شيئاً — ينتظر التشغيل القادم`;
-  else t = `✅ متوقف حتى النشر القادم` + (last ? ` — آخر تشغيل نشر ${last.published} فيديو` + (last.stopped ? " ثم توقف عند حد يوتيوب" : "") : "");
-  const st = Object.values(S.state.reciters || {}).flatMap(r => Object.entries(r.surahs || {}).map(([n, e]) => ({ n, ...e })))
-    .filter(e => e.at).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 5);
-  const sname = n => (S.surahs.find(x => x.n == n) || {}).ar || n;
-  $("live").innerHTML = `<b>${t}</b>` + (st.length ? `<div class="mute" style="margin-top:8px">آخر ما تم: ` +
-    st.map(e => e.video_id ? `<a href="https://youtu.be/${e.video_id}" target="_blank">${sname(e.n)} ✓</a>` : `${sname(e.n)} ${e.status === "error" ? "✗" : ""}`).join(" • ") + `</div>` : "");
-}
-// Outcome of a run: recorded by the pipeline (state.runs[run_id]); for older runs, inferred from limit alerts.
-function runResult(r) {
-  const rec = (S.state.runs || {})[r.id];
-  if (rec) return rec;
-  const a = Date.parse(r.created_at), b = Date.parse(r.updated_at) + 120000;
-  const hit = (S.state.alerts || []).some(x => x.msg.includes("حد الرفع") && Date.parse(x.at) >= a && Date.parse(x.at) <= b);
-  return hit ? { stopped: "limit", published: 0 } : null;
-}
-async function loadRuns() {
-  try {
-    const j = await (await fetch(`${API}/actions/workflows/${WF}/runs?per_page=8`)).json();
-    if (!j.workflow_runs) throw new Error("سيتحدث خلال دقائق");
-    renderLive(j.workflow_runs);
-    const icon = r => {
-      if (r.status !== "completed") return "⏳ جاري";
-      if (r.conclusion === "cancelled") return "⏹ أُلغي";
-      const x = runResult(r);
-      if (x && x.stopped === "limit") return "⛔ توقف: حد يوتيوب اليومي";
-      if (x && x.stopped === "limit_partial") return `✅ نشر ${x.published} ثم توقف (حد يوتيوب)`;
-      if (r.conclusion !== "success") return "❌ فشل";
-      if (x) return x.published ? `✅ نشر ${x.published}` : "⚪ لم يُنشر شيء";
-      return "✅ نجح";
-    };
-    $("runs").innerHTML = `<tr><th>الوقت</th><th>النوع</th><th>الحالة</th></tr>` + (j.workflow_runs || []).map(r =>
-      `<tr><td>${new Date(r.created_at).toLocaleString("ar")}</td><td>${r.event === "schedule" ? "مجدول" : "يدوي"}</td>
-       <td><a href="${r.html_url}" target="_blank">${icon(r)}</a></td></tr>`).join("");
-  } catch (e) { renderLive(null); $("runs").innerHTML = `<tr><td class="mute">${e.message}</td></tr>`; }
-}
-
-/* ---------- reciter form + live preview ---------- */
-const slug = s => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = no; i.src = src; });
-let defaultTheme = null;
-async function themeImg() { if (form.themeImg) return form.themeImg; if (!defaultTheme) defaultTheme = await loadImg("theme.jpg"); return defaultTheme; }
-
-async function preview() {
-  await document.fonts.load('110px "Sch"');
-  const c = $("cv"), x = c.getContext("2d"), W = 1920, H = 1080, th = await themeImg();
-  const sc = Math.max(W / th.width, H / th.height), w = th.width * sc, h = th.height * sc;
-  x.drawImage(th, (W - w) / 2, (H - h) / 2, w, h);
-  const s = S.surahs.find(z => z.n == $("fSurah").value) || { ar: "الفاتحة" };
-  const text = (t, y, size) => { x.font = `700 ${size}px "Sch"`; x.textAlign = "center"; x.textBaseline = "top"; x.direction = "rtl";
-    x.shadowColor = "rgba(0,0,0,.8)"; x.shadowBlur = size / 5; x.fillStyle = "#f5f0e6"; x.fillText(t, W / 2 - 20, y); x.shadowBlur = 0; };
-  text("الشيخ", 95, 100); text($("fAr").value || "اسم القارئ", 235, 110); text(`سورة ${s.ar}`, 380, 110);
-  const cx = 1450, cy = 255, d = 330;
-  x.save(); x.shadowColor = "rgba(255,255,255,.9)"; x.shadowBlur = 30; x.fillStyle = "#fff";
-  x.beginPath(); x.arc(cx, cy, d / 2 + 8, 0, 7); x.fill(); x.restore();
-  x.save(); x.beginPath(); x.arc(cx, cy, d / 2, 0, 7); x.clip();
-  let ph = form.photoImg;
-  if (!ph && form.editing && S.photos[form.editing]) ph = await loadImg(S.photos[form.editing]).catch(() => null);
-  if (ph) { const m = Math.min(ph.width, ph.height); x.drawImage(ph, (ph.width - m) / 2, (ph.height - m) / 2, m, m, cx - d / 2, cy - d / 2, d, d); }
-  else { x.fillStyle = "#e8e8ed"; x.fillRect(cx - d / 2, cy - d / 2, d, d); }
-  x.restore();
-}
-function toJpeg(img, maxW, square) {
-  const c = document.createElement("canvas"); let sx = 0, sy = 0, sw = img.width, sh = img.height;
-  if (square) { const m = Math.min(sw, sh); sx = (sw - m) / 2; sy = (sh - m) / 2; sw = sh = m; }
-  const k = Math.min(1, maxW / sw); c.width = Math.round(sw * k); c.height = Math.round(sh * k);
-  c.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
-  return c.toDataURL("image/jpeg", 0.9).split(",")[1];
-}
-async function pickPhoto(e) { const f = e.target.files[0]; if (!f) return; form.photoImg = await createImageBitmap(f);
-  form.photo = toJpeg(form.photoImg, 700, true); preview(); }
-async function pickTheme(e) { const f = e.target.files[0]; if (!f) return; form.themeImg = await createImageBitmap(f);
-  form.theme = toJpeg(form.themeImg, 2688, false); preview(); }
-
-async function checkArchive() {
-  const id = $("fArchive").value.trim(); if (!id) return;
-  $("archiveResult").textContent = "جاري الفحص...";
-  try {
-    const j = await (await fetch(`https://archive.org/metadata/${encodeURIComponent(id)}`)).json();
-    const nums = new Set((j.files || []).filter(f => /\.mp3$/i.test(f.name)).map(f => (f.name.split("/").pop().match(/^(\d{3})(?!\d)/) || [])[1]).filter(Boolean).map(Number).filter(n => n >= 1 && n <= 114));
-    const miss = []; for (let n = 1; n <= 114; n++) if (!nums.has(n)) miss.push(n);
-    $("archiveResult").innerHTML = nums.size ? `✅ ${nums.size} سورة موجودة${miss.length ? ` — ناقص: ${miss.slice(0, 15).join("، ")}${miss.length > 15 ? "..." : ""}` : " — المصحف كامل"}` : "❌ لم أجد ملفات MP3 مرقمة";
-  } catch { $("archiveResult").textContent = "تعذر الفحص من المتصفح؛ سيُفحص عند التشغيل."; }
-}
-
-function resetForm() { form = { editing: null, photo: null, theme: null, photoImg: null, themeImg: null };
-  ["fAr", "fEn", "fArchive", "fBioAr", "fBioEn"].forEach(i => $(i).value = ""); $("fPhoto").value = ""; $("fTheme").value = "";
-  $("fEffect").checked = true; $("fCopy").checked = true; $("fDensity").value = .6; $("fArchive").disabled = false;
-  $("formTitle").textContent = "حملة قارئ جديد"; $("archiveResult").textContent = ""; $("addBox").classList.add("hide"); }
-
-async function editReciter(rid) {
-  const r = S.cfg.find(x => x.id === rid); resetForm(); form.editing = rid;
-  $("fAr").value = r.name_ar; $("fEn").value = r.name_en; $("fArchive").value = r.archive_id;
-  $("fBioAr").value = r.bio_ar || ""; $("fBioEn").value = r.bio_en || "";
-  $("fEffect").checked = r.effect !== false; $("fDensity").value = r.density ?? .6; $("fCopy").checked = r.keep_copy !== false;
-  form.themeImg = await loadImg(`${RAW}/reciters/${rid}/theme.jpg?${Date.now()}`).catch(() => null);
-  $("formTitle").textContent = "تعديل: " + r.name_ar; $("addBox").classList.remove("hide"); preview();
-  $("addBox").scrollIntoView({ behavior: "smooth" });
-}
-
-async function saveReciter() {
-  const ar = $("fAr").value.trim(), en = $("fEn").value.trim(), arch = $("fArchive").value.trim();
-  if (!ar || !en || !arch) return toast("الاسمان ومعرّف المصدر مطلوبة");
-  const id = form.editing || slug(en);
-  if (!form.editing && S.cfg.some(r => r.id === id)) return toast("القارئ موجود مسبقاً");
-  const data = { name_ar: ar, name_en: en, archive_id: arch, bio_ar: $("fBioAr").value.trim(), bio_en: $("fBioEn").value.trim(),
-                 effect: $("fEffect").checked, density: +$("fDensity").value, keep_copy: $("fCopy").checked };
-  const body = "```json\n" + JSON.stringify(data, null, 1) + "\n```\n\n" +
-    "⬇️ **اسحب صورة القارئ هنا** (الصورة الأولى = صورة القارئ، الثانية اختيارية = ثيم خاص)، ثم اضغط Create.\n\n";
-  cmd(`cmd: ${form.editing ? "update" : "add"} ${id}`, body);
-  resetForm();
-}
-
-loadAll(); setInterval(loadAll, 90000);
+loadAll(); setInterval(loadAll, 120000);
 </script>
 </body>
 </html>

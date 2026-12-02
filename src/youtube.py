@@ -124,6 +124,30 @@ def add_to_playlist(yt, playlist_id, video_id):
     return _execute(yt.playlistItems().insert(part="snippet", body=body))
 
 
+def playlist_items(yt, playlist_id):
+    out, token = [], None
+    while True:
+        r = _execute(yt.playlistItems().list(part="snippet", playlistId=playlist_id, maxResults=50, pageToken=token))
+        out += [{"item": i["id"], "video": i["snippet"]["resourceId"]["videoId"]} for i in r.get("items", [])]
+        token = r.get("nextPageToken")
+        if not token:
+            return out
+
+
+def playlist_put(yt, playlist_id, video_id, position, item_id=None):
+    """Insert (item_id None) or move an item to an exact position."""
+    body = {"snippet": {"playlistId": playlist_id, "position": position,
+                        "resourceId": {"kind": "youtube#video", "videoId": video_id}}}
+    if item_id:
+        body["id"] = item_id
+        return _execute(yt.playlistItems().update(part="snippet", body=body))
+    return _execute(yt.playlistItems().insert(part="snippet", body=body))
+
+
+def playlist_remove(yt, item_id):
+    return _execute(yt.playlistItems().delete(id=item_id))
+
+
 def video_details(yt, ids):
     out = {}
     for i in range(0, len(ids), 50):

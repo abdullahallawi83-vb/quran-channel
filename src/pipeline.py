@@ -89,14 +89,33 @@ def progress(state, text):
 LIMIT_MARK = "حد الرفع"
 
 
-def record_run(start, mode):
-    """Store this run's real outcome so the dashboard can tell 'published' from 'stopped by YouTube limit'."""
+RUN_NOTES = []
+
+
+def note(msg):
+    RUN_NOTES.append(msg)
+    log("NOTE " + msg)
+
+
+def record_run(start, mode, error=None):
+    """Store this run's real outcome (what was published, what failed and why) for the dashboard."""
     st = load(STATE, {"reciters": {}})
-    pub = sum(1 for rs in st.get("reciters", {}).values() for e in rs.get("surahs", {}).values()
-              if e.get("video_id") and e.get("status") == "uploaded" and (e.get("at") or "") >= start)
-    limit = any(a.get("at", "") >= start and LIMIT_MARK in a.get("msg", "") for a in st.get("alerts", []))
-    rec = {"at": now(), "mode": mode, "published": pub, "stopped": "limit" if limit and not pub else ("limit_partial" if limit else None)}
-    st["last_run"] = rec
+    pub, failed = [], []
+    for rid, rs in st.get("reciters", {}).items():
+        for n, e in rs.get("surahs", {}).items():
+            if (e.get("at") or "") < start:
+                continue
+            if e.get("status") == "uploaded" and e.get("video_id") and not e.get("synced"):
+                pub.append({"r": rid, "n": int(n), "v": e["video_id"]})
+            elif e.get("status") in ("error", "missing"):
+                failed.append({"r": rid, "n": int(n), "why": e.get("error") or e.get("status")})
+    alerts = [a["msg"] for a in st.get("alerts", []) if a.get("at", "") >= start]
+    limit = any(LIMIT_MARK in a for a in alerts)
+    rec = {"at": now(), "start": start, "mode": mode, "published": len(pub), "items": pub, "failed": failed,
+           "notes": RUN_NOTES + alerts, "error": error,
+           "stopped": ("limit" if not pub else "limit_partial") if limit else None}
+    if mode in ("daily", "single"):
+        st["last_run"] = rec
     rid = os.environ.get("GITHUB_RUN_ID")
     if rid:
         runs = st.setdefault("runs", {})
@@ -104,7 +123,7 @@ def record_run(start, mode):
         for k in sorted(runs, key=lambda k: runs[k]["at"])[:-40]:
             runs.pop(k)
     save(STATE, st)
-    commit(f"run result: {pub} published" + (" (YouTube daily limit)" if limit else ""))
+    commit(f"run result: {len(pub)} published" + (" (YouTube daily limit)" if limit else ""))
 
 
 def alert(state, msg):
@@ -407,7 +426,7 @@ def publish_one(yt, r, n, state, settings, files):
             except Exception as e:  # noqa: BLE001
                 entry["thumb_error"] = str(e)[:200]
             try:
-                youtube.add_to_playlist(yt, rs["playlist_id"], vid)
+                sync_playlist(yt, rs, max_ops=6)
             except Exception as e:  # noqa: BLE001
                 entry["playlist_error"] = str(e)[:200]
             try:
@@ -444,6 +463,41 @@ def next_surahs(r, state, order):
         yield n
 
 
+def sync_playlist(yt, rs, max_ops=20):
+    """Reciter playlist = exactly this reciter's published surahs, in mushaf order (1..114).
+    Removes old/deleted copies, adds missing ones, fixes order. Bounded ops per call to protect API quota."""
+    pid = rs.get("playlist_id")
+    if not pid:
+        return
+    want = [e["video_id"] for _, e in sorted(((int(n), e) for n, e in rs.get("surahs", {}).items()), key=lambda x: x[0])
+            if e.get("status") == "uploaded" and e.get("video_id")]
+    items = youtube.playlist_items(yt, pid)
+    ops = 0
+    for it in list(items):
+        if it["video"] not in want and ops < max_ops:
+            youtube.playlist_remove(yt, it["item"])
+            items.remove(it)
+            ops += 1
+    have = {it["video"]: it for it in items}
+    for pos, vid in enumerate(want):
+        if ops >= max_ops:
+            break
+        cur = [it["video"] for it in items]
+        if pos < len(cur) and cur[pos] == vid:
+            continue
+        it = have.get(vid)
+        youtube.playlist_put(yt, pid, vid, pos, it["item"] if it else None)
+        if it:
+            items.remove(it)
+        else:
+            it = {"video": vid, "item": None}
+        items.insert(pos, it)
+        ops += 1
+    if it_ok := (ops < max_ops):
+        rs["playlist_ordered"] = True
+    log(f"playlist {pid}: {ops} changes" + ("" if it_ok else " (more next run)"))
+
+
 def run_daily(count, only=None):
     cfg, settings, state = load(CONFIG, []), load(SETTINGS, {}), load(STATE, {"reciters": {}})
     cfg = auto_queue(cfg, state, settings)
@@ -452,7 +506,7 @@ def run_daily(count, only=None):
         subprocess.run(["git", "add", "config"], cwd=ROOT)
     reciters = [r for r in cfg if r.get("status") == "approved" and (not only or r["id"] == only)]
     if not reciters:
-        log("no approved reciters; nothing to publish")
+        note("لا يوجد قارئ نشط للنشر")
         return
     order = settings.get("order") or list(range(1, 115))
     yt = youtube.client()
@@ -751,6 +805,11 @@ def run_stats():
         if d.get("blocked_in") or d.get("rejection"):
             alert(state, f"video {vid}: restriction detected (blocked in {len(d['blocked_in'])} countries, "
                          f"rejection={d.get('rejection')})")
+    for rs in state["reciters"].values():
+        try:
+            sync_playlist(yt, rs)
+        except Exception as e:  # noqa: BLE001
+            log(f"playlist sync: {e}")
     save(STATS, stats)
     save(STATE, state)
     commit("stats refresh")
@@ -765,11 +824,19 @@ def _cli():
     p.add_argument("--replace", default="false")
     a = p.parse_args()
     _start = now()
+    err = None
     try:
         _main(a)
+    except SystemExit as e:
+        if e.code not in (0, None):
+            err = str(e.code) if not isinstance(e.code, int) else "توقف التشغيل بسبب خطأ (راجع الأسباب أعلاه)"
+        raise
+    except Exception as e:  # noqa: BLE001
+        err = f"{type(e).__name__}: {str(e)[:250]}"
+        raise
     finally:
-        if a.mode in ("daily", "single"):
-            record_run(_start, a.mode)
+        if a.mode in ("daily", "single", "stats", "sync"):
+            record_run(_start, a.mode, err)
 
 
 def _main(a):
@@ -817,6 +884,8 @@ def _main(a):
                         pass
             left = int(settings.get("daily_count", 5)) - recent
             log(f"published in last 24h: {recent}; remaining today: {max(left, 0)}")
+            if left <= 0:
+                note(f"اكتمل العدد اليومي ({recent} خلال آخر 24 ساعة) — لا نشر في هذا التشغيل")
             if left > 0:
                 run_daily(left, a.reciter or None)
     elif a.mode == "single":

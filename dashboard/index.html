@@ -6,52 +6,66 @@
 <title>لوحة قناة القرآن</title>
 <style>
   @font-face { font-family: "Sch"; src: url("font.ttf"); }
-  :root { --bg:#0b1020; --card:#141b31; --line:#26304f; --text:#e9ecf5; --mute:#9aa3bd; --gold:#e6c378;
-          --ok:#3ecf8e; --warn:#f5b84b; --err:#ef5f6b; --blue:#5b8cff; }
+  :root { --text:#1d1d1f; --mute:#6e6e73; --line:rgba(0,0,0,.08); --glass:rgba(255,255,255,.62);
+          --blue:#0a84ff; --green:#28c76f; --warn:#ff9f0a; --err:#ff3b30; --gold:#b8862b; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif; }
-  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 22px;
-           border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:5; }
-  header h1 { margin:0; font:700 22px "Sch",serif; color:var(--gold); }
-  main { max-width:1180px; margin:0 auto; padding:20px; display:grid; gap:18px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
-  .card h2 { margin:0 0 12px; font-size:17px; }
+  body { margin:0; color:var(--text); font:15px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Tahoma,sans-serif;
+         background:#f5f5f7; min-height:100vh; -webkit-font-smoothing:antialiased; }
+  body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(40vw 40vw at 85% 0%, rgba(10,132,255,.14), transparent 60%),
+               radial-gradient(35vw 35vw at 0% 30%, rgba(40,199,111,.12), transparent 60%),
+               radial-gradient(40vw 40vw at 60% 100%, rgba(184,134,43,.10), transparent 60%); }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 24px; position:sticky; top:0; z-index:5;
+           background:rgba(255,255,255,.55); backdrop-filter:blur(24px) saturate(180%); -webkit-backdrop-filter:blur(24px) saturate(180%);
+           border-bottom:1px solid var(--line); }
+  header h1 { margin:0; font:700 24px "Sch",serif; letter-spacing:0; }
+  main { max-width:1180px; margin:0 auto; padding:24px 20px 60px; display:grid; gap:20px; }
+  .card { background:var(--glass); backdrop-filter:blur(22px) saturate(180%); -webkit-backdrop-filter:blur(22px) saturate(180%);
+          border:1px solid rgba(255,255,255,.75); outline:1px solid var(--line); outline-offset:-1px;
+          border-radius:22px; padding:20px; box-shadow:0 10px 40px rgba(15,23,42,.06); }
+  .card h2 { margin:0 0 14px; font-size:18px; font-weight:600; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
   .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); }
-  .kpi { background:#0f1528; border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
-  .kpi b { display:block; font-size:24px; }
+  .kpi { background:rgba(255,255,255,.7); border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
+  .kpi b { display:block; font-size:24px; font-weight:600; }
   .kpi span { color:var(--mute); font-size:13px; }
-  button, .btn { background:var(--blue); color:#fff; border:0; border-radius:9px; padding:8px 14px; cursor:pointer;
-                 font:inherit; text-decoration:none; display:inline-block; }
-  button.ghost { background:transparent; border:1px solid var(--line); color:var(--text); }
-  button.ok { background:var(--ok); color:#06281a; } button.warn { background:var(--warn); color:#2b1d02; }
+  button, .btn { background:var(--blue); color:#fff; border:0; border-radius:10px; padding:8px 16px; cursor:pointer;
+                 font:500 14px/1.4 inherit; text-decoration:none; display:inline-block; box-shadow:none; transition:background .15s,opacity .15s; }
+  button:hover, .btn:hover { opacity:.88; }
+  button.ghost, .btn.ghost { background:rgba(0,0,0,.05); color:var(--text); }
+  button.ok, .btn.ok { background:var(--green); color:#fff; } button.warn { background:var(--warn); color:#fff; }
   button.danger { background:var(--err); }
-  button:disabled { opacity:.45; cursor:not-allowed; }
-  input, select, textarea { background:#0f1528; color:var(--text); border:1px solid var(--line); border-radius:9px;
-                            padding:8px 10px; font:inherit; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  input, select, textarea { background:rgba(255,255,255,.85); color:var(--text); border:1px solid var(--line); border-radius:10px;
+                            padding:8px 11px; font:inherit; outline:none; }
+  input:focus, select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(10,132,255,.15); }
   label { display:grid; gap:4px; color:var(--mute); font-size:13px; }
-  .badge { padding:2px 10px; border-radius:20px; font-size:12px; border:1px solid var(--line); }
-  .b-new { color:var(--mute); } .b-testing { color:var(--warn); border-color:var(--warn); }
-  .b-approved { color:var(--ok); border-color:var(--ok); } .b-paused { color:var(--err); border-color:var(--err); }
-  .rec { display:grid; grid-template-columns:84px 1fr; gap:14px; align-items:start; }
-  .rec img { width:84px; height:84px; border-radius:50%; object-fit:cover; border:3px solid #fff; background:#223; }
-  .bar { height:8px; background:#0f1528; border-radius:6px; overflow:hidden; margin:6px 0; }
-  .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--gold),var(--ok)); }
-  .cells { display:grid; grid-template-columns:repeat(19,1fr); gap:3px; margin-top:8px; }
-  .cells a { aspect-ratio:1; border-radius:4px; background:#1d2542; font-size:10px; display:grid; place-items:center;
-             color:var(--mute); text-decoration:none; cursor:pointer; }
-  .cells a.up { background:#1f5f44; color:#d5ffe9; } .cells a.err { background:#6b2630; color:#ffd9dd; }
-  .cells a.miss { background:#3b2f12; }
+  .badge { padding:3px 11px; border-radius:20px; font-size:12px; font-weight:500; background:rgba(0,0,0,.05); color:var(--mute); }
+  .b-testing { background:rgba(255,159,10,.14); color:#b26a00; } .b-approved { background:rgba(40,199,111,.14); color:#138a49; }
+  .b-paused { background:rgba(255,59,48,.12); color:#c62a20; }
+  .rec { display:grid; grid-template-columns:88px 1fr; gap:16px; align-items:start; }
+  .rec img { width:88px; height:88px; border-radius:50%; object-fit:cover; border:3px solid #fff; background:#e8e8ed;
+             box-shadow:0 4px 14px rgba(0,0,0,.08); }
+  .bar { height:6px; background:rgba(0,0,0,.06); border-radius:6px; overflow:hidden; margin:8px 0; }
+  .bar i { display:block; height:100%; background:var(--green); border-radius:6px; }
+  .cells { display:grid; grid-template-columns:repeat(19,1fr); gap:4px; margin-top:10px; }
+  .cells a { aspect-ratio:1; border-radius:6px; background:rgba(0,0,0,.05); font-size:10px; display:grid; place-items:center;
+             color:var(--mute); text-decoration:none; cursor:pointer; transition:transform .1s; }
+  .cells a:hover { transform:scale(1.12); }
+  .cells a.up { background:var(--green); color:#fff; } .cells a.err { background:var(--err); color:#fff; }
+  .cells a.miss { background:rgba(255,159,10,.35); }
   table { width:100%; border-collapse:collapse; font-size:14px; }
-  td, th { padding:7px 6px; border-bottom:1px solid var(--line); text-align:right; }
+  td, th { padding:8px 6px; border-bottom:1px solid var(--line); text-align:right; }
   th { color:var(--mute); font-weight:500; }
+  a { color:var(--blue); }
   .mute { color:var(--mute); font-size:13px; }
-  .alert { border-right:3px solid var(--warn); padding:6px 10px; background:#1d1a10; border-radius:6px; margin:6px 0; }
-  canvas { width:100%; max-width:640px; border-radius:10px; border:1px solid var(--line); }
-  .two { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .alert { padding:8px 12px; background:rgba(255,159,10,.12); color:#8a5300; border-radius:12px; margin:8px 0; font-size:14px; }
+  canvas { width:100%; max-width:640px; border-radius:16px; border:1px solid var(--line); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
   @media (max-width:860px) { .two { grid-template-columns:1fr; } .cells { grid-template-columns:repeat(12,1fr); } }
   .hide { display:none !important; }
-  #toast { position:fixed; bottom:18px; left:18px; background:#000c; padding:10px 16px; border-radius:10px; display:none; }
+  #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:rgba(29,29,31,.85); color:#fff;
+           backdrop-filter:blur(12px); padding:10px 18px; border-radius:14px; display:none; font-size:14px; }
 </style>
 </head>
 <body>
@@ -105,9 +119,9 @@
         <label>صورة القارئ<input id="fPhoto" type="file" accept="image/*" onchange="pickPhoto(event)"></label>
         <label>ثيم خاص (اختياري، وإلا يُستخدم الافتراضي)<input id="fTheme" type="file" accept="image/*" onchange="pickTheme(event)"></label>
         <div class="row">
-          <label class="row" style="color:var(--text)"><input id="fEffect" type="checkbox" checked> مؤثر القطرات</label>
+          <label class="row" style="color:var(--text);display:flex"><input id="fEffect" type="checkbox" checked> مؤثر القطرات</label>
           <label>الكثافة <input id="fDensity" type="range" min="0.2" max="1.2" step="0.1" value="0.6"></label>
-          <label class="row" style="color:var(--text)"><input id="fCopy" type="checkbox" checked> حفظ نسخة للتحميل</label>
+          <label class="row" style="color:var(--text);display:flex"><input id="fCopy" type="checkbox" checked> حفظ نسخة للتحميل</label>
         </div>
         <label>سورة المعاينة<select id="fSurah" onchange="preview()"></select></label>
         <div class="row"><button class="ok" onclick="saveReciter()">حفظ القارئ</button>
@@ -140,7 +154,7 @@
 const OWNER = "abdullahallawi83-vb", REPO = "quran-channel", BRANCH = "main", WF = "pipeline.yml";
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}`;
-let S = { cfg: [], cfgSha: null, settings: {}, setSha: null, state: {}, stats: {}, surahs: [] };
+let S = { photos: {}, cfg: [], cfgSha: null, settings: {}, setSha: null, state: {}, stats: {}, surahs: [] };
 let form = { editing: null, photo: null, theme: null, photoImg: null, themeImg: null };
 const STATUS = { new: "جديد", testing: "قيد اختبار الحقوق", approved: "معتمد - ينشر يومياً", paused: "متوقف" };
 
@@ -193,6 +207,11 @@ async function loadAll() {
     [[S.cfg, S.cfgSha], [S.settings, S.setSha], [S.state], [S.stats], [S.surahs]] = await Promise.all([
       readJSON("config/reciters.json", []), readJSON("config/settings.json", {}), readJSON("state/state.json", {}),
       readJSON("state/stats.json", {}), readJSON("data/surahs.json", [])]);
+    await Promise.all(S.cfg.map(async r => { try {
+      const l = await (await gh(`/contents/reciters/${r.id}?ref=${BRANCH}&t=${Date.now()}`)).json();
+      const imgs = Array.isArray(l) ? l.filter(f => /\.(jpe?g|png|webp)$/i.test(f.name)) : [];
+      const p = imgs.find(f => /^photo\./i.test(f.name)) || imgs.find(f => !/^theme\./i.test(f.name));
+      S.photos[r.id] = p ? p.download_url : ""; } catch { S.photos[r.id] = ""; } }));
     if (!token()) $("tokenState").textContent = "عرض فقط";
     renderKpis(); renderReciters(); renderSettings(); renderTop(); loadRuns();
     if (!$("fSurah").options.length) $("fSurah").innerHTML = S.surahs.map(s => `<option value="${s.n}">${s.n}. ${s.ar}</option>`).join("");
@@ -220,7 +239,7 @@ function renderReciters() {
     const rs = (S.state.reciters || {})[r.id] || {}, su = rs.surahs || {};
     const up = Object.values(su).filter(x => x.status === "uploaded");
     const views = up.reduce((a, x) => a + ((vids[x.video_id] || {}).views || 0), 0);
-    const tests = (rs.tests || []).map(t => `<a class="btn ghost" style="background:transparent;border:1px solid var(--line)" target="_blank"
+    const tests = (rs.tests || []).map(t => `<a class="btn ghost" target="_blank"
         href="https://studio.youtube.com/video/${t.video_id}/copyright">فحص ${t.part} (${t.from}-${t.to})</a>`).join(" ");
     const cells = S.surahs.map(s => { const e = su[s.n] || {};
       const cls = e.status === "uploaded" ? "up" : e.status === "error" ? "err" : e.status === "missing" ? "miss" : "";
@@ -235,11 +254,11 @@ function renderReciters() {
                 <button class="ghost" onclick="dispatch('test',{reciter:'${r.id}'})">إعادة الاختبار</button>`,
       approved: `<button class="ghost" onclick="setStatus('${r.id}','paused')">إيقاف مؤقت</button>
                  ${rs.playlist_id ? `<a class="btn" target="_blank" href="https://www.youtube.com/playlist?list=${rs.playlist_id}">قائمة التشغيل</a>` : ""}
-                 <a class="btn" style="background:#2b3355" target="_blank" href="https://github.com/${OWNER}/${REPO}/releases/tag/reciter-${r.id}">التحميلات</a>`,
+                 <a class="btn ghost" target="_blank" href="https://github.com/${OWNER}/${REPO}/releases/tag/reciter-${r.id}">التحميلات</a>`,
       paused: `<button class="ok" onclick="setStatus('${r.id}','approved')">استئناف</button>`,
     }[st] || "";
     return `<div class="kpi rec">
-      <img src="${RAW}/reciters/${r.id}/photo.jpg?${S.cfgSha || ""}" onerror="this.style.opacity=.3">
+      <img src="${S.photos[r.id] || ""}" onerror="this.style.opacity=.3">
       <div>
         <div class="row" style="justify-content:space-between"><b style="font-size:18px">${r.name_ar} <span class="mute">${r.name_en}</span></b>
           <span class="badge b-${st}">${STATUS[st] || st}</span></div>
@@ -276,7 +295,7 @@ function renderTop() {
   const rows = Object.entries(S.stats.videos || {}).filter(([id]) => map[id]).sort((a, b) => b[1].views - a[1].views).slice(0, 12);
   $("top").innerHTML = `<tr><th>السورة</th><th>القارئ</th><th>مشاهدات</th><th>إعجابات</th></tr>` + rows.map(([id, v]) => {
     const m = map[id], s = S.surahs.find(x => x.n == m.n) || {}, r = S.cfg.find(x => x.id === m.rid) || {};
-    return `<tr><td><a href="https://youtu.be/${id}" target="_blank" style="color:var(--gold)">${s.ar || m.n}</a></td><td>${r.name_ar || m.rid}</td><td>${v.views}</td><td>${v.likes}</td></tr>`;
+    return `<tr><td><a href="https://youtu.be/${id}" target="_blank">${s.ar || m.n}</a></td><td>${r.name_ar || m.rid}</td><td>${v.views}</td><td>${v.likes}</td></tr>`;
   }).join("") + (rows.length ? "" : `<tr><td class="mute" colspan="4">تظهر بعد أول تحديث إحصائيات.</td></tr>`);
   if (S.stats.updated) $("top").insertAdjacentHTML("afterend", "");
 }
@@ -287,7 +306,7 @@ async function loadRuns() {
     const icon = r => r.status !== "completed" ? "⏳ جاري" : r.conclusion === "success" ? "✅ نجح" : r.conclusion === "cancelled" ? "⏹ أُلغي" : "❌ فشل";
     $("runs").innerHTML = `<tr><th>الوقت</th><th>النوع</th><th>الحالة</th></tr>` + (j.workflow_runs || []).map(r =>
       `<tr><td>${new Date(r.created_at).toLocaleString("ar")}</td><td>${r.event === "schedule" ? "مجدول" : "يدوي"}</td>
-       <td><a href="${r.html_url}" target="_blank" style="color:var(--text)">${icon(r)}</a></td></tr>`).join("");
+       <td><a href="${r.html_url}" target="_blank">${icon(r)}</a></td></tr>`).join("");
   } catch (e) { $("runs").innerHTML = `<tr><td class="mute">${e.message}</td></tr>`; }
 }
 
@@ -311,9 +330,9 @@ async function preview() {
   x.beginPath(); x.arc(cx, cy, d / 2 + 8, 0, 7); x.fill(); x.restore();
   x.save(); x.beginPath(); x.arc(cx, cy, d / 2, 0, 7); x.clip();
   let ph = form.photoImg;
-  if (!ph && form.editing) ph = await loadImg(`${RAW}/reciters/${form.editing}/photo.jpg?${Date.now()}`).catch(() => null);
+  if (!ph && form.editing && S.photos[form.editing]) ph = await loadImg(S.photos[form.editing]).catch(() => null);
   if (ph) { const m = Math.min(ph.width, ph.height); x.drawImage(ph, (ph.width - m) / 2, (ph.height - m) / 2, m, m, cx - d / 2, cy - d / 2, d, d); }
-  else { x.fillStyle = "#283253"; x.fillRect(cx - d / 2, cy - d / 2, d, d); }
+  else { x.fillStyle = "#e8e8ed"; x.fillRect(cx - d / 2, cy - d / 2, d, d); }
   x.restore();
 }
 function toJpeg(img, maxW, square) {

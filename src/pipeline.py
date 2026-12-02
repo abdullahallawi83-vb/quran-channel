@@ -110,10 +110,16 @@ def download(url, dest):
 
 
 # ---------------------------------------------------------------- texts
+IMG_EXT = {".jpg", ".jpeg", ".png", ".webp"}
+
+
 def reciter_assets(rid):
+    """Theme = file named theme.*; photo = photo.* or any other image in the reciter folder."""
     d = ROOT / "reciters" / rid
-    photo = next((p for p in (d / "photo.jpg", d / "photo.png") if p.exists()), None)
-    theme = next((p for p in (d / "theme.jpg", d / "theme.png") if p.exists()), None)
+    imgs = sorted(p for p in d.glob("*") if p.suffix.lower() in IMG_EXT) if d.exists() else []
+    theme = next((p for p in imgs if p.stem.lower() == "theme"), None)
+    photo = next((p for p in imgs if p.stem.lower() == "photo"), None) or \
+        next((p for p in imgs if p.stem.lower() != "theme"), None)
     return photo, theme
 
 

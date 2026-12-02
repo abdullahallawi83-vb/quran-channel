@@ -18,7 +18,8 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-112-Al-Ikhlas.mp4"
     }
    },
-   "playlist_id": "PLciNoJ533u7g"
+   "playlist_id": "PLciNoJ533u7g",
+   "basmala_end": 3.26
   }
  },
  "alerts": [
@@ -33,6 +34,12 @@
   "published": 1
  },
  "previews": [
+  {
+   "reciter": "yasser-aldosari",
+   "surah": 112,
+   "video_id": "0OFdnhjctLc",
+   "at": "2026-12-02T16:47:42+00:00"
+  },
   {
    "reciter": "yasser-aldosari",
    "surah": 112,

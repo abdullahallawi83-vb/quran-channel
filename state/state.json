@@ -14,6 +14,9 @@
      "at": "2026-12-02T16:51:05+00:00",
      "error": null,
      "replaced": "JhHx9xwwhng"
+    },
+    "2": {
+     "attempts": 1
     }
    },
    "playlist_id": "PLciNoJ533u7g",
@@ -31,5 +34,9 @@
   "mode": "single",
   "published": 1
  },
- "previews": []
+ "previews": [],
+ "now": {
+  "at": "2026-12-02T17:27:59+00:00",
+  "text": "تنزيل تلاوة سورة البقرة — ياسر الدوسري"
+ }
 }

@@ -53,20 +53,30 @@ def log(msg):
     print(f"[{now()}] {msg}", flush=True)
 
 
+def _git(*args, timeout=120):
+    env = {**os.environ, "GIT_EDITOR": "true", "GIT_TERMINAL_PROMPT": "0"}
+    try:
+        return subprocess.run(["git", *args], cwd=ROOT, env=env, timeout=timeout).returncode
+    except subprocess.TimeoutExpired:
+        return 1
+
+
 def commit(msg):
-    """Persist state after every upload so a crash can never cause a duplicate upload."""
+    """Persist state after every step so a crash can never cause a duplicate upload. Never blocks."""
     if not os.environ.get("GITHUB_ACTIONS"):
         return
-    subprocess.run(["git", "add", "state"], cwd=ROOT, check=True)
+    _git("add", "state", "config")
     if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode == 0:
         return
-    subprocess.run(["git", "commit", "-m", msg], cwd=ROOT, check=True)
+    _git("commit", "-q", "-m", msg)
     for _ in range(5):
-        if subprocess.run(["git", "push"], cwd=ROOT).returncode == 0:
+        if _git("push", "-q") == 0:
             return
-        subprocess.run(["git", "pull", "--rebase"], cwd=ROOT)
+        if _git("pull", "-q", "--rebase", "-X", "theirs") != 0:
+            _git("rebase", "--abort")
+            _git("pull", "-q", "--no-rebase", "-X", "ours", "--no-edit")
         time.sleep(3)
-    raise RuntimeError("could not push state")
+    log("WARNING: could not push state (will retry on next step)")
 
 
 def progress(state, text):

@@ -25,7 +25,11 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-002-Al-Baqarah.mp4"
     },
     "3": {
-     "attempts": 1
+     "status": "uploaded",
+     "video_id": "kQGss67mlo8",
+     "at": "2026-12-02T17:42:41Z",
+     "error": null,
+     "synced": true
     },
     "4": {
      "attempts": 1,
@@ -66,5 +70,11 @@
  },
  "previews": [],
  "now": null,
- "delete_queue": []
+ "delete_queue": [],
+ "replace_queue": [
+  [
+   "yasser-aldosari",
+   3
+  ]
+ ]
 }

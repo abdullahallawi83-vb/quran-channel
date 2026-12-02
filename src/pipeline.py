@@ -491,7 +491,14 @@ def _run_single(rid, n, replace=False):
     old_id = old.get("video_id")
     if old_id:
         state["reciters"][rid]["surahs"][str(n)] = {}
-    ok = publish_one(yt, r, n, state, settings, source_files(r))
+    try:
+        ok = publish_one(yt, r, n, state, settings, source_files(r))
+    except youtube.QuotaExceeded:
+        ok = False
+    if not ok and old_id and not state["reciters"][rid]["surahs"].get(str(n), {}).get("video_id"):
+        state["reciters"][rid]["surahs"][str(n)] = old  # keep old record so it isn't treated as missing
+        save(STATE, state)
+        commit(f"restore {rid} {n:03d} after failed replace")
     if ok and old_id:
         try:
             youtube.delete_video(yt, old_id)
@@ -753,6 +760,17 @@ if __name__ == "__main__":
             run_sync()
         except Exception as e:  # noqa: BLE001
             log(f"sync skipped: {e}")
+        st0 = load(STATE, {"reciters": {}})
+        for item in list(st0.get("replace_queue", [])):  # e.g. [["yasser-aldosari", 3]]
+            rid, n = item
+            try:
+                _run_single(rid, int(n), True)
+            except (SystemExit, youtube.QuotaExceeded):
+                break
+            st1 = load(STATE, {"reciters": {}})
+            st1["replace_queue"] = [x for x in st1.get("replace_queue", []) if x != item]
+            save(STATE, st1)
+            commit(f"replace queue done {rid} {n}")
         if a.count:
             run_daily(a.count, a.reciter or None)
         else:  # scheduled: top up to daily_count within a rolling 24h window

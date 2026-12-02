@@ -4,797 +4,911 @@
   "ar": "الفاتحة",
   "en": "Al-Fatihah",
   "verses": 7,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Opener"
  },
  {
   "n": 2,
   "ar": "البقرة",
   "en": "Al-Baqarah",
   "verses": 286,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Cow"
  },
  {
   "n": 3,
   "ar": "آل عمران",
   "en": "Aal-Imran",
   "verses": 200,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "Family of Imran"
  },
  {
   "n": 4,
   "ar": "النساء",
   "en": "An-Nisa",
   "verses": 176,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Women"
  },
  {
   "n": 5,
   "ar": "المائدة",
   "en": "Al-Maidah",
   "verses": 120,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Table Spread"
  },
  {
   "n": 6,
   "ar": "الأنعام",
   "en": "Al-Anam",
   "verses": 165,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Cattle"
  },
  {
   "n": 7,
   "ar": "الأعراف",
   "en": "Al-Araf",
   "verses": 206,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Heights"
  },
  {
   "n": 8,
   "ar": "الأنفال",
   "en": "Al-Anfal",
   "verses": 75,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Spoils of War"
  },
  {
   "n": 9,
   "ar": "التوبة",
   "en": "At-Tawbah",
   "verses": 129,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Repentance"
  },
  {
   "n": 10,
   "ar": "يونس",
   "en": "Yunus",
   "verses": 109,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "Jonah"
  },
  {
   "n": 11,
   "ar": "هود",
   "en": "Hud",
   "verses": 123,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "Hud"
  },
  {
   "n": 12,
   "ar": "يوسف",
   "en": "Yusuf",
   "verses": 111,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "Joseph"
  },
  {
   "n": 13,
   "ar": "الرعد",
   "en": "Ar-Rad",
   "verses": 43,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Thunder"
  },
  {
   "n": 14,
   "ar": "إبراهيم",
   "en": "Ibrahim",
   "verses": 52,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "Abraham"
  },
  {
   "n": 15,
   "ar": "الحجر",
   "en": "Al-Hijr",
   "verses": 99,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Rocky Tract"
  },
  {
   "n": 16,
   "ar": "النحل",
   "en": "An-Nahl",
   "verses": 128,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Bee"
  },
  {
   "n": 17,
   "ar": "الإسراء",
   "en": "Al-Isra",
   "verses": 111,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Night Journey"
  },
  {
   "n": 18,
   "ar": "الكهف",
   "en": "Al-Kahf",
   "verses": 110,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Cave"
  },
  {
   "n": 19,
   "ar": "مريم",
   "en": "Maryam",
   "verses": 98,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "Mary"
  },
  {
   "n": 20,
   "ar": "طه",
   "en": "Taha",
   "verses": 135,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "Ta-Ha"
  },
  {
   "n": 21,
   "ar": "الأنبياء",
   "en": "Al-Anbiya",
   "verses": 112,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Prophets"
  },
  {
   "n": 22,
   "ar": "الحج",
   "en": "Al-Hajj",
   "verses": 78,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Pilgrimage"
  },
  {
   "n": 23,
   "ar": "المؤمنون",
   "en": "Al-Muminun",
   "verses": 118,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Believers"
  },
  {
   "n": 24,
   "ar": "النور",
   "en": "An-Nur",
   "verses": 64,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Light"
  },
  {
   "n": 25,
   "ar": "الفرقان",
   "en": "Al-Furqan",
   "verses": 77,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Criterion"
  },
  {
   "n": 26,
   "ar": "الشعراء",
   "en": "Ash-Shuara",
   "verses": 227,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Poets"
  },
  {
   "n": 27,
   "ar": "النمل",
   "en": "An-Naml",
   "verses": 93,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Ant"
  },
  {
   "n": 28,
   "ar": "القصص",
   "en": "Al-Qasas",
   "verses": 88,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Stories"
  },
  {
   "n": 29,
   "ar": "العنكبوت",
   "en": "Al-Ankabut",
   "verses": 69,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Spider"
  },
  {
   "n": 30,
   "ar": "الروم",
   "en": "Ar-Rum",
   "verses": 60,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Romans"
  },
  {
   "n": 31,
   "ar": "لقمان",
   "en": "Luqman",
   "verses": 34,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "Luqman"
  },
  {
   "n": 32,
   "ar": "السجدة",
   "en": "As-Sajdah",
   "verses": 30,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Prostration"
  },
  {
   "n": 33,
   "ar": "الأحزاب",
   "en": "Al-Ahzab",
   "verses": 73,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Combined Forces"
  },
  {
   "n": 34,
   "ar": "سبأ",
   "en": "Saba",
   "verses": 54,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "Sheba"
  },
  {
   "n": 35,
   "ar": "فاطر",
   "en": "Fatir",
   "verses": 45,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "Originator"
  },
  {
   "n": 36,
   "ar": "يس",
   "en": "Ya-Sin",
   "verses": 83,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "Ya Sin"
  },
  {
   "n": 37,
   "ar": "الصافات",
   "en": "As-Saffat",
   "verses": 182,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "Those who set the Ranks"
  },
  {
   "n": 38,
   "ar": "ص",
   "en": "Sad",
   "verses": 88,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Letter \"Saad\""
  },
  {
   "n": 39,
   "ar": "الزمر",
   "en": "Az-Zumar",
   "verses": 75,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Troops"
  },
  {
   "n": 40,
   "ar": "غافر",
   "en": "Ghafir",
   "verses": 85,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Forgiver"
  },
  {
   "n": 41,
   "ar": "فصلت",
   "en": "Fussilat",
   "verses": 54,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "Explained in Detail"
  },
  {
   "n": 42,
   "ar": "الشورى",
   "en": "Ash-Shura",
   "verses": 53,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Consultation"
  },
  {
   "n": 43,
   "ar": "الزخرف",
   "en": "Az-Zukhruf",
   "verses": 89,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Ornaments of Gold"
  },
  {
   "n": 44,
   "ar": "الدخان",
   "en": "Ad-Dukhan",
   "verses": 59,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Smoke"
  },
  {
   "n": 45,
   "ar": "الجاثية",
   "en": "Al-Jathiyah",
   "verses": 37,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Crouching"
  },
  {
   "n": 46,
   "ar": "الأحقاف",
   "en": "Al-Ahqaf",
   "verses": 35,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Wind-Curved Sandhills"
  },
  {
   "n": 47,
   "ar": "محمد",
   "en": "Muhammad",
   "verses": 38,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "Muhammad"
  },
  {
   "n": 48,
   "ar": "الفتح",
   "en": "Al-Fath",
   "verses": 29,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Victory"
  },
  {
   "n": 49,
   "ar": "الحجرات",
   "en": "Al-Hujurat",
   "verses": 18,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Rooms"
  },
  {
   "n": 50,
   "ar": "ق",
   "en": "Qaf",
   "verses": 45,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Letter \"Qaf\""
  },
  {
   "n": 51,
   "ar": "الذاريات",
   "en": "Adh-Dhariyat",
   "verses": 60,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Winnowing Winds"
  },
  {
   "n": 52,
   "ar": "الطور",
   "en": "At-Tur",
   "verses": 49,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Mount"
  },
  {
   "n": 53,
   "ar": "النجم",
   "en": "An-Najm",
   "verses": 62,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Star"
  },
  {
   "n": 54,
   "ar": "القمر",
   "en": "Al-Qamar",
   "verses": 55,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Moon"
  },
  {
   "n": 55,
   "ar": "الرحمن",
   "en": "Ar-Rahman",
   "verses": 78,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Beneficent"
  },
  {
   "n": 56,
   "ar": "الواقعة",
   "en": "Al-Waqiah",
   "verses": 96,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Inevitable"
  },
  {
   "n": 57,
   "ar": "الحديد",
   "en": "Al-Hadid",
   "verses": 29,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Iron"
  },
  {
   "n": 58,
   "ar": "المجادلة",
   "en": "Al-Mujadilah",
   "verses": 22,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Pleading Woman"
  },
  {
   "n": 59,
   "ar": "الحشر",
   "en": "Al-Hashr",
   "verses": 24,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Exile"
  },
  {
   "n": 60,
   "ar": "الممتحنة",
   "en": "Al-Mumtahanah",
   "verses": 13,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "She that is to be examined"
  },
  {
   "n": 61,
   "ar": "الصف",
   "en": "As-Saff",
   "verses": 14,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Ranks"
  },
  {
   "n": 62,
   "ar": "الجمعة",
   "en": "Al-Jumuah",
   "verses": 11,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Congregation, Friday"
  },
  {
   "n": 63,
   "ar": "المنافقون",
   "en": "Al-Munafiqun",
   "verses": 11,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Hypocrites"
  },
  {
   "n": 64,
   "ar": "التغابن",
   "en": "At-Taghabun",
   "verses": 18,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Mutual Disillusion"
  },
  {
   "n": 65,
   "ar": "الطلاق",
   "en": "At-Talaq",
   "verses": 12,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Divorce"
  },
  {
   "n": 66,
   "ar": "التحريم",
   "en": "At-Tahrim",
   "verses": 12,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Prohibition"
  },
  {
   "n": 67,
   "ar": "الملك",
   "en": "Al-Mulk",
   "verses": 30,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Sovereignty"
  },
  {
   "n": 68,
   "ar": "القلم",
   "en": "Al-Qalam",
   "verses": 52,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Pen"
  },
  {
   "n": 69,
   "ar": "الحاقة",
   "en": "Al-Haqqah",
   "verses": 52,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Reality"
  },
  {
   "n": 70,
   "ar": "المعارج",
   "en": "Al-Maarij",
   "verses": 44,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Ascending Stairways"
  },
  {
   "n": 71,
   "ar": "نوح",
   "en": "Nuh",
   "verses": 28,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "Noah"
  },
  {
   "n": 72,
   "ar": "الجن",
   "en": "Al-Jinn",
   "verses": 28,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Jinn"
  },
  {
   "n": 73,
   "ar": "المزمل",
   "en": "Al-Muzzammil",
   "verses": 20,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Enshrouded One"
  },
  {
   "n": 74,
   "ar": "المدثر",
   "en": "Al-Muddaththir",
   "verses": 56,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Cloaked One"
  },
  {
   "n": 75,
   "ar": "القيامة",
   "en": "Al-Qiyamah",
   "verses": 40,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Resurrection"
  },
  {
   "n": 76,
   "ar": "الإنسان",
   "en": "Al-Insan",
   "verses": 31,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Man"
  },
  {
   "n": 77,
   "ar": "المرسلات",
   "en": "Al-Mursalat",
   "verses": 50,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Emissaries"
  },
  {
   "n": 78,
   "ar": "النبأ",
   "en": "An-Naba",
   "verses": 40,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Tidings"
  },
  {
   "n": 79,
   "ar": "النازعات",
   "en": "An-Naziat",
   "verses": 46,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "Those who drag forth"
  },
  {
   "n": 80,
   "ar": "عبس",
   "en": "Abasa",
   "verses": 42,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "He Frowned"
  },
  {
   "n": 81,
   "ar": "التكوير",
   "en": "At-Takwir",
   "verses": 29,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Overthrowing"
  },
  {
   "n": 82,
   "ar": "الانفطار",
   "en": "Al-Infitar",
   "verses": 19,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Cleaving"
  },
  {
   "n": 83,
   "ar": "المطففين",
   "en": "Al-Mutaffifin",
   "verses": 36,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Defrauding"
  },
  {
   "n": 84,
   "ar": "الانشقاق",
   "en": "Al-Inshiqaq",
   "verses": 25,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Sundering"
  },
  {
   "n": 85,
   "ar": "البروج",
   "en": "Al-Buruj",
   "verses": 22,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Mansions of the Stars"
  },
  {
   "n": 86,
   "ar": "الطارق",
   "en": "At-Tariq",
   "verses": 17,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Nightcommer"
  },
  {
   "n": 87,
   "ar": "الأعلى",
   "en": "Al-Ala",
   "verses": 19,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Most High"
  },
  {
   "n": 88,
   "ar": "الغاشية",
   "en": "Al-Ghashiyah",
   "verses": 26,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Overwhelming"
  },
  {
   "n": 89,
   "ar": "الفجر",
   "en": "Al-Fajr",
   "verses": 30,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Dawn"
  },
  {
   "n": 90,
   "ar": "البلد",
   "en": "Al-Balad",
   "verses": 20,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The City"
  },
  {
   "n": 91,
   "ar": "الشمس",
   "en": "Ash-Shams",
   "verses": 15,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Sun"
  },
  {
   "n": 92,
   "ar": "الليل",
   "en": "Al-Layl",
   "verses": 21,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Night"
  },
  {
   "n": 93,
   "ar": "الضحى",
   "en": "Ad-Duha",
   "verses": 11,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Morning Hours"
  },
  {
   "n": 94,
   "ar": "الشرح",
   "en": "Ash-Sharh",
   "verses": 8,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Relief"
  },
  {
   "n": 95,
   "ar": "التين",
   "en": "At-Tin",
   "verses": 8,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Fig"
  },
  {
   "n": 96,
   "ar": "العلق",
   "en": "Al-Alaq",
   "verses": 19,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Clot"
  },
  {
   "n": 97,
   "ar": "القدر",
   "en": "Al-Qadr",
   "verses": 5,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Power"
  },
  {
   "n": 98,
   "ar": "البينة",
   "en": "Al-Bayyinah",
   "verses": 8,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Clear Proof"
  },
  {
   "n": 99,
   "ar": "الزلزلة",
   "en": "Az-Zalzalah",
   "verses": 8,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Earthquake"
  },
  {
   "n": 100,
   "ar": "العاديات",
   "en": "Al-Adiyat",
   "verses": 11,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Courser"
  },
  {
   "n": 101,
   "ar": "القارعة",
   "en": "Al-Qariah",
   "verses": 11,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Calamity"
  },
  {
   "n": 102,
   "ar": "التكاثر",
   "en": "At-Takathur",
   "verses": 8,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Rivalry in world increase"
  },
  {
   "n": 103,
   "ar": "العصر",
   "en": "Al-Asr",
   "verses": 3,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Declining Day"
  },
  {
   "n": 104,
   "ar": "الهمزة",
   "en": "Al-Humazah",
   "verses": 9,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Traducer"
  },
  {
   "n": 105,
   "ar": "الفيل",
   "en": "Al-Fil",
   "verses": 5,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Elephant"
  },
  {
   "n": 106,
   "ar": "قريش",
   "en": "Quraysh",
   "verses": 4,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "Quraysh"
  },
  {
   "n": 107,
   "ar": "الماعون",
   "en": "Al-Maun",
   "verses": 7,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Small kindnesses"
  },
  {
   "n": 108,
   "ar": "الكوثر",
   "en": "Al-Kawthar",
   "verses": 3,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Abundance"
  },
  {
   "n": 109,
   "ar": "الكافرون",
   "en": "Al-Kafirun",
   "verses": 6,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Disbelievers"
  },
  {
   "n": 110,
   "ar": "النصر",
   "en": "An-Nasr",
   "verses": 3,
-  "type": "medinan"
+  "type": "medinan",
+  "meaning": "The Divine Support"
  },
  {
   "n": 111,
   "ar": "المسد",
   "en": "Al-Masad",
   "verses": 5,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Palm Fiber"
  },
  {
   "n": 112,
   "ar": "الإخلاص",
   "en": "Al-Ikhlas",
   "verses": 4,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Sincerity"
  },
  {
   "n": 113,
   "ar": "الفلق",
   "en": "Al-Falaq",
   "verses": 5,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "The Daybreak"
  },
  {
   "n": 114,
   "ar": "الناس",
   "en": "An-Nas",
   "verses": 6,
-  "type": "meccan"
+  "type": "meccan",
+  "meaning": "Mankind"
  }
 ]

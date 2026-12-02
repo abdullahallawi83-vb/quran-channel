@@ -7,6 +7,14 @@
   "status": "paused",
   "effect": true,
   "density": 0.6,
-  "keep_copy": true
+  "keep_copy": true,
+  "bio_ar": "إمام وخطيب المسجد الحرام",
+  "bio_en": "Imam of Masjid Al-Haram in Makkah",
+  "tags_ar_extra": [
+   "الحرم المكي"
+  ],
+  "tags_en_extra": [
+   "Makkah"
+  ]
  }
 ]

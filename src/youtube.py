@@ -63,11 +63,16 @@ def channel(yt):
     return items[0] if items else None
 
 
+def _fit(text, limit):
+    b = text.encode("utf-8")
+    return text if len(b) <= limit else b[:limit].decode("utf-8", "ignore")
+
+
 def upload(yt, path, title, description, tags, privacy="public"):
     body = {
         "snippet": {
             "title": title[:100],
-            "description": description[:5000],
+            "description": _fit(description, 5000),
             "tags": tags,
             "categoryId": "22",
             "defaultLanguage": "ar",
@@ -142,7 +147,7 @@ def delete_video(yt, video_id):
 
 def update_video(yt, video_id, title, description, tags, privacy):
     body = {"id": video_id,
-            "snippet": {"title": title[:100], "description": description[:5000], "tags": tags, "categoryId": "22",
+            "snippet": {"title": title[:100], "description": _fit(description, 5000), "tags": tags, "categoryId": "22",
                         "defaultLanguage": "ar", "defaultAudioLanguage": "ar"},
             "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False, "embeddable": True}}
     return _execute(yt.videos().update(part="snippet,status", body=body))

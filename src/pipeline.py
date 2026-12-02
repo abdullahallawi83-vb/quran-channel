@@ -137,23 +137,65 @@ def video_title(r, s, settings=None):
     return t if len(t) <= 100 else f"{prefix}سورة {s['ar']} الشيخ {r['name_ar']} - Surah {s['en']}"
 
 
+QURAN = json.loads((ROOT / "data" / "quran_uthmani.json").read_text(encoding="utf-8"))
+BASMALA_TEXT = "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ"
+
+
+def _tag(x):
+    return "#" + re.sub(r"\s+", "_", x.strip())
+
+
+def _en_tag(x):
+    return "#" + re.sub(r"[^A-Za-z0-9]", "", x)
+
+
 def video_description(r, s, playlist_id, settings):
-    kind = "مكية" if s["type"] == "meccan" else "مدنية"
-    kind_en = "Meccan" if s["type"] == "meccan" else "Medinan"
-    tag = lambda x: "#" + re.sub(r"\s+", "_", x.strip())  # noqa: E731
-    lines = [
-        f"سورة {s['ar']} بصوت الشيخ {r['name_ar']}",
-        f"رقم السورة: {s['n']} • عدد الآيات: {s['verses']} • {kind}",
-        "",
-        f"Surah {s['en']} recited by Sheikh {r['name_en']}",
-        f"Surah {s['n']} • {s['verses']} verses • {kind_en}",
+    """Channel's approved description template; only surah and reciter details change."""
+    ar, en, n = s["ar"], s["en"], s["n"]
+    bio_ar = f"، {r['bio_ar']}" if r.get("bio_ar") else ""
+    bio_en = f", {r['bio_en']}" if r.get("bio_en") else ""
+    focus = "في أعظم سورة في القرآن الكريم (السبع المثاني)" if n == 1 else f"في آيات سورة {ar}"
+    riw_ar, riw_en = r.get("riwayah_ar", "حفص عن عاصم"), r.get("riwayah_en", "Hafs 'an 'Asim")
+    tags_ar = [_tag(f"سورة {ar}"), _tag(r["name_ar"]), "#القرآن_الكريم"]
+    all_ar = tags_ar + ["#تلاوة_خاشعة", _tag("الشيخ " + r["name_ar"]), "#تلاوة_هادئة",
+                        *[_tag(t) for t in r.get("tags_ar_extra", [])], "#قرآن"]
+    all_en = [_en_tag("Surah" + en), _en_tag(r["name_en"]), "#Quran", "#HolyQuran", "#QuranRecitation",
+              *[_en_tag(t) for t in r.get("tags_en_extra", [])], "#PeacefulQuran", "#Islam"]
+    head = [
+        " ".join(tags_ar),
+        f"تلاوة خاشعة ومبكية لسورة {ar} بصوت فضيلة الشيخ {r['name_ar']}{bio_ar}. استمع إلى هذه التلاوة الهادئة "
+        f"التي تبعث السكينة والطمأنينة في القلوب، وتساعد على الخشوع والتدبر {focus}.",
+        f"A heart-soothing and emotional recitation of Surah {en} ({s.get('meaning', '')}) by Sheikh "
+        f"{r['name_en']}{bio_en}. Listen to this peaceful Quran recitation for relaxation, stress relief, "
+        "and deep reflection.",
+        "📌 تفاصيل التلاوة | Recitation Details:",
+        f"• السورة / Surah: سورة {ar} (Surah {en} - Chapter {n})",
+        f"• القارئ / Reciter: الشيخ {r['name_ar']} (Sheikh {r['name_en']})",
+        f"• الرواية / Riwayah: {riw_ar} ({riw_en})",
+        f"📖 نص سورة {ar} مكتوبة:",
     ]
-    if playlist_id:
-        lines += ["", f"المصحف كاملاً بصوت الشيخ {r['name_ar']}:", f"https://www.youtube.com/playlist?list={playlist_id}"]
-    if settings.get("description_footer"):
-        lines += ["", settings["description_footer"]]
-    lines += ["", " ".join([tag("القرآن_الكريم"), tag(r["name_ar"]), tag("سورة " + s["ar"]), "#Quran"])]
-    return "\n".join(lines)
+    tail = [
+        "🤲 انشر الخير:",
+        "شارك هذه التلاوة مع من تحب لتكون صدقة جارية لك، ولا تنسَ الاشتراك في القناة وتفعيل جرس التنبيهات "
+        "ليصلك كل جديد من تلاوات القرآن الكريم.",
+        "Share this recitation to earn continuous rewards (Sadaqah Jariyah), and subscribe for more peaceful "
+        "Quran recitations.",
+        " ".join(all_ar),
+        " ".join(all_en),
+    ]
+    verses = [f"{t} ({i})" for i, t in enumerate(QURAN[str(n)], 1)]
+    if n not in (1, 9):
+        verses.insert(0, BASMALA_TEXT)
+    B = lambda x: len(x.encode("utf-8"))  # noqa: E731  (YouTube limit is 5000 BYTES)
+    budget = 4950 - B("\n".join(head + tail)) - 2
+    text, used = [], 0
+    for v in verses:
+        if used + B(v) + 1 > budget - 60:
+            text.append("… (تكملة السورة في الفيديو)")
+            break
+        text.append(v)
+        used += B(v) + 1
+    return "\n".join(head + [" ".join(text)] + tail)
 
 
 def video_tags(r, s):
@@ -472,6 +514,22 @@ def run_promote(rid, n):
     log(f"PUBLIC https://youtu.be/{new_id}")
 
 
+def run_update_meta(rid):
+    """Re-apply the current title/description template to this reciter's already-published videos."""
+    cfg, settings, state = load(CONFIG, []), load(SETTINGS, {}), load(STATE, {"reciters": {}})
+    r = next(x for x in cfg if x["id"] == rid)
+    rs = state["reciters"].get(rid, {})
+    yt = youtube.client()
+    for n, e in sorted(rs.get("surahs", {}).items(), key=lambda kv: int(kv[0])):
+        if e.get("status") != "uploaded" or not e.get("video_id") or e.get("note"):
+            continue
+        s = SURAHS[int(n)]
+        youtube.update_video(yt, e["video_id"], video_title(r, s, settings),
+                             video_description(r, s, rs.get("playlist_id"), settings), video_tags(r, s),
+                             settings.get("privacy", "public"))
+        log(f"updated {n} {e['video_id']}")
+
+
 def run_check():
     """Verify the three secrets work: prints the connected channel only."""
     try:
@@ -510,7 +568,7 @@ def run_stats():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["daily", "single", "test", "stats", "check", "preview", "promote"])
+    p.add_argument("mode", choices=["daily", "single", "test", "stats", "check", "preview", "promote", "update_meta"])
     p.add_argument("--reciter", default="")
     p.add_argument("--surah", type=int, default=0)
     p.add_argument("--count", type=int, default=0)
@@ -523,6 +581,8 @@ if __name__ == "__main__":
         run_single(a.reciter, a.surah, a.replace.lower() == "true")
     elif a.mode == "test":
         run_test(a.reciter)
+    elif a.mode == "update_meta":
+        run_update_meta(a.reciter)
     elif a.mode == "promote":
         run_promote(a.reciter, a.surah)
     elif a.mode == "preview":

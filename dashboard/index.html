@@ -118,6 +118,8 @@
       <div style="display:grid;gap:10px">
         <label>الاسم بالعربي<input id="fAr" placeholder="ياسر الدوسري" oninput="preview()"></label>
         <label>الاسم بالإنجليزي<input id="fEn" placeholder="Yasser Al-Dosari"></label>
+        <label>الصفة (عربي، اختياري)<input id="fBioAr" placeholder="إمام وخطيب المسجد الحرام"></label>
+        <label>الصفة (إنجليزي، اختياري)<input id="fBioEn" placeholder="Imam of Masjid Al-Haram in Makkah"></label>
         <label>معرّف المجموعة على archive.org
           <div class="row"><input id="fArchive" placeholder="Yasser_Aldosari_MP3_Quran" style="flex:1">
           <button class="ghost" onclick="checkArchive()">فحص</button></div>
@@ -365,13 +367,14 @@ async function checkArchive() {
 }
 
 function resetForm() { form = { editing: null, photo: null, theme: null, photoImg: null, themeImg: null };
-  ["fAr", "fEn", "fArchive"].forEach(i => $(i).value = ""); $("fPhoto").value = ""; $("fTheme").value = "";
+  ["fAr", "fEn", "fArchive", "fBioAr", "fBioEn"].forEach(i => $(i).value = ""); $("fPhoto").value = ""; $("fTheme").value = "";
   $("fEffect").checked = true; $("fCopy").checked = true; $("fDensity").value = .6; $("fArchive").disabled = false;
   $("formTitle").textContent = "حملة قارئ جديد"; $("archiveResult").textContent = ""; $("addBox").classList.add("hide"); }
 
 async function editReciter(rid) {
   const r = S.cfg.find(x => x.id === rid); resetForm(); form.editing = rid;
   $("fAr").value = r.name_ar; $("fEn").value = r.name_en; $("fArchive").value = r.archive_id;
+  $("fBioAr").value = r.bio_ar || ""; $("fBioEn").value = r.bio_en || "";
   $("fEffect").checked = r.effect !== false; $("fDensity").value = r.density ?? .6; $("fCopy").checked = r.keep_copy !== false;
   form.themeImg = await loadImg(`${RAW}/reciters/${rid}/theme.jpg?${Date.now()}`).catch(() => null);
   $("formTitle").textContent = "تعديل: " + r.name_ar; $("addBox").classList.remove("hide"); preview();
@@ -388,7 +391,8 @@ async function saveReciter() {
     toast("جاري الحفظ...", 20000);
     if (form.photo) await putFile(`reciters/${id}/photo.jpg`, form.photo, `${id}: photo`);
     if (form.theme) await putFile(`reciters/${id}/theme.jpg`, form.theme, `${id}: theme`);
-    const data = { name_ar: ar, name_en: en, archive_id: arch, effect: $("fEffect").checked,
+    const data = { name_ar: ar, name_en: en, archive_id: arch, bio_ar: $("fBioAr").value.trim(), bio_en: $("fBioEn").value.trim(),
+                   effect: $("fEffect").checked,
                    density: +$("fDensity").value, keep_copy: $("fCopy").checked };
     if (form.editing) Object.assign(S.cfg.find(r => r.id === id), data);
     else S.cfg.push({ id, ...data, status: "new" });

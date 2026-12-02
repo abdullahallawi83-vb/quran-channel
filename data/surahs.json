@@ -5,7 +5,7 @@
   "en": "Al-Fatihah",
   "verses": 7,
   "type": "meccan",
-  "meaning": "The Opener"
+  "meaning": "The Opening"
  },
  {
   "n": 2,
@@ -18,10 +18,10 @@
  {
   "n": 3,
   "ar": "آل عمران",
-  "en": "Aal-Imran",
+  "en": "Al-Imran",
   "verses": 200,
   "type": "medinan",
-  "meaning": "Family of Imran"
+  "meaning": "The Family of Imran"
  },
  {
   "n": 4,
@@ -34,7 +34,7 @@
  {
   "n": 5,
   "ar": "المائدة",
-  "en": "Al-Maidah",
+  "en": "Al-Ma'idah",
   "verses": 120,
   "type": "medinan",
   "meaning": "The Table Spread"
@@ -42,7 +42,7 @@
  {
   "n": 6,
   "ar": "الأنعام",
-  "en": "Al-Anam",
+  "en": "Al-An'am",
   "verses": 165,
   "type": "meccan",
   "meaning": "The Cattle"
@@ -50,7 +50,7 @@
  {
   "n": 7,
   "ar": "الأعراف",
-  "en": "Al-Araf",
+  "en": "Al-A'raf",
   "verses": 206,
   "type": "meccan",
   "meaning": "The Heights"
@@ -98,7 +98,7 @@
  {
   "n": 13,
   "ar": "الرعد",
-  "en": "Ar-Rad",
+  "en": "Ar-Ra'd",
   "verses": 43,
   "type": "medinan",
   "meaning": "The Thunder"
@@ -178,7 +178,7 @@
  {
   "n": 23,
   "ar": "المؤمنون",
-  "en": "Al-Muminun",
+  "en": "Al-Mu'minun",
   "verses": 118,
   "type": "meccan",
   "meaning": "The Believers"
@@ -202,7 +202,7 @@
  {
   "n": 26,
   "ar": "الشعراء",
-  "en": "Ash-Shuara",
+  "en": "Ash-Shu'ara",
   "verses": 227,
   "type": "meccan",
   "meaning": "The Poets"
@@ -226,7 +226,7 @@
  {
   "n": 29,
   "ar": "العنكبوت",
-  "en": "Al-Ankabut",
+  "en": "Al-'Ankabut",
   "verses": 69,
   "type": "meccan",
   "meaning": "The Spider"
@@ -277,7 +277,7 @@
   "en": "Fatir",
   "verses": 45,
   "type": "meccan",
-  "meaning": "Originator"
+  "meaning": "The Originator"
  },
  {
   "n": 36,
@@ -285,7 +285,7 @@
   "en": "Ya-Sin",
   "verses": 83,
   "type": "meccan",
-  "meaning": "Ya Sin"
+  "meaning": "Ya-Sin"
  },
  {
   "n": 37,
@@ -293,7 +293,7 @@
   "en": "As-Saffat",
   "verses": 182,
   "type": "meccan",
-  "meaning": "Those who set the Ranks"
+  "meaning": "Those Who Set the Ranks"
  },
  {
   "n": 38,
@@ -301,7 +301,7 @@
   "en": "Sad",
   "verses": 88,
   "type": "meccan",
-  "meaning": "The Letter \"Saad\""
+  "meaning": "The Letter Sad"
  },
  {
   "n": 39,
@@ -357,7 +357,7 @@
   "en": "Al-Jathiyah",
   "verses": 37,
   "type": "meccan",
-  "meaning": "The Crouching"
+  "meaning": "The Kneeling"
  },
  {
   "n": 46,
@@ -397,7 +397,7 @@
   "en": "Qaf",
   "verses": 45,
   "type": "meccan",
-  "meaning": "The Letter \"Qaf\""
+  "meaning": "The Letter Qaf"
  },
  {
   "n": 51,
@@ -437,12 +437,12 @@
   "en": "Ar-Rahman",
   "verses": 78,
   "type": "medinan",
-  "meaning": "The Beneficent"
+  "meaning": "The Most Merciful"
  },
  {
   "n": 56,
   "ar": "الواقعة",
-  "en": "Al-Waqiah",
+  "en": "Al-Waqi'ah",
   "verses": 96,
   "type": "meccan",
   "meaning": "The Inevitable"
@@ -458,7 +458,7 @@
  {
   "n": 58,
   "ar": "المجادلة",
-  "en": "Al-Mujadilah",
+  "en": "Al-Mujadila",
   "verses": 22,
   "type": "medinan",
   "meaning": "The Pleading Woman"
@@ -477,7 +477,7 @@
   "en": "Al-Mumtahanah",
   "verses": 13,
   "type": "medinan",
-  "meaning": "She that is to be examined"
+  "meaning": "The Woman to be Examined"
  },
  {
   "n": 61,
@@ -490,10 +490,10 @@
  {
   "n": 62,
   "ar": "الجمعة",
-  "en": "Al-Jumuah",
+  "en": "Al-Jumu'ah",
   "verses": 11,
   "type": "medinan",
-  "meaning": "The Congregation, Friday"
+  "meaning": "Friday"
  },
  {
   "n": 63,
@@ -509,7 +509,7 @@
   "en": "At-Taghabun",
   "verses": 18,
   "type": "medinan",
-  "meaning": "The Mutual Disillusion"
+  "meaning": "The Mutual Loss and Gain"
  },
  {
   "n": 65,
@@ -554,7 +554,7 @@
  {
   "n": 70,
   "ar": "المعارج",
-  "en": "Al-Maarij",
+  "en": "Al-Ma'arij",
   "verses": 44,
   "type": "meccan",
   "meaning": "The Ascending Stairways"
@@ -605,7 +605,7 @@
   "en": "Al-Insan",
   "verses": 31,
   "type": "medinan",
-  "meaning": "The Man"
+  "meaning": "Man"
  },
  {
   "n": 77,
@@ -626,10 +626,10 @@
  {
   "n": 79,
   "ar": "النازعات",
-  "en": "An-Naziat",
+  "en": "An-Nazi'at",
   "verses": 46,
   "type": "meccan",
-  "meaning": "Those who drag forth"
+  "meaning": "Those Who Drag Forth"
  },
  {
   "n": 80,
@@ -669,7 +669,7 @@
   "en": "Al-Inshiqaq",
   "verses": 25,
   "type": "meccan",
-  "meaning": "The Sundering"
+  "meaning": "The Splitting Open"
  },
  {
   "n": 85,
@@ -685,12 +685,12 @@
   "en": "At-Tariq",
   "verses": 17,
   "type": "meccan",
-  "meaning": "The Nightcommer"
+  "meaning": "The Night Comer"
  },
  {
   "n": 87,
   "ar": "الأعلى",
-  "en": "Al-Ala",
+  "en": "Al-A'la",
   "verses": 19,
   "type": "meccan",
   "meaning": "The Most High"
@@ -762,7 +762,7 @@
  {
   "n": 96,
   "ar": "العلق",
-  "en": "Al-Alaq",
+  "en": "Al-'Alaq",
   "verses": 19,
   "type": "meccan",
   "meaning": "The Clot"
@@ -794,15 +794,15 @@
  {
   "n": 100,
   "ar": "العاديات",
-  "en": "Al-Adiyat",
+  "en": "Al-'Adiyat",
   "verses": 11,
   "type": "meccan",
-  "meaning": "The Courser"
+  "meaning": "The Chargers"
  },
  {
   "n": 101,
   "ar": "القارعة",
-  "en": "Al-Qariah",
+  "en": "Al-Qari'ah",
   "verses": 11,
   "type": "meccan",
   "meaning": "The Calamity"
@@ -813,15 +813,15 @@
   "en": "At-Takathur",
   "verses": 8,
   "type": "meccan",
-  "meaning": "The Rivalry in world increase"
+  "meaning": "The Rivalry in World Increase"
  },
  {
   "n": 103,
   "ar": "العصر",
-  "en": "Al-Asr",
+  "en": "Al-'Asr",
   "verses": 3,
   "type": "meccan",
-  "meaning": "The Declining Day"
+  "meaning": "The Time"
  },
  {
   "n": 104,
@@ -829,7 +829,7 @@
   "en": "Al-Humazah",
   "verses": 9,
   "type": "meccan",
-  "meaning": "The Traducer"
+  "meaning": "The Slanderer"
  },
  {
   "n": 105,
@@ -850,10 +850,10 @@
  {
   "n": 107,
   "ar": "الماعون",
-  "en": "Al-Maun",
+  "en": "Al-Ma'un",
   "verses": 7,
   "type": "meccan",
-  "meaning": "The Small kindnesses"
+  "meaning": "Small Kindnesses"
  },
  {
   "n": 108,
@@ -861,7 +861,7 @@
   "en": "Al-Kawthar",
   "verses": 3,
   "type": "meccan",
-  "meaning": "The Abundance"
+  "meaning": "Abundance"
  },
  {
   "n": 109,
@@ -893,7 +893,7 @@
   "en": "Al-Ikhlas",
   "verses": 4,
   "type": "meccan",
-  "meaning": "The Sincerity"
+  "meaning": "Sincerity"
  },
  {
   "n": 113,

@@ -73,27 +73,12 @@
   <h1>لوحة قناة القرآن الكريم</h1>
   <div class="row">
     <span id="tokenState" class="mute"></span>
-    <button class="ghost" onclick="toggle('tokenBox')">المفتاح</button>
     <button class="ghost" onclick="loadAll()">تحديث</button>
   </div>
 </header>
 
 <main>
-  <section id="tokenBox" class="card hide">
-    <h2>مفتاح GitHub (للتحكم من اللوحة)</h2>
-    <p class="mute">مطلوب مرة واحدة لتتمكن من بدء الحملات ورفع الصور. يُحفظ في هذا المتصفح فقط.</p>
-    <ol class="mute" style="margin:0 0 12px;padding-inline-start:18px">
-      <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">صفحة إنشاء المفتاح</a></li>
-      <li>Repository access ← Only select repositories ← <b>quran-channel</b></li>
-      <li>Permissions ← <b>Actions</b>: Read and write، و <b>Contents</b>: Read and write</li>
-      <li>Generate token، ثم الصقه هنا واضغط حفظ</li>
-    </ol>
-    <div class="row">
-      <input id="tokenInput" type="password" placeholder="github_pat_..." style="flex:1;min-width:260px">
-      <button onclick="saveToken()">حفظ</button>
-      <button class="ghost" onclick="clearToken()">حذف</button>
-    </div>
-  </section>
+  
 
   <section class="card">
     <div class="grid" id="kpis"></div>
@@ -124,7 +109,7 @@
           <div class="row"><input id="fArchive" placeholder="Yasser_Aldosari_MP3_Quran" style="flex:1">
           <button class="ghost" onclick="checkArchive()">فحص</button></div>
           <span id="archiveResult" class="mute"></span></label>
-        <label>صورة القارئ<input id="fPhoto" type="file" accept="image/*" onchange="pickPhoto(event)"></label>
+        <label>صورة القارئ (للمعاينة هنا، وتُرفع بالسحب في صفحة GitHub)<input id="fPhoto" type="file" accept="image/*" onchange="pickPhoto(event)"></label>
         <label>ثيم خاص (اختياري، وإلا يُستخدم الافتراضي)<input id="fTheme" type="file" accept="image/*" onchange="pickTheme(event)"></label>
         <div class="row">
           <label class="row" style="color:var(--text);display:flex"><input id="fEffect" type="checkbox" checked> مؤثر القطرات</label>
@@ -132,7 +117,7 @@
           <label class="row" style="color:var(--text);display:flex"><input id="fCopy" type="checkbox" checked> حفظ نسخة للتحميل</label>
         </div>
         <label>سورة المعاينة<select id="fSurah" onchange="preview()"></select></label>
-        <div class="row"><button class="ok" onclick="saveReciter()">حفظ القارئ</button>
+        <div class="row"><button class="ok" onclick="saveReciter()">حفظ ← GitHub</button>
           <button class="ghost" onclick="resetForm()">إلغاء</button></div>
       </div>
       <div><canvas id="cv" width="1920" height="1080"></canvas>
@@ -201,7 +186,18 @@ async function putFile(path, b64, message, sha) {
 }
 async function saveCfg(msg) { S.cfgSha = await putFile("config/reciters.json", b64enc(JSON.stringify(S.cfg, null, 1) + "\n"), msg, S.cfgSha); }
 
+function cmd(title, body = "") {
+  const u = `https://github.com/${OWNER}/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body + "\n\n<!-- اضغط الزر الأخضر Create لتنفيذ الأمر -->")}`;
+  window.open(u, "_blank");
+  toast("فُتحت صفحة GitHub: اضغط Create لتنفيذ الأمر، ويُطبَّق خلال دقيقة", 7000);
+  setTimeout(loadAll, 60000);
+}
 async function dispatch(mode, inputs = {}) {
+  const labels = { daily: "نشر دفعة اليوم", stats: "تحديث الإحصائيات", test: "اختبار الحقوق", single: "نشر سورة" };
+  if (!confirm(`تشغيل: ${labels[mode] || mode}؟`)) return;
+  return cmd(`cmd: run ${mode} ${inputs.reciter || ""} ${inputs.surah && inputs.surah !== "0" ? inputs.surah : ""}`.replace(/\s+/g, " ").trim(), "تشغيل من لوحة التحكم.");
+}
+async function dispatchOld(mode, inputs = {}) {
   if (!token()) { toast("أضف مفتاح GitHub أولاً"); toggle("tokenBox"); return; }
   const labels = { daily: "نشر دفعة اليوم", stats: "تحديث الإحصائيات", test: "اختبار الحقوق", single: "نشر سورة" };
   if (!confirm(`تشغيل: ${labels[mode]}؟`)) return;
@@ -287,14 +283,14 @@ async function setStatus(rid, status) {
   const r = S.cfg.find(x => x.id === rid);
   if (status === "approved" && r.status === "testing" &&
       !confirm("هل راجعت فيديوهات الاختبار في YouTube Studio ولم تظهر مطالبات حقوق؟")) return;
-  r.status = status; await saveCfg(`${rid}: ${status}`); toast("تم الحفظ"); renderReciters(); renderKpis();
+  cmd(`cmd: ${status === "approved" ? "start" : "pause"} ${rid}`, `${status === "approved" ? "بدء" : "إيقاف"} حملة ${r.name_ar}`);
 }
 
 function renderSettings() { $("sCount").value = S.settings.daily_count ?? 5; $("sPrivacy").value = S.settings.privacy || "public";
   $("sFooter").value = S.settings.description_footer || ""; $("sPrefix").value = S.settings.title_prefix || ""; }
 async function saveSettings() {
   S.settings = { ...S.settings, daily_count: +$("sCount").value || 5, privacy: $("sPrivacy").value, description_footer: $("sFooter").value, title_prefix: $("sPrefix").value.trim() };
-  S.setSha = await putFile("config/settings.json", b64enc(JSON.stringify(S.settings, null, 1) + "\n"), "settings", S.setSha); toast("تم حفظ الإعدادات");
+  cmd("cmd: settings", "```json\n" + JSON.stringify(S.settings, null, 1) + "\n```");
 }
 
 function renderTop() {
@@ -386,22 +382,14 @@ async function saveReciter() {
   if (!ar || !en || !arch) return toast("الاسمان ومعرّف المصدر مطلوبة");
   const id = form.editing || slug(en);
   if (!form.editing && S.cfg.some(r => r.id === id)) return toast("القارئ موجود مسبقاً");
-  if (!form.editing && !form.photo && !confirm("لم ترفع صورة القارئ. المتابعة بدون صورة؟")) return;
-  try {
-    toast("جاري الحفظ...", 20000);
-    if (form.photo) await putFile(`reciters/${id}/photo.jpg`, form.photo, `${id}: photo`);
-    if (form.theme) await putFile(`reciters/${id}/theme.jpg`, form.theme, `${id}: theme`);
-    const data = { name_ar: ar, name_en: en, archive_id: arch, bio_ar: $("fBioAr").value.trim(), bio_en: $("fBioEn").value.trim(),
-                   effect: $("fEffect").checked,
-                   density: +$("fDensity").value, keep_copy: $("fCopy").checked };
-    if (form.editing) Object.assign(S.cfg.find(r => r.id === id), data);
-    else S.cfg.push({ id, ...data, status: "new" });
-    await saveCfg(`${id}: ${form.editing ? "update" : "add"} reciter`);
-    toast("تم الحفظ ✓"); resetForm(); loadAll();
-  } catch (e) { toast("فشل الحفظ: " + e.message, 6000); }
+  const data = { name_ar: ar, name_en: en, archive_id: arch, bio_ar: $("fBioAr").value.trim(), bio_en: $("fBioEn").value.trim(),
+                 effect: $("fEffect").checked, density: +$("fDensity").value, keep_copy: $("fCopy").checked };
+  const body = "```json\n" + JSON.stringify(data, null, 1) + "\n```\n\n" +
+    "⬇️ **اسحب صورة القارئ هنا** (الصورة الأولى = صورة القارئ، الثانية اختيارية = ثيم خاص)، ثم اضغط Create.\n\n";
+  cmd(`cmd: ${form.editing ? "update" : "add"} ${id}`, body);
+  resetForm();
 }
 
-if (!token()) $("tokenBox").classList.remove("hide");
 loadAll(); setInterval(loadRuns, 30000);
 </script>
 </body>

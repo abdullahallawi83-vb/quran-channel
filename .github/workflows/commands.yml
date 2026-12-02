@@ -1,0 +1,48 @@
+name: commands
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: commands
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'cmd:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q Pillow
+      - name: Apply command
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          GH_TOKEN: ${{ github.token }}
+          RESULT_FILE: /tmp/result.txt
+        run: |
+          git config user.name "quran-channel-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python src/commands.py || echo "تعذر تنفيذ الأمر، راجع سجل التشغيل." > /tmp/result.txt
+          git add -A config reciters
+          if ! git diff --cached --quiet; then
+            git commit -m "dashboard: ${ISSUE_TITLE}"
+            for i in 1 2 3; do git push && break; git pull --rebase; done
+          fi
+      - name: Reply and close
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUM: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$NUM" --body-file /tmp/result.txt || true
+          gh issue close "$NUM" || true

@@ -93,10 +93,12 @@
   <section class="card">
     <div class="row" style="justify-content:space-between">
       <h2>الحملات</h2>
-      <span class="mute">القرّاء يُختارون تلقائياً بالتسلسل • 5 فيديوهات يومياً</span>
+      <span class="mute">القرّاء يُختارون تلقائياً بالتسلسل</span>
+      <button class="ok" onclick="publishNow()">▶ نشر دفعة الآن</button>
       <input id="photoPick" type="file" accept="image/*" class="hide" onchange="uploadPhoto(event)">
     </div>
     <div id="reciters" class="grid" style="grid-template-columns:1fr"></div>
+    <p class="mute" id="queue"></p>
   </section>
 
   
@@ -180,7 +182,7 @@ async function loadAll() {
       readJSON("state/stats.json", {}), readJSON("data/surahs.json", [])]);
     S.cfg.forEach(r => { S.photos[r.id] = `${RAW}/reciters/${r.id}/photo.jpg?${Math.floor(Date.now() / 60000)}`; });
     if (!token()) $("tokenState").textContent = "عرض فقط";
-    renderKpis(); renderReciters(); renderTop(); renderLive(null); loadRuns();
+    renderKpis(); renderReciters(); renderQueue(); renderTop(); renderLive(null); loadRuns();
   } catch (e) { toast("خطأ في التحميل: " + e.message, 6000); }
 }
 
@@ -227,12 +229,36 @@ function renderReciters() {
   }).join("") || `<p class="mute">لا يوجد قرّاء بعد.</p>`;
 }
 
+const QUEUE = ["ياسر الدوسري", "ماهر المعيقلي", "عبدالرحمن السديس", "سعود الشريم", "مشاري العفاسي", "عبدالباسط عبدالصمد",
+  "محمد صديق المنشاوي", "محمود خليل الحصري", "سعد الغامدي", "أحمد العجمي", "ناصر القطامي", "إدريس أبكر", "بندر بليلة",
+  "عبدالله الجهني", "فارس عباد", "هاني الرفاعي", "خالد الجليل", "منصور السالمي", "عبدالله الموسى", "محمد اللحيدان"];
+function renderQueue() {
+  const done = S.cfg.map(r => r.name_ar);
+  const next = QUEUE.filter(q => !done.some(d => d.includes(q) || q.includes(d)));
+  $("queue").innerHTML = `<b>القرّاء القادمون بالترتيب:</b> ${next.join(" ← ")} ← ثم بقية 151 قارئاً`;
+}
 function cellClick(rid, n) {
   const e = (((S.state.reciters || {})[rid] || {}).surahs || {})[n] || {};
   if (e.video_id) window.open(`https://youtu.be/${e.video_id}`, "_blank");
 }
 let photoTarget = null;
-const PAT_URL = `https://github.com/settings/personal-access-tokens/new?name=quran-dashboard&description=Quran+channel+photo+upload&target_name=${OWNER}&expires_in=366&contents=write`;
+const PAT_URL = `https://github.com/settings/personal-access-tokens/new?name=quran-dashboard&description=Quran+channel+photo+upload&target_name=${OWNER}&expires_in=366&contents=write&actions=write`;
+function ensureKey() {
+  if (token()) return true;
+  const k = prompt("يلزم مفتاح لمرة واحدة فقط.\nاضغط OK فارغاً لفتح صفحة إنشائه (اختر مستودع quran-channel ثم Generate)، ثم ارجع والصق المفتاح هنا.");
+  if (k === null) return false;
+  if (!k.trim()) { window.open(PAT_URL, "_blank"); return false; }
+  localStorage.setItem("gh_token", k.trim()); return true;
+}
+async function publishNow() {
+  const n = prompt("كم فيديو تريد نشره الآن؟", "5");
+  if (!n || !ensureKey()) return;
+  try {
+    await gh(`/actions/workflows/${WF}/dispatches`, { method: "POST",
+      body: JSON.stringify({ ref: BRANCH, inputs: { mode: "daily", reciter: "", surah: "0", count: String(+n || 5), replace: "false" } }) });
+    toast(`بدأ نشر ${+n || 5} فيديو ✓ تابع في "ماذا يعمل النظام الآن"`, 6000); setTimeout(loadRuns, 8000);
+  } catch (e) { if (/401|403/.test(e.message)) localStorage.removeItem("gh_token"); toast("تعذر البدء: " + e.message, 7000); }
+}
 function pickPhotoFor(rid) {
   if (!token()) {
     const k = prompt("لرفع الصور مباشرة من اللوحة يلزم مفتاح لمرة واحدة فقط.\nاضغط OK فارغاً لفتح صفحة إنشائه (اختر مستودع quran-channel ثم Generate)، ثم ارجع والصق المفتاح هنا.");

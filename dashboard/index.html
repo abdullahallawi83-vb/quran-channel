@@ -64,6 +64,12 @@
   .plan td:first-child { white-space:nowrap; } .chip { display:inline-block; padding:2px 9px; margin:2px; border-radius:12px;
     background:rgba(40,199,111,.12); font-size:13px; } .chip.re { background:rgba(10,132,255,.12); } .chip.nx { background:rgba(0,0,0,.05); }
   .legend span { display:inline-flex; align-items:center; gap:4px; margin-left:12px; } .legend i { width:12px; height:12px; border-radius:3px; display:inline-block; }
+  details.dd { border:1px solid var(--line); border-radius:14px; margin:8px 0; background:rgba(255,255,255,.6); }
+  details.dd > summary { cursor:pointer; padding:11px 14px; list-style:none; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  details.dd > summary::-webkit-details-marker { display:none; }
+  details.dd > summary::after { content:"▾"; color:var(--mute); transition:transform .15s; }
+  details.dd[open] > summary::after { transform:rotate(180deg); }
+  details.dd > div { padding:4px 14px 12px; }
   .big { font-size:17px; font-weight:600; } ul.d { margin:4px 0 0; padding-inline-start:18px; } ul.d li { margin:2px 0; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
   @media (max-width:860px) { .two { grid-template-columns:1fr; } .cells { grid-template-columns:repeat(12,1fr); } }
@@ -88,13 +94,13 @@
 
   <section class="card">
     <h2>خطة النشر القادمة <span class="mute">(بتوقيت مكة · تقدير تلقائي يتحدث مع كل تشغيل)</span></h2>
-    <table class="plan" id="plan"></table>
+    <div id="plan"></div>
     <p class="mute" id="planNote"></p>
   </section>
 
   <section class="card">
     <h2>سجل التشغيلات <span class="mute">(ماذا نُشر، ماذا فشل، ولماذا)</span></h2>
-    <table id="runs"></table>
+    <div id="runs"></div>
   </section>
 
   <section class="card">
@@ -210,16 +216,20 @@ function chip(x) {
   return `<span class="chip ${x.re ? "re" : ""}">${esc(sname(x.n))}${x.re ? " (إعادة رفع)" : ""}</span>`;
 }
 function renderPlan() {
-  const rows = []; let pubs = 0;
-  for (const p of S.plan) {
-    if (pubs >= 8) break;
-    const last = rows[rows.length - 1];
-    if (!p.items.length && last && last.empty) { last.to = p.t; continue; }
-    rows.push({ ...p, empty: !p.items.length, to: null }); if (p.items.length) pubs++;
+  const days = new Map();
+  for (const p of S.plan.slice(0, 60)) {
+    const k = T(p.t, { weekday: "long", day: "numeric", month: "long" });
+    if (!days.has(k)) days.set(k, []); days.get(k).push(p);
+    if (days.size > 10) { days.delete(k); break; }
   }
-  $("plan").innerHTML = `<tr><th>الموعد</th><th>ماذا سيُنشر</th></tr>` + rows.map(p => p.empty
-    ? `<tr><td class="mute">${tFull(p.t)}${p.to ? `<br>حتى ${tFull(p.to)}` : ""}</td><td class="mute">لا نشر${p.to ? " في هذه المواعيد" : ""} — ${esc(p.reason)}</td></tr>`
-    : `<tr><td><b>${tFull(p.t)}</b><div class="mute">${until(p.t)}</div></td><td>${p.items.map(chip).join("")} <span class="mute">(${p.items.length})</span></td></tr>`).join("");
+  let first = true;
+  $("plan").innerHTML = [...days].map(([k, ps]) => {
+    const n = ps.reduce((a, p) => a + p.items.length, 0);
+    const html = `<details class="dd" ${first && n ? "open" : ""}><summary><b>${k}</b><span class="${n ? "ok-t" : "mute"}">${n ? `${n} سورة` : "لا نشر"}</span></summary><div><table>` +
+      ps.map(p => `<tr><td style="width:110px">${tHour(p.t)}</td><td>${p.items.length ? p.items.map(chip).join("") : `<span class="mute">لا نشر — ${esc(p.reason)}</span>`}</td></tr>`).join("") +
+      `</table></div></details>`;
+    if (n) first = false; return html;
+  }).join("");
   const cap = (S.plan[0] || {}).cap;
   $("planNote").textContent = `النظام يعمل 6 مرات يومياً ويكمّل حتى ${S.settings.daily_count || 5} فيديوهات كل 24 ساعة.` +
     (cap != null ? ` يوتيوب أوقف الرفع مؤخراً، فالخطة تفترض أنه يسمح بنحو ${cap} فيديو كل 24 ساعة؛ إذا سمح بأكثر ستتقدم الخطة تلقائياً.` : "");
@@ -286,10 +296,11 @@ function runInfo(r) {
   return { kind, cls, head, lines };
 }
 function renderRuns() {
-  if (!S.runs.length) { $("runs").innerHTML = `<tr><td class="mute">يتحدث خلال دقائق.</td></tr>`; return; }
-  $("runs").innerHTML = `<tr><th>الوقت</th><th>النوع</th><th>النتيجة والتفاصيل</th></tr>` + S.runs.map(r => {
+  if (!S.runs.length) { $("runs").innerHTML = `<p class="mute">يتحدث خلال دقائق.</p>`; return; }
+  $("runs").innerHTML = S.runs.map((r, i) => {
     const x = runInfo(r);
-    return `<tr><td>${tFull(r.created_at)}</td><td>${x.kind}</td><td><b class="${x.cls}">${x.head}</b>${x.lines.length ? `<ul class="d">${x.lines.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}</td></tr>`;
+    return `<details class="dd" ${i === 0 ? "open" : ""}><summary><span>${tFull(r.created_at)} · <span class="mute">${x.kind}</span></span><b class="${x.cls}">${x.head}</b></summary>
+      <div>${x.lines.length ? `<ul class="d">${x.lines.map(l => `<li>${l}</li>`).join("")}</ul>` : `<span class="mute">لا تفاصيل إضافية</span>`}</div></details>`;
   }).join("");
 }
 

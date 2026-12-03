@@ -68,6 +68,7 @@
   .muted { color:var(--mute); } .ok { color:#1f8a52; } .bad { color:#c62a20; } .warn { color:#b25b00; }
   ul.d { margin:0; padding:0 18px 12px; } ul.d li { margin:3px 0; font-size:13px; }
   .alert { background:var(--or3); color:#7a3205; border-radius:12px; padding:8px 12px; font-size:12.5px; margin-top:8px; }
+  .more { margin-top:10px; width:100%; border:0; background:var(--or3); color:var(--or); border-radius:12px; padding:9px; font:500 13px inherit; cursor:pointer; }
   .now b { font-size:15px; font-weight:500; }
   @media (max-width:900px) { .grid { grid-template-columns:1fr; } .kpis { grid-template-columns:repeat(2,1fr); } .cells { grid-template-columns:repeat(12,1fr); } .shell { margin:0; border-radius:0; padding:16px; } }
 </style>
@@ -270,10 +271,14 @@ function runInfo(r) {
   else { head = "لم يُنشر شيء"; cls = "muted"; }
   return { kind, cls, head, lines };
 }
+let showAll = false;
 function renderRuns() {
-  $("runs").innerHTML = S.runs.length ? S.runs.map((r, i) => { const x = runInfo(r);
+  const list = showAll ? S.runs : S.runs.slice(0, 5);
+  $("runs").innerHTML = S.runs.length ? list.map((r, i) => { const x = runInfo(r);
     return `<details class="dd" ${i === 0 ? "open" : ""}><summary><span>${tFull(r.created_at)} <span class="muted" style="font-size:12px">· ${x.kind}</span></span><span class="${x.cls}">${x.head}</span></summary>` +
-      (x.lines.length ? `<ul class="d">${x.lines.map(l => `<li>${l}</li>`).join("")}</ul>` : "") + `</details>`; }).join("") : `<p class="muted">لا توجد بيانات بعد.</p>`;
+      (x.lines.length ? `<ul class="d">${x.lines.map(l => `<li>${l}</li>`).join("")}</ul>` : "") + `</details>`; }).join("") +
+    (S.runs.length > 5 ? `<button class="more" onclick="showAll=!showAll;renderRuns()">${showAll ? "عرض أقل" : "شاهد المزيد"}</button>` : "")
+    : `<p class="muted">لا توجد بيانات بعد.</p>`;
 }
 
 /* ---------- dark card: next batch with live preparation status ---------- */

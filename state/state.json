@@ -130,6 +130,16 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-013-Ar-Ra%27d.mp4"
     },
     "14": {
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "7cKcs9gQSjc",
+     "at": "2026-12-03T19:15:51+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 1085,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-014-Ibrahim.mp4"
+    },
+    "15": {
      "attempts": 1
     }
    },
@@ -151,8 +161,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-03T19:15:43+00:00",
-  "text": "رفع سورة إبراهيم إلى يوتيوب"
+  "at": "2026-12-03T19:16:00+00:00",
+  "text": "تنزيل تلاوة سورة الحجر — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": []

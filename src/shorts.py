@@ -201,7 +201,7 @@ def run_preview(rid, n, first=1, last=0):
         keep = ROOT / "previews" / f"short_{rid}_{n:03d}.mp4"  # viewable copy in the repo
         keep.parent.mkdir(exist_ok=True)
         keep.write_bytes(out.read_bytes())
-        subprocess.run(["git", "add", str(keep)], cwd=ROOT)
+        subprocess.run(["git", "add", "-f", str(keep)], cwd=ROOT)
         pipeline.commit(f"short preview file {rid} {n:03d}")
         if total > 59:
             log(f"WARNING: {total:.1f}s > 59s")

@@ -151,6 +151,8 @@ async function loadAll() {
   [S.cfg, S.settings, S.state, S.surahs] = await Promise.all([readJSON("config/reciters.json", []),
     readJSON("config/settings.json", {}), readJSON("state/state.json", {}), readJSON("data/surahs.json", [])]);
   try { const j = await (await fetch(`${API}/actions/workflows/${WF}/runs?per_page=15`)).json(); S.runs = j.workflow_runs || S.runs; } catch { }
+  try { const j = await (await fetch(`${API}/actions/workflows/relay.yml/runs?per_page=3`)).json();
+    const w = (j.workflow_runs || []).find(r => r.status !== "completed"); S.relay = w ? Date.parse(w.created_at) + 4 * H : null; } catch { }
   S.plan = makePlan(); renderLive(); renderPlan(); renderRuns(); renderReciters(); renderQueue();
   $("upd").textContent = "آخر تحديث " + tHour(Date.now());
 }
@@ -177,6 +179,7 @@ function pending(r) {
   return out;
 }
 function slotsFrom(t0, count) {
+  if (S.relay) { const out = []; for (let t = Math.max(S.relay, t0 + 60e3); out.length < count; t += 4 * H) out.push(t); return out; }
   const out = [], d = new Date(t0); d.setUTCMinutes(0, 0, 0);
   for (let t = d.getTime(); out.length < count; t += H) {
     const x = new Date(t); if (SLOTS_UTC.includes(x.getUTCHours())) { const s = t + SLOT_MIN * 60e3; if (s > t0) out.push(s); }
@@ -231,7 +234,7 @@ function renderPlan() {
     if (n) first = false; return html;
   }).join("");
   const cap = (S.plan[0] || {}).cap;
-  $("planNote").textContent = `النظام يعمل 6 مرات يومياً ويكمّل حتى ${S.settings.daily_count || 5} فيديوهات كل 24 ساعة.` +
+  $("planNote").textContent = `النظام يعمل كل 4 ساعات ويكمّل حتى ${S.settings.daily_count || 5} فيديوهات كل 24 ساعة.` +
     (cap != null ? ` يوتيوب أوقف الرفع مؤخراً، فالخطة تفترض أنه يسمح بنحو ${cap} فيديو كل 24 ساعة؛ إذا سمح بأكثر ستتقدم الخطة تلقائياً.` : "");
 }
 

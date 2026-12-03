@@ -1,0 +1,37 @@
+name: relay
+
+# GitHub's cron never fired for this repo, so this self-looping relay drives publishing:
+# wait 4h -> start a pipeline run -> start the next relay. Public repo => Actions minutes are free.
+# cancel-in-progress keeps exactly one waiting relay. The cron line is only a backup to restart the loop.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "11 */6 * * *"
+
+permissions:
+  actions: write
+
+concurrency:
+  group: relay
+  cancel-in-progress: true
+
+jobs:
+  wait-and-dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Wait 4 hours
+        if: github.event_name == 'workflow_dispatch'
+        run: sleep 14400
+      - name: Start next publishing run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          busy=$(gh api "repos/${{ github.repository }}/actions/workflows/pipeline.yml/runs?status=in_progress" --jq '.total_count')
+          if [ "$busy" = "0" ]; then
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/pipeline.yml/dispatches" -f ref=main -f "inputs[mode]=daily"
+          fi
+      - name: Start next relay
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/relay.yml/dispatches" -f ref=main

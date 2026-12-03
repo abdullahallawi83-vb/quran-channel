@@ -50,7 +50,17 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-005-Al-Ma%27idah.mp4"
     },
     "6": {
-     "attempts": 2
+     "attempts": 2,
+     "status": "uploaded",
+     "video_id": "URHKyAJcz0E",
+     "at": "2026-12-03T18:58:47+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 3623,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-006-Al-An%27am.mp4"
+    },
+    "7": {
+     "attempts": 1
     }
    },
    "playlist_id": "PLciNoJ533u7g",
@@ -70,8 +80,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-03T18:58:36+00:00",
-  "text": "رفع سورة الأنعام إلى يوتيوب"
+  "at": "2026-12-03T18:59:16+00:00",
+  "text": "تنزيل تلاوة سورة الأعراف — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": []

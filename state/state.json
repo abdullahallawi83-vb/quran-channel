@@ -120,6 +120,16 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-012-Yusuf.mp4"
     },
     "13": {
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "QcqLBDUbwoo",
+     "at": "2026-12-03T19:14:35+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 968,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-013-Ar-Ra%27d.mp4"
+    },
+    "14": {
      "attempts": 1
     }
    },
@@ -141,8 +151,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-03T19:14:27+00:00",
-  "text": "رفع سورة الرعد إلى يوتيوب"
+  "at": "2026-12-03T19:14:44+00:00",
+  "text": "تنزيل تلاوة سورة إبراهيم — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": []

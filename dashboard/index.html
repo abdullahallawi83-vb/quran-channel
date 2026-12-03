@@ -6,342 +6,314 @@
 <title>لوحة قناة القرآن</title>
 <style>
   @font-face { font-family: "Sch"; src: url("font.ttf"); }
-  :root { --text:#1d1d1f; --mute:#6e6e73; --line:rgba(0,0,0,.08); --glass:rgba(255,255,255,.62);
-          --blue:#0a84ff; --green:#28c76f; --warn:#ff9f0a; --err:#ff3b30; --gold:#b8862b; }
+  :root { --bg:#e9e7e4; --card:#f6f5f3; --white:#fff; --ink:#1b1b1b; --mute:#8a8782; --line:rgba(0,0,0,.06);
+          --or:#e85a0c; --or2:#f6b48c; --or3:#fbe3d3; --pk:#eaa6a6; --cell:#dedcd9; --dark:#151515; }
   * { box-sizing:border-box; }
-  body { margin:0; color:var(--text); font:15px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Tahoma,sans-serif;
-         background:#f5f5f7; min-height:100vh; -webkit-font-smoothing:antialiased; }
-  body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
-    background:radial-gradient(40vw 40vw at 85% 0%, rgba(10,132,255,.14), transparent 60%),
-               radial-gradient(35vw 35vw at 0% 30%, rgba(40,199,111,.12), transparent 60%),
-               radial-gradient(40vw 40vw at 60% 100%, rgba(184,134,43,.10), transparent 60%); }
-  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 24px; position:sticky; top:0; z-index:5;
-           background:rgba(255,255,255,.55); backdrop-filter:blur(24px) saturate(180%); -webkit-backdrop-filter:blur(24px) saturate(180%);
-           border-bottom:1px solid var(--line); }
-  header h1 { margin:0; font:700 24px "Sch",serif; letter-spacing:0; }
-  main { max-width:1180px; margin:0 auto; padding:24px 20px 60px; display:grid; gap:20px; }
-  .card { background:var(--glass); backdrop-filter:blur(22px) saturate(180%); -webkit-backdrop-filter:blur(22px) saturate(180%);
-          border:1px solid rgba(255,255,255,.75); outline:1px solid var(--line); outline-offset:-1px;
-          border-radius:22px; padding:20px; box-shadow:0 10px 40px rgba(15,23,42,.06); }
-  .card h2 { margin:0 0 14px; font-size:18px; font-weight:600; }
-  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); }
-  .kpi { background:rgba(255,255,255,.7); border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
-  .kpi b { display:block; font-size:24px; font-weight:600; }
-  .kpi span { color:var(--mute); font-size:13px; }
-  button, .btn { background:var(--blue); color:#fff; border:0; border-radius:10px; padding:8px 16px; cursor:pointer;
-                 font:500 14px/1.4 inherit; text-decoration:none; display:inline-block; box-shadow:none; transition:background .15s,opacity .15s; }
-  button:hover, .btn:hover { opacity:.88; }
-  button.ghost, .btn.ghost { background:rgba(0,0,0,.05); color:var(--text); }
-  button.ok, .btn.ok { background:var(--green); color:#fff; } button.warn { background:var(--warn); color:#fff; }
-  button.danger { background:var(--err); }
-  button:disabled { opacity:.4; cursor:not-allowed; }
-  input, select, textarea { background:rgba(255,255,255,.85); color:var(--text); border:1px solid var(--line); border-radius:10px;
-                            padding:8px 11px; font:inherit; outline:none; }
-  input:focus, select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(10,132,255,.15); }
-  label { display:grid; gap:4px; color:var(--mute); font-size:13px; }
-  .badge { padding:3px 11px; border-radius:20px; font-size:12px; font-weight:500; background:rgba(0,0,0,.05); color:var(--mute); }
-  .b-testing { background:rgba(255,159,10,.14); color:#b26a00; } .b-approved { background:rgba(40,199,111,.14); color:#138a49; }
-  .b-paused { background:rgba(255,59,48,.12); color:#c62a20; }
-  .rec { display:grid; grid-template-columns:88px 1fr; gap:16px; align-items:start; }
-  .rec img { width:88px; height:88px; border-radius:50%; object-fit:cover; border:3px solid #fff; background:#e8e8ed;
-             box-shadow:0 4px 14px rgba(0,0,0,.08); }
-  .bar { height:6px; background:rgba(0,0,0,.06); border-radius:6px; overflow:hidden; margin:8px 0; }
-  .bar i { display:block; height:100%; background:var(--green); border-radius:6px; }
-  .cells { display:grid; grid-template-columns:repeat(19,1fr); gap:4px; margin-top:10px; }
-  .cells a { aspect-ratio:1; border-radius:6px; background:rgba(0,0,0,.05); font-size:10px; display:grid; place-items:center;
-             color:var(--mute); text-decoration:none; cursor:pointer; transition:transform .1s; }
-  .cells a:hover { transform:scale(1.12); }
-  .cells a.up { background:var(--green); color:#fff; } .cells a.err { background:var(--err); color:#fff; }
-  .cells a.miss { background:rgba(255,159,10,.35); } .cells a.pl { background:rgba(10,132,255,.25); color:#0a4fa0; }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  td, th { padding:8px 6px; border-bottom:1px solid var(--line); text-align:right; }
-  th { color:var(--mute); font-weight:500; }
-  a { color:var(--blue); }
-  .mute { color:var(--mute); font-size:13px; }
-  .alert { padding:8px 12px; background:rgba(255,159,10,.12); color:#8a5300; border-radius:12px; margin:8px 0; font-size:14px; }
-  .ok-t { color:#138a49; } .err-t { color:#c62a20; } .warn-t { color:#b26a00; }
-  .plan td:first-child { white-space:nowrap; } .chip { display:inline-block; padding:2px 9px; margin:2px; border-radius:12px;
-    background:rgba(40,199,111,.12); font-size:13px; } .chip.re { background:rgba(10,132,255,.12); } .chip.nx { background:rgba(0,0,0,.05); }
-  .legend span { display:inline-flex; align-items:center; gap:4px; margin-left:12px; } .legend i { width:12px; height:12px; border-radius:3px; display:inline-block; }
-  details.dd { border:1px solid var(--line); border-radius:14px; margin:8px 0; background:rgba(255,255,255,.6); }
-  details.dd > summary { cursor:pointer; padding:11px 14px; list-style:none; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.6 -apple-system,"SF Pro Text","Segoe UI",Tahoma,sans-serif; -webkit-font-smoothing:antialiased; }
+  .shell { max-width:1200px; margin:28px auto; background:var(--card); border-radius:28px; padding:22px 26px 30px; box-shadow:0 30px 80px rgba(0,0,0,.08); }
+  nav { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .logo { font:700 22px "Sch",serif; display:flex; align-items:center; gap:8px; }
+  .logo i { width:26px; height:26px; border-radius:8px; background:var(--ink); display:inline-block; position:relative; }
+  .logo i::after { content:""; position:absolute; inset:7px; border-radius:50% 50% 0 50%; background:var(--or); }
+  .tabs { display:flex; gap:4px; background:var(--white); padding:4px; border-radius:14px; }
+  .tabs a { padding:6px 14px; border-radius:10px; color:var(--mute); text-decoration:none; font-size:13px; }
+  .tabs a.on, .tabs a:hover { color:var(--or); background:var(--or3); }
+  .icon { width:36px; height:36px; border-radius:50%; background:var(--white); display:grid; place-items:center; cursor:pointer; border:0; font-size:16px; }
+  .health { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--mute); background:var(--white); padding:6px 12px; border-radius:20px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#2bb673; display:inline-block; } .dot.bad { background:#d63c2f; }
+  h1 { font-size:24px; font-weight:500; margin:22px 0 14px; display:flex; align-items:center; gap:12px; }
+  .pill { font-size:11px; color:var(--mute); background:var(--card); padding:3px 10px; border-radius:20px; font-weight:400; }
+  h1 .pill { background:var(--white); }
+  .grid { display:grid; grid-template-columns:2fr 1fr; gap:14px; }
+  .col { display:grid; gap:14px; align-content:start; }
+  .box { background:var(--white); border-radius:20px; padding:18px; position:relative; overflow:hidden; }
+  .box h3 { margin:0 0 12px; font-size:16px; font-weight:500; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .kpi { background:var(--white); border-radius:20px; padding:16px; min-height:128px; display:flex; flex-direction:column; justify-content:space-between; }
+  .kpi .ic { width:30px; height:30px; border-radius:9px; background:var(--ink); color:#fff; display:grid; place-items:center; font-size:14px; }
+  .kpi span { font-size:13px; } .kpi b { font-size:26px; font-weight:600; letter-spacing:-.5px; } .kpi small { color:var(--mute); font-size:11px; }
+  .kpi.hot { color:#fff; background:radial-gradient(120% 90% at 0% 0%, #ffb067 0%, #ef6a12 45%, #8a2d06 100%); }
+  .kpi.hot .ic { background:rgba(0,0,0,.35); } .kpi.hot small { color:rgba(255,255,255,.8); }
+  .seg { display:flex; gap:6px; margin-top:6px; } .seg div { height:40px; border-radius:10px; min-width:6px; }
+  .seglbl { display:flex; gap:6px; font-size:12px; } .seglbl span { white-space:nowrap; }
+  .cells { display:grid; grid-template-columns:repeat(19,1fr); gap:5px; }
+  .cells a { aspect-ratio:1; border-radius:6px; background:var(--cell); display:grid; place-items:center; font-size:9.5px; color:rgba(0,0,0,.35); text-decoration:none; }
+  .cells a.up { background:var(--or); color:#fff; } .cells a.pl { background:var(--pk); color:#7a2c2c; }
+  .cells a.err { background:var(--dark); color:#fff; } .cells a.miss { background:repeating-linear-gradient(45deg,#ddd,#ddd 3px,#c9c6c2 3px,#c9c6c2 6px); }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; font-size:11px; color:var(--mute); margin-top:10px; }
+  .legend i { width:10px; height:10px; border-radius:3px; display:inline-block; margin-left:4px; vertical-align:-1px; }
+  .dark { background:var(--dark); color:#fff; }
+  .tl { list-style:none; margin:0; padding:0; } .tl li { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.07); font-size:13px; }
+  .tl small { display:block; color:#8d8d8d; font-size:11px; }
+  .ck { width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:11px; flex:none; }
+  .ck.done { background:#c98a2c; color:#111; } .ck.ready { background:var(--or); color:#fff; } .ck.run { border:2px solid var(--or); border-top-color:transparent; animation:sp 1s linear infinite; }
+  .ck.wait { background:#444; color:#999; } .ck.fail { background:#d63c2f; color:#fff; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+  .badge { font-size:11px; padding:2px 9px; border-radius:20px; background:var(--or); color:#fff; font-weight:400; }
+  .rq { display:grid; gap:8px; }
+  .rq .r { position:relative; border-radius:12px; background:#efedea; padding:9px 12px; overflow:hidden; display:flex; justify-content:space-between; font-size:13px; }
+  .rq .r i { position:absolute; inset:0 0 0 auto; background:linear-gradient(90deg,var(--or2),var(--or)); opacity:.85; }
+  .rq .r span { position:relative; } .rq .r.cur { font-weight:600; }
+  details.dd { border-top:1px solid var(--line); } details.dd:first-of-type { border-top:0; }
+  details.dd > summary { cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 2px; }
   details.dd > summary::-webkit-details-marker { display:none; }
-  details.dd > summary::after { content:"▾"; color:var(--mute); transition:transform .15s; }
+  details.dd > summary::after { content:"⌄"; color:var(--mute); transition:.15s; }
   details.dd[open] > summary::after { transform:rotate(180deg); }
-  details.dd > div { padding:4px 14px 12px; }
-  .big { font-size:17px; font-weight:600; } ul.d { margin:4px 0 0; padding-inline-start:18px; } ul.d li { margin:2px 0; }
-  .two { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
-  @media (max-width:860px) { .two { grid-template-columns:1fr; } .cells { grid-template-columns:repeat(12,1fr); } }
-  .hide { display:none !important; }
-  #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:rgba(29,29,31,.85); color:#fff;
-           backdrop-filter:blur(12px); padding:10px 18px; border-radius:14px; display:none; font-size:14px; }
+  details.dd > summary > :first-child { flex:1; }
+  .sl { display:grid; gap:6px; padding:0 2px 12px; }
+  .slot { display:grid; grid-template-columns:86px 1fr; gap:10px; align-items:start; font-size:13px; }
+  .slot time { color:var(--mute); padding-top:3px; }
+  .chip { display:inline-block; padding:2px 10px; margin:2px; border-radius:20px; background:var(--or3); color:#8a3a0a; font-size:12px; }
+  .chip.maybe { background:transparent; border:1px dashed var(--or2); color:var(--mute); } .chip.nx { background:#efedea; color:#555; }
+  .muted { color:var(--mute); } .ok { color:#1f8a52; } .bad { color:#c62a20; } .warn { color:#b25b00; }
+  ul.d { margin:0; padding:0 18px 12px; } ul.d li { margin:3px 0; font-size:13px; }
+  .alert { background:var(--or3); color:#7a3205; border-radius:12px; padding:8px 12px; font-size:12.5px; margin-top:8px; }
+  .now b { font-size:15px; font-weight:500; }
+  @media (max-width:900px) { .grid { grid-template-columns:1fr; } .kpis { grid-template-columns:repeat(2,1fr); } .cells { grid-template-columns:repeat(12,1fr); } .shell { margin:0; border-radius:0; padding:16px; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>لوحة قناة القرآن الكريم</h1>
-  <div class="row"><span class="mute" id="upd"></span><button class="ghost" onclick="loadAll()">تحديث</button></div>
-</header>
+<div class="shell">
+  <nav>
+    <div class="logo"><i></i>القرآن الكريم كاملاً</div>
+    <div class="tabs"><a href="#top" class="on">نظرة عامة</a><a href="#plan">خطة النشر</a><a href="#log">السجل</a><a href="#rec">القرّاء</a></div>
+    <div style="display:flex;gap:8px;align-items:center"><span class="health" id="health"></span><button class="icon" onclick="loadAll()" title="تحديث">↻</button></div>
+  </nav>
+  <h1 id="top">نظرة عامة <span class="pill" id="today"></span></h1>
 
-<main>
-  <section class="card">
-    <h2>الآن</h2>
-    <div id="live" class="kpi">...</div>
-    <div class="grid" id="kpis" style="margin-top:14px"></div>
-    <div id="alerts"></div>
-  </section>
-
-  <section class="card">
-    <h2>خطة النشر القادمة <span class="mute">(بتوقيت مكة · تقدير تلقائي يتحدث مع كل تشغيل)</span></h2>
-    <div id="plan"></div>
-    <p class="mute" id="planNote"></p>
-  </section>
-
-  <section class="card">
-    <h2>سجل التشغيلات <span class="mute">(ماذا نُشر، ماذا فشل، ولماذا)</span></h2>
-    <div id="runs"></div>
-  </section>
-
-  <section class="card">
-    <h2>القرّاء</h2>
-    <div class="legend mute"><span><i style="background:var(--green)"></i>منشورة</span><span><i style="background:var(--blue)"></i>مخطط خلال 48 ساعة</span>
-      <span><i style="background:var(--err)"></i>فشلت</span><span><i style="background:rgba(255,159,10,.5)"></i>غير موجودة في المصدر</span><span><i style="background:rgba(0,0,0,.08)"></i>لاحقاً</span></div>
-    <div id="reciters" class="grid" style="grid-template-columns:1fr;margin-top:10px"></div>
-    <p class="mute" id="queue"></p>
-  </section>
-</main>
+  <div class="grid">
+    <div class="col">
+      <div class="kpis" id="kpis"></div>
+      <div class="box"><h3><span id="recTitle">السور</span><span style="font-size:12px" id="recSub"></span></h3>
+        <div class="cells" id="cells"></div>
+        <div class="legend"><span><i style="background:var(--or)"></i>منشورة</span><span><i style="background:var(--pk)"></i>مخطط خلال 48 ساعة</span>
+          <span><i style="background:var(--dark)"></i>فشلت</span><span><i style="background:#c9c6c2"></i>غير موجودة في المصدر</span><span><i style="background:var(--cell)"></i>لاحقاً</span></div>
+        <div id="errs"></div>
+      </div>
+      <div class="box" id="plan"><h3>خطة النشر <span class="pill">بتوقيت مكة</span></h3><div id="planList"></div><div class="muted" style="font-size:12px" id="planNote"></div></div>
+      <div class="box" id="log"><h3>سجل التشغيلات <span class="pill">ماذا نُشر، ماذا فشل، ولماذا</span></h3><div id="runs"></div></div>
+    </div>
+    <div class="col">
+      <div class="box"><h3><span>التقدم</span><b id="pct" style="font-size:22px"></b></h3><div class="seglbl" id="segl"></div><div class="seg" id="seg"></div></div>
+      <div class="box dark"><h3><span id="batchTitle">الدفعة القادمة</span><span class="badge" id="batchBadge"></span></h3><div style="font-size:12px;margin:-6px 0 6px;color:#9a9a9a" id="batchSub"></div><ul class="tl" id="batch"></ul></div>
+      <div class="box" id="rec"><h3>القرّاء بالترتيب <span class="pill">التظليل = نسبة الإنجاز</span></h3><div class="rq" id="rq"></div></div>
+      <div class="box"><h3>الآن</h3><div class="now" id="now"></div><div id="alerts"></div></div>
+    </div>
+  </div>
+</div>
 
 <script>
 const OWNER = "abdullahallawi83-vb", REPO = "quran-channel", BRANCH = "main", WF = "pipeline.yml";
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}`;
-const H = 3600e3, DAY = 24 * H, SLOTS_UTC = [2, 6, 10, 14, 18, 22], SLOT_MIN = 43, MAX_ATTEMPTS = 3;
-let S = { cfg: [], settings: {}, state: {}, surahs: [], runs: [], plan: [] };
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const T = (d, o = {}) => new Date(d).toLocaleString("ar-SA-u-ca-gregory-nu-latn", { timeZone: "Asia/Riyadh", ...o });
-const tFull = d => T(d, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
-const tHour = d => T(d, { hour: "numeric", minute: "2-digit" });
-const sname = n => (S.surahs.find(x => x.n == n) || {}).ar || n;
-const rname = id => (S.cfg.find(x => x.id === id) || {}).name_ar || id;
-const ago = d => { const m = Math.round((Date.now() - Date.parse(d)) / 60000);
-  return m < 60 ? `قبل ${m} دقيقة` : m < 1440 ? `قبل ${Math.round(m / 60)} ساعة` : `قبل ${Math.round(m / 1440)} يوم`; };
-const until = t => { const m = Math.round((t - Date.now()) / 60000);
-  return m < 60 ? `بعد ${m} دقيقة` : m < 1440 ? `بعد ${Math.floor(m / 60)} ساعة${m % 60 ? " و" + (m % 60) + " دقيقة" : ""}` : `بعد ${Math.round(m / 1440)} يوم`; };
-
-// Technical errors -> plain Arabic reason
-function why(x) {
-  const s = String(x || "");
-  if (/حد الرفع|uploadLimitExceeded|exceeded the number of videos|daily upload limit/i.test(s)) return "حد يوتيوب اليومي للرفع";
-  if (/quotaExceeded/i.test(s)) return "نفدت حصة يوتيوب اليومية للتشغيل";
-  if (/invalid_grant|invalid_client|login rejected/i.test(s)) return "يوتيوب رفض تسجيل الدخول (يحتاج تجديد الربط)";
-  if (/download failed|file too small/i.test(s)) return "تعذر تنزيل التلاوة من المصدر";
-  if (/duration mismatch/i.test(s)) return "مدة الفيديو لا تطابق مدة التلاوة";
-  if (/missing|غير موجود/i.test(s)) return "السورة غير موجودة في مصدر هذا القارئ";
-  if (/ffmpeg|render/i.test(s)) return "خطأ في صناعة الفيديو";
-  if (/timed? ?out|Connection|reset/i.test(s)) return "انقطاع في الاتصال";
-  return s.slice(0, 160);
-}
-
-async function readJSON(path, fb) {
-  try { const r = await fetch(`${RAW}/${path}?t=${Date.now()}`, { cache: "no-store" }); return r.ok ? await r.json() : fb; } catch { return fb; }
-}
-async function loadAll() {
-  [S.cfg, S.settings, S.state, S.surahs] = await Promise.all([readJSON("config/reciters.json", []),
-    readJSON("config/settings.json", {}), readJSON("state/state.json", {}), readJSON("data/surahs.json", [])]);
-  try { const j = await (await fetch(`${API}/actions/workflows/${WF}/runs?per_page=15`)).json(); S.runs = j.workflow_runs || S.runs; } catch { }
-  try { const j = await (await fetch(`${API}/actions/workflows/relay.yml/runs?per_page=3`)).json();
-    const w = (j.workflow_runs || []).find(r => r.status !== "completed"); S.relay = w ? Date.parse(w.created_at) + 4 * H : null; } catch { }
-  S.plan = makePlan(); renderLive(); renderPlan(); renderRuns(); renderReciters(); renderQueue();
-  $("upd").textContent = "آخر تحديث " + tHour(Date.now());
-}
-
-/* ---------- plan: replays the pipeline's scheduling rules ---------- */
-function uploadsAt() {
-  const out = [];
-  for (const rs of Object.values(S.state.reciters || {})) for (const e of Object.values(rs.surahs || {}))
-    if (e.video_id && e.at && !e.note) out.push(Date.parse(e.at));
-  return out;
-}
-function ytCap(ups) {  // what YouTube allowed in 24h before its last "limit" refusal (estimate)
-  if (S.settings.youtube_cap) return +S.settings.youtube_cap;
-  const a = (S.state.alerts || []).find(x => /حد الرفع/.test(x.msg));
-  if (!a || Date.now() - Date.parse(a.at) > 7 * DAY) return null;
-  const t = Date.parse(a.at); return Math.max(1, ups.filter(x => x > t - DAY && x <= t).length);
-}
-function pending(r) {
-  const su = ((S.state.reciters || {})[r.id] || {}).surahs || {}, out = [];
-  for (let n = 1; n <= 114; n++) { const e = su[n] || {};
-    if (e.status === "uploaded" || e.status === "missing") continue;
-    if (e.status === "error" && (e.attempts || 0) >= MAX_ATTEMPTS) continue;
-    out.push({ r: r.id, n }); }
-  return out;
-}
-function slotsFrom(t0, count) {
-  if (S.relay) { const out = []; for (let t = Math.max(S.relay, t0 + 60e3); out.length < count; t += 4 * H) out.push(t); return out; }
-  const out = [], d = new Date(t0); d.setUTCMinutes(0, 0, 0);
-  for (let t = d.getTime(); out.length < count; t += H) {
-    const x = new Date(t); if (SLOTS_UTC.includes(x.getUTCHours())) { const s = t + SLOT_MIN * 60e3; if (s > t0) out.push(s); }
-  }
-  return out;
-}
-function makePlan() {
-  const ups = uploadsAt(), cap = ytCap(ups), daily = +(S.settings.daily_count || 5);
-  const active = S.cfg.filter(r => r.status === "approved");
-  const replace = (S.state.replace_queue || []).map(([r, n]) => ({ r, n: +n, re: true }));
-  const lists = active.map(pending), queue = [];
-  while (lists.some(l => l.length)) for (const l of lists) if (l.length) queue.push(l.shift());
-  let nextN = 1;
-  const sim = ups.slice(), plan = [];
-  for (const slot of slotsFrom(Date.now(), 400)) {
-    const recent = sim.filter(x => x > slot - DAY && x <= slot);
-    let room = cap != null ? Math.max(0, cap - recent.length) : 99;
-    const items = [];
-    while (replace.length && room > 0) { items.push(replace.shift()); room--; }
-    let allow = Math.min(room, Math.max(0, daily - recent.length - items.length));
-    while (allow-- > 0) items.push(queue.length ? queue.shift() : { next: true, n: nextN++ });
-    items.forEach((_, i) => sim.push(slot + (i + 1) * 6 * 60e3));
-    let reason = "";
-    if (!items.length) {
-      const free = recent.length ? Math.min(...recent) + DAY : null;
-      reason = cap != null && recent.length >= cap
-        ? `محجوب بحد يوتيوب (يسمح حالياً بنحو ${cap} فيديو كل 24 ساعة)` + (free ? ` — يُفتح بعد ${tHour(free)}` : "")
-        : `اكتمل العدد اليومي (${daily} كل 24 ساعة)`;
-    }
-    plan.push({ t: slot, items, reason, cap });
-    if (!queue.length && !replace.length && plan.length >= 12) break;
-  }
-  return plan;
-}
-function chip(x) {
-  if (x.next) return `<span class="chip nx">القارئ التالي: ${esc(sname(x.n))}</span>`;
-  return `<span class="chip ${x.re ? "re" : ""}">${esc(sname(x.n))}${x.re ? " (إعادة رفع)" : ""}</span>`;
-}
-function renderPlan() {
-  const days = new Map();
-  for (const p of S.plan.slice(0, 60)) {
-    const k = T(p.t, { weekday: "long", day: "numeric", month: "long" });
-    if (!days.has(k)) days.set(k, []); days.get(k).push(p);
-    if (days.size > 10) { days.delete(k); break; }
-  }
-  let first = true;
-  $("plan").innerHTML = [...days].map(([k, ps]) => {
-    const n = ps.reduce((a, p) => a + p.items.length, 0);
-    const html = `<details class="dd" ${first && n ? "open" : ""}><summary><b>${k}</b><span class="${n ? "ok-t" : "mute"}">${n ? `${n} سورة` : "لا نشر"}</span></summary><div><table>` +
-      ps.map(p => `<tr><td style="width:110px">${tHour(p.t)}</td><td>${p.items.length ? p.items.map(chip).join("") : `<span class="mute">لا نشر — ${esc(p.reason)}</span>`}</td></tr>`).join("") +
-      `</table></div></details>`;
-    if (n) first = false; return html;
-  }).join("");
-  const cap = (S.plan[0] || {}).cap;
-  $("planNote").textContent = `النظام يعمل كل 4 ساعات ويكمّل حتى ${S.settings.daily_count || 5} فيديوهات كل 24 ساعة.` +
-    (cap != null ? ` يوتيوب أوقف الرفع مؤخراً، فالخطة تفترض أنه يسمح بنحو ${cap} فيديو كل 24 ساعة؛ إذا سمح بأكثر ستتقدم الخطة تلقائياً.` : "");
-}
-
-/* ---------- now + KPIs ---------- */
-function renderLive() {
-  const run = S.runs[0], nowS = S.state.now, last = S.state.last_run;
-  const next = S.plan.find(p => p.items.length);
-  let t;
-  if (run && run.status !== "completed") t = `⏳ يعمل الآن: ${esc(nowS ? nowS.text : "تجهيز بيئة التشغيل")}`;
-  else if (last && last.stopped === "limit") t = `⛔ متوقف: حد يوتيوب اليومي — يستأنف تلقائياً`;
-  else t = `✅ بانتظار الموعد القادم`;
-  const names = last && last.items && last.items.length ? ` (${last.items.map(x => esc(sname(x.n))).join("، ")})` : "";
-  const lastTxt = last ? `آخر تشغيل ${ago(last.at)}: ` + (last.published ? `نُشر ${last.published}${names}` : "لم يُنشر شيء")
-    + (last.stopped ? " — السبب: حد يوتيوب اليومي" : "") : "";
-  $("live").innerHTML = `<div class="big">${t}</div>` +
-    (next ? `<div style="margin-top:6px">النشر القادم: <b>${tFull(next.t)}</b> (${until(next.t)}) — ${next.items.map(chip).join("")}</div>` : "") +
-    (lastTxt ? `<div class="mute" style="margin-top:6px">${lastTxt}</div>` : "");
-  const ups = uploadsAt(), day = ups.filter(x => x > Date.now() - DAY).length;
-  const cur = S.cfg.find(r => r.status === "approved");
-  const done = cur ? Object.values(((S.state.reciters || {})[cur.id] || {}).surahs || {}).filter(e => e.status === "uploaded").length : 0;
-  let finish = null;
-  if (cur) for (const p of S.plan) if (p.items.some(x => x.r === cur.id)) finish = p.t;
-  const allPub = Object.values(S.state.reciters || {}).reduce((a, r) => a + Object.values(r.surahs || {}).filter(e => e.status === "uploaded").length, 0);
-  $("kpis").innerHTML = [
-    [cur ? `${done} / 114` : "—", cur ? `تقدم ${cur.name_ar}` : "لا يوجد قارئ نشط"],
-    [cur ? 114 - done : "—", "سور متبقية للقارئ الحالي"],
-    [finish ? T(finish, { day: "numeric", month: "long" }) : "—", "الإكمال المتوقع للقارئ الحالي"],
-    [day, "نُشر خلال آخر 24 ساعة"],
-    [allPub, "إجمالي ما نشره النظام"],
-  ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
-  const al = (S.state.alerts || []).slice(0, 4);
-  $("alerts").innerHTML = al.map(a => `<div class="alert">${tFull(a.at)} — ${esc(a.msg)}</div>`).join("");
-}
-
-/* ---------- run log ---------- */
-function runInfo(r) {
-  const rec = (S.state.runs || {})[r.id];
-  const h = new Date(r.created_at).getUTCHours(), m = new Date(r.created_at).getUTCMinutes();
-  let kind = r.event !== "schedule" ? "تشغيل يدوي" : (h === 3 && m >= 10 && m < 40) ? "تحديث حالة الفيديوهات" : h === 14 ? "النشر اليومي" : "استكمال النشر";
-  if (rec && rec.mode === "stats") kind = "تحديث حالة الفيديوهات وترتيب قوائم التشغيل";
-  if (r.status !== "completed") return { kind, cls: "", head: "⏳ يعمل الآن", lines: S.state.now ? [esc(S.state.now.text)] : [] };
-  if (r.conclusion === "cancelled") return { kind, cls: "mute", head: "⏹ أُلغي", lines: [] };
-  if (!rec) {
-    const a = Date.parse(r.created_at), b = Date.parse(r.updated_at) + 120e3;
-    const al = (S.state.alerts || []).filter(x => Date.parse(x.at) >= a && Date.parse(x.at) <= b);
-    if (al.some(x => /حد الرفع/.test(x.msg))) return { kind, cls: "err-t", head: "⛔ توقف: حد يوتيوب اليومي", lines: [] };
-    if (r.conclusion !== "success") return { kind, cls: "err-t", head: "❌ فشل قبل حفظ النتيجة", lines: ["خطأ في بيئة التشغيل؛ يعيد النظام المحاولة تلقائياً في الموعد القادم"] };
-    return { kind, cls: "mute", head: kind.startsWith("تحديث") ? "✓ تم" : "تفاصيل غير متوفرة (قبل تحديث اللوحة)", lines: al.map(x => esc(x.msg)) };
-  }
-  const lines = [];
-  if (rec.items && rec.items.length) lines.push("نُشر: " + rec.items.map(x => `<a href="https://youtu.be/${x.v}" target="_blank">${esc(sname(x.n))}</a>`).join("، "));
-  (rec.failed || []).forEach(f => lines.push(`<span class="err-t">فشل ${esc(sname(f.n))} — ${esc(why(f.why))}</span>`));
-  (rec.notes || []).forEach(n => lines.push(`<span class="mute">${esc(/حد الرفع/.test(n) ? "يوتيوب رفض الرفع: وصلت القناة لحدها اليومي — يستأنف تلقائياً" : n)}</span>`));
-  if (rec.error) lines.push(`<span class="err-t">سبب التوقف: ${esc(why(rec.error))}</span>`);
-  let head, cls;
-  if (rec.mode === "stats" || rec.mode === "sync") { head = rec.error ? "❌ فشل" : "✓ تم"; cls = rec.error ? "err-t" : "ok-t"; }
-  else if (rec.stopped === "limit") { head = "⛔ توقف: حد يوتيوب اليومي"; cls = "err-t"; }
-  else if (rec.stopped === "limit_partial") { head = `✅ نُشر ${rec.published} ثم توقف (حد يوتيوب)`; cls = "warn-t"; }
-  else if (rec.published) { head = `✅ نُشر ${rec.published}` + ((rec.failed || []).length ? ` · فشل ${rec.failed.length}` : ""); cls = "ok-t"; }
-  else if ((rec.failed || []).length || rec.error) { head = "❌ لم يُنشر شيء"; cls = "err-t"; }
-  else { head = "⚪ لم يُنشر شيء"; cls = "mute"; }
-  return { kind, cls, head, lines };
-}
-function renderRuns() {
-  if (!S.runs.length) { $("runs").innerHTML = `<p class="mute">يتحدث خلال دقائق.</p>`; return; }
-  $("runs").innerHTML = S.runs.map((r, i) => {
-    const x = runInfo(r);
-    return `<details class="dd" ${i === 0 ? "open" : ""}><summary><span>${tFull(r.created_at)} · <span class="mute">${x.kind}</span></span><b class="${x.cls}">${x.head}</b></summary>
-      <div>${x.lines.length ? `<ul class="d">${x.lines.map(l => `<li>${l}</li>`).join("")}</ul>` : `<span class="mute">لا تفاصيل إضافية</span>`}</div></details>`;
-  }).join("");
-}
-
-/* ---------- reciters ---------- */
-const STATUS = { new: "في الانتظار", testing: "قيد الاختبار", approved: "الحملة النشطة", paused: "متوقفة", complete: "مكتملة ✓" };
-function renderReciters() {
-  const planned = new Map(); S.plan.filter(p => p.t < Date.now() + 2 * DAY).forEach(p => p.items.forEach(x => !x.next && planned.set(`${x.r}:${x.n}`, p.t)));
-  $("reciters").innerHTML = S.cfg.filter(r => r.status !== "new" || (S.state.reciters || {})[r.id]).map(r => {
-    const rs = (S.state.reciters || {})[r.id] || {}, su = rs.surahs || {};
-    const up = Object.values(su).filter(x => x.status === "uploaded").length;
-    const cells = S.surahs.map(s => { const e = su[s.n] || {}, pt = planned.get(`${r.id}:${s.n}`);
-      const cls = e.status === "uploaded" ? "up" : e.status === "error" ? "err" : e.status === "missing" ? "miss" : pt ? "pl" : "";
-      const tip = `${s.n}. ${s.ar}` + (e.status === "uploaded" ? ` — نُشرت ${tFull(e.at)}` : e.error ? ` — ${why(e.error)}` + (e.attempts ? ` (محاولات: ${e.attempts}/${MAX_ATTEMPTS})` : "") : pt ? ` — مخطط: ${tFull(pt)}` : "");
-      return `<a class="${cls}" title="${esc(tip)}" ${e.video_id ? `href="https://youtu.be/${e.video_id}" target="_blank"` : ""}>${s.n}</a>`; }).join("");
-    const errs = Object.entries(su).filter(([, e]) => e.status === "error" || e.status === "missing");
-    const st = r.status || "new";
-    return `<div class="kpi rec">
-      <img src="${RAW}/reciters/${r.id}/photo.jpg" onerror="this.removeAttribute('src');this.style.opacity=.25">
-      <div>
-        <div class="row" style="justify-content:space-between"><b style="font-size:18px">${esc(r.name_ar)} <span class="mute">${esc(r.name_en)}</span></b>
-          <span class="badge b-${st}">${STATUS[st] || st}</span></div>
-        <div class="mute">${up} / 114 سورة${rs.playlist_id ? ` • <a href="https://www.youtube.com/playlist?list=${rs.playlist_id}" target="_blank">قائمة التشغيل (مرتبة حسب المصحف)</a>` : ""}</div>
-        <div class="bar"><i style="width:${up / 114 * 100}%"></i></div>
-        ${errs.length ? `<div class="err-t" style="font-size:13px">${errs.map(([n, e]) => `${esc(sname(n))}: ${esc(why(e.error || e.status))}`).join(" • ")}</div>` : ""}
-        <div class="cells">${cells}</div>
-      </div></div>`;
-  }).join("") || `<p class="mute">لا يوجد قرّاء بعد.</p>`;
-}
+const H = 3600e3, DAY = 24 * H, SLOTS_UTC = [3, 7, 11, 15, 19, 23], MAX_ATTEMPTS = 3, PREP_MIN = 50;
 const QUEUE = ["ياسر الدوسري", "ماهر المعيقلي", "عبدالرحمن السديس", "سعود الشريم", "مشاري العفاسي", "عبدالباسط عبدالصمد",
   "محمد صديق المنشاوي", "محمود خليل الحصري", "سعد الغامدي", "أحمد العجمي", "ناصر القطامي", "إدريس أبكر", "بندر بليلة",
   "عبدالله الجهني", "فارس عباد", "هاني الرفاعي", "خالد الجليل", "منصور السالمي", "عبدالله الموسى", "محمد اللحيدان"];
-function renderQueue() {
-  const done = S.cfg.map(r => r.name_ar);
-  const next = QUEUE.filter(q => !done.some(d => d.includes(q) || q.includes(d)));
-  $("queue").innerHTML = `<b>القرّاء القادمون بالترتيب (تلقائياً بعد إكمال كل قارئ، ولكل قارئ قائمة تشغيل مستقلة):</b> ${next.join(" ← ")}`;
+let S = { cfg: [], settings: {}, state: {}, surahs: [], runs: [], relay: null, plan: [] };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const T = (d, o) => new Date(d).toLocaleString("ar-SA-u-ca-gregory-nu-latn", { timeZone: "Asia/Riyadh", ...o });
+const tFull = d => T(d, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+const tDay = d => T(d, { weekday: "long", day: "numeric", month: "long" });
+const tHour = d => T(d, { hour: "numeric", minute: "2-digit" });
+const sname = n => (S.surahs.find(x => x.n == n) || {}).ar || n;
+const ago = d => { const m = Math.round((Date.now() - Date.parse(d)) / 60000);
+  return m < 60 ? `قبل ${m} د` : m < 1440 ? `قبل ${Math.round(m / 60)} س` : `قبل ${Math.round(m / 1440)} يوم`; };
+const until = t => { const m = Math.round((t - Date.now()) / 60000);
+  return m <= 0 ? "الآن" : m < 60 ? `بعد ${m} دقيقة` : m < 1440 ? `بعد ${Math.floor(m / 60)} س${m % 60 ? " " + (m % 60) + " د" : ""}` : `بعد ${Math.round(m / 1440)} يوم`; };
+
+function why(x) {
+  const s = String(x || "");
+  if (/حد الرفع|uploadLimitExceeded|exceeded the number of videos/i.test(s)) return "حد يوتيوب اليومي للرفع";
+  if (/quotaExceeded/i.test(s)) return "نفدت حصة يوتيوب اليومية";
+  if (/invalid_grant|invalid_client|login rejected/i.test(s)) return "يوتيوب رفض تسجيل الدخول";
+  if (/download failed|file too small/i.test(s)) return "تعذر تنزيل التلاوة من المصدر";
+  if (/duration mismatch/i.test(s)) return "مدة الفيديو لا تطابق التلاوة";
+  if (/missing|غير موجود/i.test(s)) return "غير موجودة في مصدر هذا القارئ";
+  if (/ffmpeg|render/i.test(s)) return "خطأ في صناعة الفيديو";
+  if (/timed? ?out|Connection|reset/i.test(s)) return "انقطاع في الاتصال";
+  return s.slice(0, 140);
+}
+async function readJSON(path, fb) { try { const r = await fetch(`${RAW}/${path}?t=${Date.now()}`, { cache: "no-store" }); return r.ok ? await r.json() : fb; } catch { return fb; } }
+async function gh(path) { try { const r = await fetch(`${API}/${path}`); return r.ok ? await r.json() : null; } catch { return null; } }
+
+async function loadAll() {
+  const [cfg, settings, state, surahs, runs, relay] = await Promise.all([readJSON("config/reciters.json", []), readJSON("config/settings.json", {}),
+    readJSON("state/state.json", {}), readJSON("data/surahs.json", []), gh(`actions/workflows/${WF}/runs?per_page=15`), gh("actions/workflows/relay.yml/runs?per_page=3")]);
+  Object.assign(S, { cfg, settings, state, surahs });
+  if (runs) S.runs = runs.workflow_runs || [];
+  if (relay) S.relay = (relay.workflow_runs || []).find(r => r.status !== "completed") || null;
+  S.plan = makePlan();
+  [renderTop, renderCells, renderPlan, renderRuns, renderBatch, renderQueue, renderNow].forEach(f => { try { f(); } catch (e) { console.error(e); } });
 }
 
-loadAll(); setInterval(loadAll, 120000);
+/* ---------- plan: replays the pipeline's rules (fixed slots, daily_count in rolling 24h, YouTube cap estimate) ---------- */
+const cur = () => S.cfg.find(r => r.status === "approved");
+function uploads() { const o = []; for (const rs of Object.values(S.state.reciters || {})) for (const e of Object.values(rs.surahs || {})) if (e.video_id && e.at && !e.note) o.push(Date.parse(e.at)); return o.sort((a, b) => a - b); }
+function ytCap(ups) {
+  if (S.settings.youtube_cap) return +S.settings.youtube_cap;
+  const a = (S.state.alerts || []).find(x => /حد الرفع/.test(x.msg));
+  if (!a || Date.now() - Date.parse(a.at) > 7 * DAY) return null;
+  const t = Date.parse(a.at); let cap = ups.filter(x => x > t - DAY && x <= t).length;
+  for (const u of ups) if (u > t) cap = Math.max(cap, ups.filter(x => x > u - DAY && x <= u).length);  // YouTube later allowed this many
+  return Math.max(cap, 1);
+}
+function pending(rid) {
+  const su = ((S.state.reciters || {})[rid] || {}).surahs || {}, o = [];
+  for (let n = 1; n <= 114; n++) { const e = su[n] || {};
+    if (e.status === "uploaded" || e.status === "missing" || (e.status === "error" && (e.attempts || 0) >= MAX_ATTEMPTS)) continue; o.push({ r: rid, n }); }
+  return o;
+}
+function slots(t0, n) { const o = [], d = new Date(t0); d.setUTCMinutes(0, 0, 0);
+  for (let t = d.getTime(); o.length < n; t += H) if (SLOTS_UTC.includes(new Date(t).getUTCHours()) && t > t0 - 15 * 60e3) o.push(t); return o; }
+function nextNames() { const done = S.cfg.map(r => r.name_ar); return QUEUE.filter(q => !done.some(d => d.includes(q) || q.includes(d))); }
+function makePlan() {
+  const ups = uploads(), cap = ytCap(ups), daily = +(S.settings.daily_count || 10), names = nextNames();
+  const queue = [...(S.state.replace_queue || []).map(([r, n]) => ({ r, n: +n, re: true }))];
+  const act = S.cfg.filter(r => r.status === "approved").map(r => pending(r.id));
+  while (act.some(l => l.length)) for (const l of act) if (l.length) queue.push(l.shift());
+  let ni = 0, nn = 1;
+  const nxt = () => { const x = { next: names[ni] || "القارئ التالي", n: nn++ }; if (nn > 114) { nn = 1; ni++; } return x; };
+  const sim = ups.slice(), out = [];
+  for (const t of slots(Date.now(), 600)) {
+    const recent = sim.filter(x => x > t - DAY && x <= t);
+    const tries = Math.max(0, daily - recent.length), ok = cap == null ? tries : Math.max(0, Math.min(tries, cap - recent.length));
+    const items = [];
+    for (let i = 0; i < (ok ? Math.min(tries, ok + 3) : 0); i++) { const it = queue.length ? queue.shift() : nxt(); it.maybe = i >= ok; items.push(it); }
+    items.filter(x => !x.maybe).forEach((_, i) => sim.push(t + (i + 1) * 3 * 60e3));
+    queue.unshift(...items.filter(x => x.maybe && !x.next).map(x => ({ ...x, maybe: false })));  // probably refused -> next slot
+    const free = recent.length ? Math.min(...recent) + DAY : null;
+    out.push({ t, items, ok, reason: !tries ? `اكتمل العدد اليومي (${daily} كل 24 ساعة)` : !ok ? `سيحاول، لكن يوتيوب سمح مؤخراً بنحو ${cap} كل 24 ساعة` + (free ? ` — يُفتح غالباً ${tHour(free)}` : "") : "" });
+    if (!queue.length && ni > 0 && out.length > 42) break;
+  }
+  return out;
+}
+
+/* ---------- top ---------- */
+function renderTop() {
+  $("today").textContent = tDay(Date.now());
+  const run = S.runs[0], alive = !!S.relay || (run && run.status !== "completed");
+  $("health").innerHTML = `<span class="dot ${alive ? "" : "bad"}"></span>${alive ? "النشر التلقائي يعمل" : "النشر التلقائي متوقف"}`;
+  const r = cur(), su = r ? ((S.state.reciters || {})[r.id] || {}).surahs || {} : {};
+  const done = Object.values(su).filter(e => e.status === "uploaded").length, day = uploads().filter(x => x > Date.now() - DAY).length;
+  const next = S.plan.find(p => p.ok > 0);
+  let fin = null; if (r) for (const p of S.plan) if (p.items.some(x => !x.maybe && x.r === r.id)) fin = p.t;
+  $("kpis").innerHTML = [
+    ["hot", "📖", r ? `تقدم ${r.name_ar}` : "لا يوجد قارئ نشط", `${done}<small style="font-size:14px"> / 114</small>`, `${114 - done} سورة متبقية`],
+    ["", "⬆", "نُشر آخر 24 ساعة", day, `يحاول حتى ${S.settings.daily_count || "—"} يومياً`],
+    ["", "⏱", "الرفع القادم", next ? tHour(next.t) : "—", next ? `${tDay(next.t)} · ${until(next.t)}` : ""],
+    ["", "🏁", "الإكمال المتوقع", fin ? T(fin, { day: "numeric", month: "short" }) : "—", r ? `للشيخ ${r.name_ar}` : ""],
+  ].map(([c, i, l, b, s]) => `<div class="kpi ${c}"><div class="ic">${i}</div><div><span>${l}</span><br><b>${b}</b><br><small>${s}</small></div></div>`).join("");
+  const planned = S.plan.filter(p => p.t < Date.now() + 2 * DAY).reduce((a, p) => a + p.items.filter(x => !x.maybe && r && x.r === r.id).length, 0);
+  const err = Object.values(su).filter(e => e.status === "error" || e.status === "missing").length, rest = Math.max(0, 114 - done - planned - err);
+  const pc = v => Math.round(v / 114 * 100);
+  $("pct").textContent = pc(done) + "%";
+  const seg = [[done, "var(--or)", "منشور"], [planned, "var(--or2)", "خلال 48 س"], [err, "var(--dark)", "فشل"], [rest, "var(--or3)", "متبقٍ"]].filter(x => x[0]);
+  $("seg").innerHTML = seg.map(([v, c]) => `<div style="flex:${v};background:${c}"></div>`).join("");
+  $("segl").innerHTML = seg.map(([v, c, l]) => `<span style="flex:${v}">${pc(v)}% <span class="muted">${l}</span></span>`).join("");
+}
+
+function renderCells() {
+  const r = cur(); if (!r) return;
+  const su = ((S.state.reciters || {})[r.id] || {}).surahs || {}, planned = new Map();
+  S.plan.filter(p => p.t < Date.now() + 2 * DAY).forEach(p => p.items.forEach(x => !x.maybe && x.r === r.id && planned.set(x.n, p.t)));
+  const prep = S.state.prep; (prep && prep.items || []).forEach(x => x.r === r.id && planned.set(x.n, Date.parse(prep.publish_at)));
+  $("recTitle").textContent = `سور الشيخ ${r.name_ar}`;
+  const pid = ((S.state.reciters || {})[r.id] || {}).playlist_id;
+  $("recSub").innerHTML = pid ? `<a href="https://www.youtube.com/playlist?list=${pid}" target="_blank" style="color:var(--or);text-decoration:none">قائمة التشغيل ↗</a>` : "";
+  $("cells").innerHTML = S.surahs.map(s => { const e = su[s.n] || {}, pt = planned.get(s.n);
+    const c = e.status === "uploaded" ? "up" : e.status === "error" ? "err" : e.status === "missing" ? "miss" : pt ? "pl" : "";
+    const tip = `${s.n}. ${s.ar}` + (e.status === "uploaded" ? ` — نُشرت ${tFull(e.at)}` : e.error ? ` — ${why(e.error)}` : pt ? ` — مخطط ${tFull(pt)}` : "");
+    return `<a class="${c}" title="${esc(tip)}" ${e.video_id ? `href="https://youtu.be/${e.video_id}" target="_blank"` : ""}>${s.n}</a>`; }).join("");
+  const errs = Object.entries(su).filter(([, e]) => e.status === "error" || e.status === "missing");
+  $("errs").innerHTML = errs.length ? `<div class="alert">${errs.map(([n, e]) => `${esc(sname(n))}: ${esc(why(e.error || e.status))}` + (e.status === "error" ? ` (محاولة ${e.attempts || 0}/${MAX_ATTEMPTS})` : "")).join(" • ")}</div>` : "";
+}
+
+function chip(x) {
+  if (x.next) return `<span class="chip nx">${esc(x.next)}: ${esc(sname(x.n))}</span>`;
+  return `<span class="chip ${x.maybe ? "maybe" : ""}" title="${x.maybe ? "سيحاول رفعها؛ قد يؤجلها حد يوتيوب" : ""}">${esc(sname(x.n))}${x.re ? " ↻" : ""}</span>`;
+}
+function renderPlan() {
+  const days = new Map();
+  for (const p of S.plan) { const k = tDay(p.t); if (!days.has(k)) { if (days.size >= 8) break; days.set(k, []); } days.get(k).push(p); }
+  let opened = false;
+  $("planList").innerHTML = [...days].map(([k, ps]) => {
+    const n = ps.reduce((a, p) => a + p.items.filter(x => !x.maybe).length, 0), open = !opened && n > 0; if (open) opened = true;
+    return `<details class="dd" ${open ? "open" : ""}><summary><b style="font-weight:500">${k}</b><span>${n ? `<span class="badge">${n} سورة</span>` : `<span class="muted">لا نشر</span>`}</span></summary><div class="sl">` +
+      ps.map(p => `<div class="slot"><time>${tHour(p.t)}</time><div>${p.items.map(chip).join("")}${p.reason ? ` <span class="muted" style="font-size:12px">${p.items.length ? "· " : "لا نشر — "}${esc(p.reason)}</span>` : ""}</div></div>`).join("") + `</div></details>`;
+  }).join("");
+  const cap = ytCap(uploads());
+  $("planNote").textContent = `يعمل كل 4 ساعات (2 و6 و10 صباحاً، 2 و6 و10 مساءً) ويحضّر الفيديوهات قبل الموعد بـ${PREP_MIN} دقيقة. يحاول حتى ${S.settings.daily_count} سورة كل 24 ساعة` +
+    (cap != null ? `؛ يوتيوب سمح مؤخراً بنحو ${cap}، والسور المنقطة يحاول رفعها إن سمح.` : ".");
+}
+
+function runInfo(r) {
+  const rec = (S.state.runs || {})[r.id];
+  let kind = r.event === "workflow_dispatch" ? "نشر" : "تشغيل مجدول";
+  if (rec && rec.mode === "stats") kind = "تحديث الحالة وقوائم التشغيل";
+  if (r.status !== "completed") return { kind, cls: "warn", head: "⏳ يعمل الآن", lines: S.state.now ? [esc(S.state.now.text)] : [] };
+  if (r.conclusion === "cancelled") return { kind, cls: "muted", head: "أُلغي", lines: [] };
+  if (!rec) return r.conclusion === "success" ? { kind, cls: "muted", head: "✓ تم (قبل تفعيل التفاصيل)", lines: [] }
+    : { kind, cls: "bad", head: "❌ فشل قبل حفظ النتيجة", lines: ["خطأ في بيئة التشغيل؛ يعيد النظام المحاولة في الموعد القادم"] };
+  const lines = [];
+  if ((rec.items || []).length) lines.push("نُشر: " + rec.items.map(x => `<a href="https://youtu.be/${x.v}" target="_blank" style="color:var(--or)">${esc(sname(x.n))}</a>`).join("، "));
+  (rec.failed || []).forEach(f => lines.push(`<span class="bad">فشل ${esc(sname(f.n))} — ${esc(why(f.why))}</span>`));
+  (rec.notes || []).forEach(n => lines.push(`<span class="muted">${esc(/حد الرفع/.test(n) ? "يوتيوب أوقف الرفع (الحد اليومي) — يكمل في الموعد القادم" : n)}</span>`));
+  if (rec.error) lines.push(`<span class="bad">سبب التوقف: ${esc(why(rec.error))}</span>`);
+  let head, cls;
+  if (rec.mode === "stats" || rec.mode === "sync") { head = rec.error ? "❌ فشل" : "✓ تم"; cls = rec.error ? "bad" : "ok"; }
+  else if (rec.stopped === "limit") { head = "⛔ توقف: حد يوتيوب"; cls = "bad"; }
+  else if (rec.stopped === "limit_partial") { head = `نُشر ${rec.published} ثم توقف (حد يوتيوب)`; cls = "warn"; }
+  else if (rec.published) { head = `✓ نُشر ${rec.published}` + ((rec.failed || []).length ? ` · فشل ${rec.failed.length}` : ""); cls = "ok"; }
+  else if ((rec.failed || []).length || rec.error) { head = "❌ لم يُنشر شيء"; cls = "bad"; }
+  else { head = "لم يُنشر شيء"; cls = "muted"; }
+  return { kind, cls, head, lines };
+}
+function renderRuns() {
+  $("runs").innerHTML = S.runs.length ? S.runs.map((r, i) => { const x = runInfo(r);
+    return `<details class="dd" ${i === 0 ? "open" : ""}><summary><span>${tFull(r.created_at)} <span class="muted" style="font-size:12px">· ${x.kind}</span></span><span class="${x.cls}">${x.head}</span></summary>` +
+      (x.lines.length ? `<ul class="d">${x.lines.map(l => `<li>${l}</li>`).join("")}</ul>` : "") + `</details>`; }).join("") : `<p class="muted">لا توجد بيانات بعد.</p>`;
+}
+
+/* ---------- dark card: next batch with live preparation status ---------- */
+function renderBatch() {
+  const prep = S.state.prep, ICON = { uploaded: ["done", "✓"], ready: ["ready", "✓"], rendering: ["run", ""], queued: ["wait", "•"], failed: ["fail", "✕"] };
+  const LBL = { uploaded: "نُشرت", ready: "جاهزة للرفع", rendering: "قيد التحضير", queued: "في الانتظار", failed: "فشلت" };
+  let items, t;
+  if (prep && prep.items) { t = Date.parse(prep.publish_at); items = prep.items.map(x => ({ n: x.n, st: x.st })); }
+  else { const p = S.plan.find(p => p.ok > 0); if (!p) { $("batch").innerHTML = `<li>لا توجد دفعة مخططة</li>`; return; }
+    t = p.t; items = p.items.map(x => ({ n: x.n, st: "queued", nx: x.next, maybe: x.maybe })); }
+  const ready = items.filter(x => x.st === "ready" || x.st === "uploaded").length;
+  $("batchTitle").textContent = `دفعة ${tHour(t)}`;
+  $("batchBadge").textContent = `${ready}/${items.length} جاهز`;
+  $("batchSub").textContent = prep ? (Date.now() < t ? `التحضير جارٍ · الرفع ${until(t)}` : "الرفع جارٍ") : `${tDay(t)} · يبدأ التحضير ${tHour(t - PREP_MIN * 60e3)}`;
+  $("batch").innerHTML = items.slice(0, 14).map(x => { const [c, i] = ICON[x.st] || ICON.queued;
+    return `<li><span>${esc(sname(x.n))}<small>${x.nx ? esc(x.nx) + " · " : ""}${LBL[x.st] || ""}${x.maybe ? " · إن سمح يوتيوب" : ""}</small></span><span class="ck ${c}">${i}</span></li>`; }).join("");
+}
+
+function renderQueue() {
+  const r = cur(), ups = uploads(), rate = Math.max(1, ups.filter(x => x > Date.now() - 3 * DAY).length / 3);
+  const rows = []; let left = 0;
+  if (r) { const d = Object.values(((S.state.reciters || {})[r.id] || {}).surahs || {}).filter(e => e.status === "uploaded").length;
+    left = 114 - d; rows.push({ name: r.name_ar, p: d / 114, cur: true, sub: `${d}/114` }); }
+  nextNames().slice(0, 5).forEach((n, i) => {
+    let st = null; for (const p of S.plan) if (p.items.some(x => !x.maybe && x.next === n)) { st = p.t; break; }
+    const t = st || Date.now() + (left + i * 114) / rate * DAY;
+    rows.push({ name: n, p: 0, sub: `يبدأ ~ ${T(t, { day: "numeric", month: "short" })}` }); });
+  $("rq").innerHTML = rows.map(x => `<div class="r ${x.cur ? "cur" : ""}"><i style="width:${(x.p * 100).toFixed(1)}%"></i><span>${esc(x.name)}</span><span class="${x.cur ? "" : "muted"}" style="font-size:12px">${x.sub}</span></div>`).join("") +
+    `<div class="muted" style="font-size:11px">معدل الإنتاج ≈ ${rate.toFixed(1)} سورة يومياً (متوسط 3 أيام). لكل قارئ قائمة تشغيل مستقلة.</div>`;
+}
+
+function renderNow() {
+  const run = S.runs[0], last = S.state.last_run;
+  let t = run && run.status !== "completed" ? `<b>⏳ ${esc((S.state.now || {}).text || "تجهيز بيئة التشغيل")}</b>` : `<b>بانتظار الموعد القادم</b>`;
+  if (last) t += `<div class="muted" style="font-size:12px;margin-top:4px">آخر نشر ${ago(last.at)}: ${last.published ? `${last.published} سورة` : "لا شيء"}${last.stopped ? " (توقف بحد يوتيوب)" : ""}</div>`;
+  $("now").innerHTML = t;
+  $("alerts").innerHTML = (S.state.alerts || []).filter(a => Date.now() - Date.parse(a.at) < 2 * DAY).slice(0, 3).map(a => `<div class="alert">${tFull(a.at)} — ${esc(a.msg)}</div>`).join("");
+}
+
+loadAll(); setInterval(loadAll, 90000);
 </script>
 </body>
 </html>

@@ -11,6 +11,7 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -387,69 +388,88 @@ def keep_copy(r, path):
     return f"https://github.com/{repo}/releases/download/{tag}/{urllib.parse.quote(path.name)}"
 
 
-def publish_one(yt, r, n, state, settings, files):
+def prepare_one(r, n, state, files, work):
+    """Download + render one surah into `work`. Returns (out, card, audio) or None (entry marked missing/error)."""
     rs = state["reciters"].setdefault(r["id"], {"surahs": {}})
     entry = rs["surahs"].setdefault(str(n), {})
     s = SURAHS[n]
     if n not in files:
         entry.update(status="missing", error="الملف غير موجود في المصدر", at=now())
-        return False
+        return None
+    try:
+        progress(state, f"تنزيل تلاوة سورة {s['ar']} — {r['name_ar']}")
+        raw = download(files[n], work / f"{n:03d}.mp3")
+        progress(state, f"صناعة فيديو سورة {s['ar']} (الصورة، البسملة، الصوت، المؤثر)")
+        out, card, audio = build_video(r, s, raw, work, basmala_clip(r, files, BASMALA_DIR, state))
+        return out, card, audio, getattr(build_video, "basmala_added", None)
+    except Exception as e:  # noqa: BLE001
+        entry["attempts"] = entry.get("attempts", 0) + 1
+        entry.update(status="error", error=str(e)[:300], at=now())
+        commit(f"{r['id']} {n:03d} error")
+        log(f"FAIL {r['id']} {n:03d}: {e}")
+        return None
+
+
+def upload_one(yt, r, n, state, settings, made):
+    rs = state["reciters"].setdefault(r["id"], {"surahs": {}})
+    entry = rs["surahs"].setdefault(str(n), {})
+    s = SURAHS[n]
+    out, card, audio, bas = made
     entry["attempts"] = entry.get("attempts", 0) + 1
-    with tempfile.TemporaryDirectory() as tmp:
-        work = Path(tmp)
+    try:
+        progress(state, f"رفع سورة {s['ar']} إلى يوتيوب")
+        if not rs.get("playlist_id"):
+            rs["playlist_id"] = youtube.ensure_playlist(
+                yt, playlist_title(r), f"تلاوات الشيخ {r['name_ar']} لسور القرآن الكريم كاملة\n"
+                                       f"Full Quran recited by Sheikh {r['name_en']}")
+            commit(f"playlist for {r['id']}")
+        privacy = settings.get("privacy", "public")
+        resp = youtube.upload(yt, out, video_title(r, s, settings), video_description(r, s, rs["playlist_id"], settings),
+                              video_tags(r, s), privacy)
+        vid = resp["id"]
+        entry.update(status="uploaded", video_id=vid, at=now(), error=None, basmala_added=bas,
+                     duration=round(render.audio_duration(audio)))
+        commit(f"{r['id']} {n:03d} uploaded {vid}")
+        got = resp.get("status", {}).get("privacyStatus")
+        if got != privacy:
+            alert(state, f"YouTube set {vid} to '{got}' instead of '{privacy}'. Uploads from this API project "
+                         "may be locked to private until the API audit is approved.")
+            state["locked_private"] = True
         try:
-            progress(state, f"تنزيل تلاوة سورة {s['ar']} — {r['name_ar']}")
-            raw = download(files[n], work / f"{n:03d}.mp3")
-            progress(state, f"صناعة فيديو سورة {s['ar']} (الصورة، البسملة، الصوت، المؤثر)")
-            out, card, audio = build_video(r, s, raw, work, basmala_clip(r, files, BASMALA_DIR, state))
-            progress(state, f"رفع سورة {s['ar']} إلى يوتيوب")
-            if not rs.get("playlist_id"):
-                rs["playlist_id"] = youtube.ensure_playlist(
-                    yt, playlist_title(r), f"تلاوات الشيخ {r['name_ar']} لسور القرآن الكريم كاملة\n"
-                                           f"Full Quran recited by Sheikh {r['name_en']}")
-                commit(f"playlist for {r['id']}")
-            privacy = settings.get("privacy", "public")
-            resp = youtube.upload(yt, out, video_title(r, s, settings), video_description(r, s, rs["playlist_id"], settings),
-                                  video_tags(r, s), privacy)
-            vid = resp["id"]
-            entry.update(status="uploaded", video_id=vid, at=now(), error=None,
-                         basmala_added=getattr(build_video, "basmala_added", None),
-                         duration=round(render.audio_duration(audio)))
-            commit(f"{r['id']} {n:03d} uploaded {vid}")
-            got = resp.get("status", {}).get("privacyStatus")
-            if got != privacy:
-                alert(state, f"YouTube set {vid} to '{got}' instead of '{privacy}'. Uploads from this API project "
-                             "may be locked to private until the API audit is approved.")
-                state["locked_private"] = True
-            try:
-                youtube.set_thumbnail(yt, vid, card)
-            except Exception as e:  # noqa: BLE001
-                entry["thumb_error"] = str(e)[:200]
-            try:
-                sync_playlist(yt, rs, max_ops=6)
-            except Exception as e:  # noqa: BLE001
-                entry["playlist_error"] = str(e)[:200]
-            try:
-                entry["copy_url"] = keep_copy(r, out)
-            except Exception as e:  # noqa: BLE001
-                entry["copy_error"] = str(e)[:200]
-            commit(f"{r['id']} {n:03d} done")
-            log(f"OK {r['id']} {n:03d} -> https://youtu.be/{vid}")
-            return True
-        except youtube.QuotaExceeded:
-            entry["attempts"] -= 1
-            raise
+            youtube.set_thumbnail(yt, vid, card)
         except Exception as e:  # noqa: BLE001
-            if "invalid_grant" in str(e) or "invalid_client" in str(e):
-                entry["attempts"] -= 1
-                alert(state, f"YouTube login rejected: {str(e)[:160]}")
-                save(STATE, state)
-                commit("auth failure")
-                raise SystemExit(1)
-            entry.update(status="error", error=str(e)[:300], at=now())
-            commit(f"{r['id']} {n:03d} error")
-            log(f"FAIL {r['id']} {n:03d}: {e}")
-            return False
+            entry["thumb_error"] = str(e)[:200]
+        try:
+            sync_playlist(yt, rs, max_ops=6)
+        except Exception as e:  # noqa: BLE001
+            entry["playlist_error"] = str(e)[:200]
+        try:
+            entry["copy_url"] = keep_copy(r, out)
+        except Exception as e:  # noqa: BLE001
+            entry["copy_error"] = str(e)[:200]
+        commit(f"{r['id']} {n:03d} done")
+        log(f"OK {r['id']} {n:03d} -> https://youtu.be/{vid}")
+        return True
+    except youtube.QuotaExceeded:
+        entry["attempts"] -= 1
+        raise
+    except Exception as e:  # noqa: BLE001
+        if "invalid_grant" in str(e) or "invalid_client" in str(e):
+            entry["attempts"] -= 1
+            alert(state, f"YouTube login rejected: {str(e)[:160]}")
+            save(STATE, state)
+            commit("auth failure")
+            raise SystemExit(1)
+        entry.update(status="error", error=str(e)[:300], at=now())
+        commit(f"{r['id']} {n:03d} error")
+        log(f"FAIL {r['id']} {n:03d}: {e}")
+        return False
+
+
+def publish_one(yt, r, n, state, settings, files):
+    with tempfile.TemporaryDirectory() as tmp:
+        made = prepare_one(r, n, state, files, Path(tmp))
+        return bool(made) and upload_one(yt, r, n, state, settings, made)
 
 
 def next_surahs(r, state, order):
@@ -498,7 +518,18 @@ def sync_playlist(yt, rs, max_ops=20):
     log(f"playlist {pid}: {ops} changes" + ("" if it_ok else " (more next run)"))
 
 
-def run_daily(count, only=None):
+PREP_AHEAD = 12  # videos rendered before the publish time
+
+
+def _set_prep(state, prep):
+    state["prep"] = prep
+    save(STATE, state)
+    commit("prep: " + ", ".join(f"{x['n']}:{x['st']}" for x in prep["items"]))
+
+
+def run_daily(count, only=None, publish_at=None):
+    """Publish up to `count`. With publish_at (unix time): render the next PREP_AHEAD videos first,
+    wait until publish_at, then upload them; anything beyond that is rendered and uploaded on the fly."""
     cfg, settings, state = load(CONFIG, []), load(SETTINGS, {}), load(STATE, {"reciters": {}})
     cfg = auto_queue(cfg, state, settings)
     save(CONFIG, cfg)
@@ -509,36 +540,68 @@ def run_daily(count, only=None):
         note("لا يوجد قارئ نشط للنشر")
         return
     order = settings.get("order") or list(range(1, 115))
-    yt = youtube.client()
-    queues = {r["id"]: next_surahs(r, state, order) for r in reciters}
+    by_id = {r["id"]: r for r in reciters}
+    queues = {r["id"]: list(next_surahs(r, state, order)) for r in reciters}
+    plan = []  # round-robin across active reciters
+    while len(plan) < count and any(queues.values()):
+        for rid in list(queues):
+            if queues[rid] and len(plan) < count:
+                plan.append((rid, queues[rid].pop(0)))
+    if not plan:
+        note("لا توجد سور متبقية للقرّاء النشطين")
+        return
     sources = {}
+
+    def files_for(rid):
+        if rid not in sources:
+            sources[rid] = source_files(by_id[rid])
+        return sources[rid]
+
+    root = Path(tempfile.mkdtemp(prefix="prep-"))
+    made = {}
+    ahead = plan[:PREP_AHEAD] if publish_at else []
+    if ahead:
+        prep = {"publish_at": dt.datetime.fromtimestamp(publish_at, dt.timezone.utc).isoformat(timespec="seconds"),
+                "items": [{"r": rid, "n": n, "st": "queued"} for rid, n in ahead]}
+        _set_prep(state, prep)
+        for i, (rid, n) in enumerate(ahead):
+            prep["items"][i]["st"] = "rendering"
+            _set_prep(state, prep)
+            w = root / f"{rid}-{n:03d}"
+            w.mkdir()
+            made[(rid, n)] = prepare_one(by_id[rid], n, state, files_for(rid), w)
+            prep["items"][i]["st"] = "ready" if made[(rid, n)] else "failed"
+            _set_prep(state, prep)
+        wait = publish_at - time.time()
+        if wait > 0:
+            progress(state, f"الفيديوهات جاهزة ({sum(1 for v in made.values() if v)}) — بانتظار موعد الرفع")
+            log(f"waiting {int(wait)}s until publish time")
+            time.sleep(wait)
+    yt = youtube.client()
     done = fails = 0
+    prep = state.get("prep") if ahead else None
     try:
-        while done < count and queues:
-            for r in list(reciters):
-                if done >= count:
+        for i, (rid, n) in enumerate(plan):
+            r = by_id[rid]
+            if (rid, n) in made:
+                ok = bool(made[(rid, n)]) and upload_one(yt, r, n, state, settings, made[(rid, n)])
+            else:
+                ok = publish_one(yt, r, n, state, settings, files_for(rid))
+            if prep and i < len(prep["items"]):
+                prep["items"][i]["st"] = "uploaded" if ok else "failed"
+                _set_prep(state, prep)
+            if ok:
+                done, fails = done + 1, 0
+            else:
+                fails += 1
+                if fails >= 3:
+                    alert(state, "3 إخفاقات متتالية؛ توقف هذا التشغيل. الأسباب في سجل التشغيلات.")
                     break
-                n = next(queues.get(r["id"], iter(())), None)
-                if n is None:
-                    queues.pop(r["id"], None)
-                    reciters.remove(r)
-                    continue
-                if r["id"] not in sources:
-                    sources[r["id"]] = source_files(r)
-                if publish_one(yt, r, n, state, settings, sources[r["id"]]):
-                    done, fails = done + 1, 0
-                else:
-                    fails += 1
-                    if fails >= 3:
-                        alert(state, "3 consecutive failures; stopping this run. Check the errors in the dashboard.")
-                        raise StopIteration
-            if not reciters:
-                break
     except youtube.QuotaExceeded as e:
         alert(state, f"وصلت القناة لحد الرفع اليومي في يوتيوب ({e})؛ يكمل النظام تلقائياً في التشغيل القادم.")
-    except StopIteration:
-        pass
+    shutil.rmtree(root, ignore_errors=True)
     state["now"] = None
+    state["prep"] = None
     state["last_run"] = {"at": now(), "mode": "daily", "published": done}
     save(STATE, state)
     commit(f"daily run: {done} published")
@@ -815,6 +878,15 @@ def run_stats():
     commit("stats refresh")
 
 
+def _pub_at(a):
+    if not a.publish_at:
+        return None
+    try:
+        return dt.datetime.fromisoformat(a.publish_at.replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
 def _cli():
     p = argparse.ArgumentParser()
     p.add_argument("mode", choices=["daily", "single", "test", "stats", "check", "preview", "promote", "update_meta", "delete", "audit", "sync"])
@@ -822,6 +894,7 @@ def _cli():
     p.add_argument("--surah", default="0")
     p.add_argument("--count", type=int, default=0)
     p.add_argument("--replace", default="false")
+    p.add_argument("--publish-at", default="", help="ISO time: render ahead, upload at this time")
     a = p.parse_args()
     _start = now()
     err = None
@@ -870,7 +943,7 @@ def _main(a):
             save(STATE, st1)
             commit(f"replace queue done {rid} {n}")
         if a.count:
-            run_daily(a.count, a.reciter or None)
+            run_daily(a.count, a.reciter or None, _pub_at(a))
         else:  # scheduled: top up to daily_count within a rolling 24h window
             st = load(STATE, {"reciters": {}})
             cut = dt.datetime.now(dt.timezone.utc).timestamp() - 86400
@@ -897,7 +970,7 @@ def _main(a):
             if left <= 0:
                 note(f"اكتمل العدد اليومي ({recent} خلال آخر 24 ساعة) — لا نشر في هذا التشغيل")
             if left > 0:
-                run_daily(left, a.reciter or None)
+                run_daily(left, a.reciter or None, _pub_at(a))
     elif a.mode == "single":
         for n in [int(x) for x in str(a.surah).split(",") if x.strip()]:
             run_single(a.reciter, n, a.replace.lower() == "true")

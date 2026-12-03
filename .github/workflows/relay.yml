@@ -1,12 +1,14 @@
 name: relay
 
-# GitHub's cron never fired for this repo, so this self-looping relay drives publishing:
-# wait 4h -> start a pipeline run -> start the next relay. Public repo => Actions minutes are free.
-# cancel-in-progress keeps exactly one waiting relay. The cron line is only a backup to restart the loop.
+# GitHub's cron never fired for this repo, so this self-looping relay drives publishing.
+# Fixed publish slots (UTC 03,07,11,15,19,23 :00 = Mecca 06,10,14,18,22,02 :00).
+# 50 min before a slot it starts the pipeline with publish_at=slot: the pipeline renders the next
+# videos first, waits for the slot, then uploads. Then it starts the next relay (no drift).
+# Public repo => Actions minutes are free; runs in GitHub's cloud (user's computer can be off).
 on:
   workflow_dispatch:
   schedule:
-    - cron: "11 */6 * * *"
+    - cron: "11 */6 * * *"   # backup only: restarts the loop if it ever died
 
 permissions:
   actions: write
@@ -16,22 +18,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  wait-and-dispatch:
+  relay:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 330
     steps:
-      - name: Wait 4 hours
-        if: github.event_name == 'workflow_dispatch'
-        run: sleep 14400
-      - name: Start next publishing run
+      - name: Wait until 50 min before the next slot
+        id: slot
+        run: |
+          now=$(date -u +%s)
+          for add in $(seq 0 5 2000); do
+            t=$(( (now / 3600 + add / 60) * 3600 ))
+            h=$(date -u -d @$t +%H)
+            if [ $((10#$h % 4)) -eq 3 ] && [ $((t - 3000)) -gt $((now + 60)) ]; then break; fi
+          done
+          slot=$t
+          echo "at=$(date -u -d @$slot +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          echo "next slot $(date -u -d @$slot)"
+          sleep $(( slot - 3000 - now ))
+      - name: Start the publishing run
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           busy=$(gh api "repos/${{ github.repository }}/actions/workflows/pipeline.yml/runs?status=in_progress" --jq '.total_count')
           if [ "$busy" = "0" ]; then
-            gh api -X POST "repos/${{ github.repository }}/actions/workflows/pipeline.yml/dispatches" -f ref=main -f "inputs[mode]=daily"
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/pipeline.yml/dispatches" \
+              -f ref=main -f "inputs[mode]=daily" -f "inputs[publish_at]=${{ steps.slot.outputs.at }}"
+          else
+            echo "pipeline already running"
           fi
-      - name: Start next relay
+      - name: Start the next relay
+        if: success() || failure()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/relay.yml/dispatches" -f ref=main
+        run: sleep 120 && gh api -X POST "repos/${{ github.repository }}/actions/workflows/relay.yml/dispatches" -f ref=main

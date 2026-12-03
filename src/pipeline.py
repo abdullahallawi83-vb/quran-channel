@@ -882,7 +882,17 @@ def _main(a):
                             recent += 1
                     except Exception:  # noqa: BLE001
                         pass
-            left = int(settings.get("daily_count", 5)) - recent
+            daily = int(settings.get("daily_count", 5))
+            # auto-raise: full quota reached in 24h with no YouTube limit stop -> YouTube allows more
+            hit_limit = any(r.get("stopped") and r.get("at", "") > dt.datetime.fromtimestamp(cut, dt.timezone.utc).isoformat()
+                            for r in st.get("runs", {}).values())
+            if recent >= daily and not hit_limit and daily < int(settings.get("daily_max", 100)):
+                daily += int(settings.get("daily_step", 5))
+                settings["daily_count"] = daily
+                save(SETTINGS, settings)
+                note(f"رُفع العدد اليومي تلقائياً إلى {daily} (يوتيوب سمح بالعدد السابق كاملاً)")
+                commit(f"auto-raise daily_count to {daily}")
+            left = daily - recent
             log(f"published in last 24h: {recent}; remaining today: {max(left, 0)}")
             if left <= 0:
                 note(f"اكتمل العدد اليومي ({recent} خلال آخر 24 ساعة) — لا نشر في هذا التشغيل")

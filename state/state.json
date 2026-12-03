@@ -140,7 +140,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-014-Ibrahim.mp4"
     },
     "15": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "Q4v-cG5ucn4",
+     "at": "2026-12-03T19:16:54+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 817,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-015-Al-Hijr.mp4"
     }
    },
    "playlist_id": "PLciNoJ533u7g",
@@ -155,15 +162,12 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-02T17:49:21+00:00",
-  "mode": "single",
-  "published": 1
+  "at": "2026-12-03T19:17:02+00:00",
+  "mode": "daily",
+  "published": 10
  },
  "previews": [],
- "now": {
-  "at": "2026-12-03T19:16:48+00:00",
-  "text": "رفع سورة الحجر إلى يوتيوب"
- },
+ "now": null,
  "delete_queue": [],
  "replace_queue": []
 }

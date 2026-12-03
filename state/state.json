@@ -150,8 +150,17 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-015-Al-Hijr.mp4"
     },
     "16": {
-     "attempts": 1
-    }
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "HBGLNDZW4U8",
+     "at": "2026-12-03T21:52:22+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 2100,
+     "thumb_error": "<HttpError 429 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=HBGLNDZW4U8&alt=json&uploadType=media returned \"The user has uploaded too many thumbnails recentl",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-016-An-Nahl.mp4"
+    },
+    "17": {}
    },
    "playlist_id": "PLciNoJ533u7g",
    "basmala_end": 3.26,
@@ -228,8 +237,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-03T21:52:17+00:00",
-  "text": "رفع سورة النحل إلى يوتيوب"
+  "at": "2026-12-03T21:52:31+00:00",
+  "text": "تنزيل تلاوة سورة الإسراء — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": [],

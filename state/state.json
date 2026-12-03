@@ -90,6 +90,16 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-009-At-Tawbah.mp4"
     },
     "10": {
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "boW8aZDyCQs",
+     "at": "2026-12-03T19:09:01+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 2179,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-010-Yunus.mp4"
+    },
+    "11": {
      "attempts": 1
     }
    },
@@ -111,8 +121,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-03T19:08:52+00:00",
-  "text": "رفع سورة يونس إلى يوتيوب"
+  "at": "2026-12-03T19:09:18+00:00",
+  "text": "تنزيل تلاوة سورة هود — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": []

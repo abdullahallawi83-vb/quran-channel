@@ -161,7 +161,7 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-016-An-Nahl.mp4"
     },
     "17": {
-     "attempts": 1
+     "attempts": 0
     }
    },
    "playlist_id": "PLciNoJ533u7g",
@@ -171,77 +171,21 @@
  },
  "alerts": [
   {
+   "at": "2026-12-03T21:54:36+00:00",
+   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  },
+  {
    "at": "2026-12-02T21:19:58+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب؛ أعد المحاولة غداً."
   }
  ],
  "last_run": {
-  "at": "2026-12-03T19:17:03+00:00",
-  "start": "2026-12-03T18:55:55+00:00",
+  "at": "2026-12-03T21:54:36+00:00",
   "mode": "daily",
-  "published": 10,
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 6,
-    "v": "URHKyAJcz0E"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 7,
-    "v": "kfDp-EE5avM"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 8,
-    "v": "IZcuwS-ZBKg"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 9,
-    "v": "iOHXm69Vj3g"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 10,
-    "v": "boW8aZDyCQs"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 11,
-    "v": "K7QzwduY2sc"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 12,
-    "v": "LoKK-CjJo-M"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 13,
-    "v": "QcqLBDUbwoo"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 14,
-    "v": "7cKcs9gQSjc"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 15,
-    "v": "Q4v-cG5ucn4"
-   }
-  ],
-  "failed": [],
-  "notes": [],
-  "error": null,
-  "stopped": null
+  "published": 1
  },
  "previews": [],
- "now": {
-  "at": "2026-12-03T21:54:35+00:00",
-  "text": "رفع سورة الإسراء إلى يوتيوب"
- },
+ "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
@@ -307,5 +251,6 @@
    "error": null,
    "stopped": null
   }
- }
+ },
+ "prep": null
 }

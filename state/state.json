@@ -149,7 +149,9 @@
      "duration": 817,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-015-Al-Hijr.mp4"
     },
-    "16": {}
+    "16": {
+     "attempts": 1
+    }
    },
    "playlist_id": "PLciNoJ533u7g",
    "basmala_end": 3.26,
@@ -226,8 +228,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-03T21:50:03+00:00",
-  "text": "صناعة فيديو سورة النحل (الصورة، البسملة، الصوت، المؤثر)"
+  "at": "2026-12-03T21:52:17+00:00",
+  "text": "رفع سورة النحل إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

@@ -50,7 +50,7 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-005-Al-Ma%27idah.mp4"
     },
     "6": {
-     "attempts": 1
+     "attempts": 2
     }
    },
    "playlist_id": "PLciNoJ533u7g",
@@ -69,7 +69,10 @@
   "published": 1
  },
  "previews": [],
- "now": null,
+ "now": {
+  "at": "2026-12-03T18:55:57+00:00",
+  "text": "تنزيل تلاوة سورة الأنعام — ياسر الدوسري"
+ },
  "delete_queue": [],
  "replace_queue": []
 }

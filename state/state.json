@@ -162,12 +162,133 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-03T19:17:02+00:00",
+  "at": "2026-12-03T19:17:03+00:00",
+  "start": "2026-12-03T18:55:55+00:00",
   "mode": "daily",
-  "published": 10
+  "published": 10,
+  "items": [
+   {
+    "r": "yasser-aldosari",
+    "n": 6,
+    "v": "URHKyAJcz0E"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 7,
+    "v": "kfDp-EE5avM"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 8,
+    "v": "IZcuwS-ZBKg"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 9,
+    "v": "iOHXm69Vj3g"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 10,
+    "v": "boW8aZDyCQs"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 11,
+    "v": "K7QzwduY2sc"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 12,
+    "v": "LoKK-CjJo-M"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 13,
+    "v": "QcqLBDUbwoo"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 14,
+    "v": "7cKcs9gQSjc"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 15,
+    "v": "Q4v-cG5ucn4"
+   }
+  ],
+  "failed": [],
+  "notes": [],
+  "error": null,
+  "stopped": null
  },
  "previews": [],
  "now": null,
  "delete_queue": [],
- "replace_queue": []
+ "replace_queue": [],
+ "runs": {
+  "47179075719": {
+   "at": "2026-12-03T19:17:03+00:00",
+   "start": "2026-12-03T18:55:55+00:00",
+   "mode": "daily",
+   "published": 10,
+   "items": [
+    {
+     "r": "yasser-aldosari",
+     "n": 6,
+     "v": "URHKyAJcz0E"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 7,
+     "v": "kfDp-EE5avM"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 8,
+     "v": "IZcuwS-ZBKg"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 9,
+     "v": "iOHXm69Vj3g"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 10,
+     "v": "boW8aZDyCQs"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 11,
+     "v": "K7QzwduY2sc"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 12,
+     "v": "LoKK-CjJo-M"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 13,
+     "v": "QcqLBDUbwoo"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 14,
+     "v": "7cKcs9gQSjc"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 15,
+     "v": "Q4v-cG5ucn4"
+    }
+   ],
+   "failed": [],
+   "notes": [],
+   "error": null,
+   "stopped": null
+  }
+ }
 }

@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths: ["config/short_preview.json"]
+  schedule:
+    - cron: "23 */2 * * *"   # retries until the preview is uploaded (no-op once done)
   workflow_dispatch:
 
 permissions:

@@ -192,16 +192,29 @@ def run_preview(rid, n, first=1, last=0):
     r = next(x for x in cfg if x["id"] == rid)
     s = pipeline.SURAHS[n]
     last = last or s["verses"]
+    done = [x for x in state.get("short_previews", []) if x["reciter"] == rid and x["surah"] == n and x.get("video_id")]
+    if done:
+        log(f"already uploaded: https://youtube.com/shorts/{done[0]['video_id']}")
+        return
     with tempfile.TemporaryDirectory() as tmp:
         out, thumb, total, cues = build_short(r, n, first, last, Path(tmp))
+        keep = ROOT / "previews" / f"short_{rid}_{n:03d}.mp4"  # viewable copy in the repo
+        keep.parent.mkdir(exist_ok=True)
+        keep.write_bytes(out.read_bytes())
+        subprocess.run(["git", "add", str(keep)], cwd=ROOT)
+        pipeline.commit(f"short preview file {rid} {n:03d}")
         if total > 59:
             log(f"WARNING: {total:.1f}s > 59s")
         title = f"سورة {s['ar']} | الشيخ {r['name_ar']} #Shorts"
         desc = (f"سورة {s['ar']} بصوت الشيخ {r['name_ar']}\nSurah {s['en']} – Sheikh {r['name_en']}\n\n"
                 "Translation: Marmaduke Pickthall (1930)\n#Quran #القرآن_الكريم #Shorts")
         yt = youtube.client()
-        resp = youtube.upload(yt, out, title, desc, ["القرآن الكريم", "Quran", "Shorts", r["name_en"], s["en"]],
-                              "private")
+        try:
+            resp = youtube.upload(yt, out, title, desc, ["القرآن الكريم", "Quran", "Shorts", r["name_en"], s["en"]],
+                                  "private")
+        except youtube.QuotaExceeded:
+            log("YouTube daily limit: will retry on the next scheduled run")
+            return
     state = pipeline.load(pipeline.STATE, {"reciters": {}})
     state.setdefault("short_previews", []).insert(0, {"reciter": rid, "surah": n, "ayat": [first, last],
                                                       "video_id": resp["id"], "seconds": round(total, 2),

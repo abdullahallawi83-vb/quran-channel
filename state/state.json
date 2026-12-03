@@ -148,7 +148,8 @@
      "basmala_added": false,
      "duration": 817,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-015-Al-Hijr.mp4"
-    }
+    },
+    "16": {}
    },
    "playlist_id": "PLciNoJ533u7g",
    "basmala_end": 3.26,
@@ -224,7 +225,10 @@
   "stopped": null
  },
  "previews": [],
- "now": null,
+ "now": {
+  "at": "2026-12-03T21:49:59+00:00",
+  "text": "تنزيل تلاوة سورة النحل — ياسر الدوسري"
+ },
  "delete_queue": [],
  "replace_queue": [],
  "runs": {

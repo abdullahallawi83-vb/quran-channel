@@ -160,7 +160,9 @@
      "thumb_error": "<HttpError 429 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=HBGLNDZW4U8&alt=json&uploadType=media returned \"The user has uploaded too many thumbnails recentl",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-016-An-Nahl.mp4"
     },
-    "17": {}
+    "17": {
+     "attempts": 1
+    }
    },
    "playlist_id": "PLciNoJ533u7g",
    "basmala_end": 3.26,
@@ -237,8 +239,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-03T21:52:34+00:00",
-  "text": "صناعة فيديو سورة الإسراء (الصورة، البسملة، الصوت، المؤثر)"
+  "at": "2026-12-03T21:54:35+00:00",
+  "text": "رفع سورة الإسراء إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

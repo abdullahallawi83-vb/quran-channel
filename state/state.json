@@ -70,6 +70,16 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-007-Al-A%27raf.mp4"
     },
     "8": {
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "IZcuwS-ZBKg",
+     "at": "2026-12-03T19:04:17+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 1546,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-008-Al-Anfal.mp4"
+    },
+    "9": {
      "attempts": 1
     }
    },
@@ -91,8 +101,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-03T19:04:09+00:00",
-  "text": "رفع سورة الأنفال إلى يوتيوب"
+  "at": "2026-12-03T19:04:30+00:00",
+  "text": "تنزيل تلاوة سورة التوبة — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": []

@@ -60,11 +60,22 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-006-Al-An%27am.mp4"
     },
     "7": {
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "kfDp-EE5avM",
+     "at": "2026-12-03T19:02:36+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 4260,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-007-Al-A%27raf.mp4"
+    },
+    "8": {
      "attempts": 1
     }
    },
    "playlist_id": "PLciNoJ533u7g",
-   "basmala_end": 3.26
+   "basmala_end": 3.26,
+   "playlist_ordered": true
   }
  },
  "alerts": [
@@ -80,8 +91,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-03T19:02:12+00:00",
-  "text": "رفع سورة الأعراف إلى يوتيوب"
+  "at": "2026-12-03T19:02:58+00:00",
+  "text": "تنزيل تلاوة سورة الأنفال — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": []

@@ -110,6 +110,16 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-011-Hud.mp4"
     },
     "12": {
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "LoKK-CjJo-M",
+     "at": "2026-12-03T19:13:19+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 2132,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-012-Yusuf.mp4"
+    },
+    "13": {
      "attempts": 1
     }
    },
@@ -131,8 +141,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-03T19:13:09+00:00",
-  "text": "رفع سورة يوسف إلى يوتيوب"
+  "at": "2026-12-03T19:13:34+00:00",
+  "text": "تنزيل تلاوة سورة الرعد — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": []

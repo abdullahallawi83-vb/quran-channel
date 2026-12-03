@@ -36,6 +36,7 @@ GOLD, WHITE, SOFT = (236, 200, 120), (248, 244, 234), (225, 220, 205)
 EVERYAYAH = "https://everyayah.com/data/"
 # known everyayah folders; anything else is discovered from the index page
 FOLDERS = {"yasser-aldosari": ["Yasser_Ad-Dussary_128kbps"]}
+FORCE = False
 UA = {"User-Agent": "Mozilla/5.0 (quran-channel)"}
 
 
@@ -195,6 +196,21 @@ def run_preview(rid, n, first=1, last=0):
     done = [x for x in state.get("short_previews", []) if x["reciter"] == rid and x["surah"] == n and x.get("video_id")]
     if done:
         log(f"already uploaded: https://youtube.com/shorts/{done[0]['video_id']}")
+        return
+    # never take an upload slot from the long-video plan: only after daily_count is done in the last 24h
+    import datetime as dt
+    settings = pipeline.load(pipeline.SETTINGS, {})
+    cut = dt.datetime.now(dt.timezone.utc).timestamp() - 86400
+    recent = 0
+    for rs in state.get("reciters", {}).values():
+        for e in rs.get("surahs", {}).values():
+            try:
+                if e.get("video_id") and dt.datetime.fromisoformat(e["at"].replace("Z", "+00:00")).timestamp() > cut:
+                    recent += 1
+            except Exception:  # noqa: BLE001
+                pass
+    if recent < int(settings.get("daily_count", 5)) and not FORCE:
+        log(f"waiting: long-video plan first ({recent}/{settings.get('daily_count')} in last 24h)")
         return
     with tempfile.TemporaryDirectory() as tmp:
         out, thumb, total, cues = build_short(r, n, first, last, Path(tmp))

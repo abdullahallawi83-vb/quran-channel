@@ -241,7 +241,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-024-An-Nur.mp4"
     },
     "25": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "ILJdW8eWV-0",
+     "at": "2026-12-04T19:03:15+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 1043,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-025-Al-Furqan.mp4"
     },
     "26": {},
     "27": {},
@@ -541,7 +548,7 @@
    {
     "r": "yasser-aldosari",
     "n": 25,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

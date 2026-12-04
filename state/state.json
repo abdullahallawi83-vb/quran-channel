@@ -161,7 +161,7 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-016-An-Nahl.mp4"
     },
     "17": {
-     "attempts": 1
+     "attempts": 0
     },
     "18": {},
     "19": {},
@@ -182,6 +182,10 @@
  },
  "alerts": [
   {
+   "at": "2026-12-04T03:00:02+00:00",
+   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  },
+  {
    "at": "2026-12-03T23:00:02+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
   },
@@ -195,23 +199,12 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-03T23:00:04+00:00",
-  "start": "2026-12-03T22:10:38+00:00",
+  "at": "2026-12-04T03:00:02+00:00",
   "mode": "daily",
-  "published": 0,
-  "items": [],
-  "failed": [],
-  "notes": [
-   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  ],
-  "error": null,
-  "stopped": "limit"
+  "published": 0
  },
  "previews": [],
- "now": {
-  "at": "2026-12-04T03:00:00+00:00",
-  "text": "رفع سورة الإسراء إلى يوتيوب"
- },
+ "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
@@ -310,69 +303,5 @@
    "stopped": "limit"
   }
  },
- "prep": {
-  "publish_at": "2026-12-04T03:00:00+00:00",
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 17,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 18,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 19,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 20,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 21,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 22,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 23,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 24,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 25,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 26,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 27,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 28,
-    "st": "ready"
-   }
-  ]
- }
+ "prep": null
 }

@@ -250,7 +250,9 @@
      "duration": 1043,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-025-Al-Furqan.mp4"
     },
-    "26": {},
+    "26": {
+     "attempts": 1
+    },
     "27": {},
     "28": {}
    },
@@ -312,8 +314,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-04T19:03:10+00:00",
-  "text": "رفع سورة الفرقان إلى يوتيوب"
+  "at": "2026-12-04T19:03:25+00:00",
+  "text": "رفع سورة الشعراء إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

@@ -201,7 +201,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-020-Taha.mp4"
     },
     "21": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "c9hzs1ALxoA",
+     "at": "2026-12-04T19:01:45+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 1418,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-021-Al-Anbiya.mp4"
     },
     "22": {},
     "23": {},
@@ -485,7 +492,7 @@
    {
     "r": "yasser-aldosari",
     "n": 21,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

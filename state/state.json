@@ -219,9 +219,17 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-04T15:00:02+00:00",
+  "at": "2026-12-04T15:00:04+00:00",
+  "start": "2026-12-04T14:10:38+00:00",
   "mode": "daily",
-  "published": 0
+  "published": 0,
+  "items": [],
+  "failed": [],
+  "notes": [
+   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  ],
+  "error": null,
+  "stopped": "limit"
  },
  "previews": [],
  "now": null,
@@ -388,6 +396,19 @@
   "47323637106": {
    "at": "2026-12-04T11:18:20+00:00",
    "start": "2026-12-04T11:16:31+00:00",
+   "mode": "daily",
+   "published": 0,
+   "items": [],
+   "failed": [],
+   "notes": [
+    "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+   ],
+   "error": null,
+   "stopped": "limit"
+  },
+  "47351056869": {
+   "at": "2026-12-04T15:00:04+00:00",
+   "start": "2026-12-04T14:10:38+00:00",
    "mode": "daily",
    "published": 0,
    "items": [],

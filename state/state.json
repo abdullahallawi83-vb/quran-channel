@@ -210,7 +210,9 @@
      "duration": 1418,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-021-Al-Anbiya.mp4"
     },
-    "22": {},
+    "22": {
+     "attempts": 1
+    },
     "23": {},
     "24": {},
     "25": {},
@@ -276,8 +278,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-04T19:01:38+00:00",
-  "text": "رفع سورة الأنبياء إلى يوتيوب"
+  "at": "2026-12-04T19:01:58+00:00",
+  "text": "رفع سورة الحج إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

@@ -231,7 +231,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-023-Al-Mu%27minun.mp4"
     },
     "24": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "56Oqx3BqnUg",
+     "at": "2026-12-04T19:02:56+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 1562,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-024-An-Nur.mp4"
     },
     "25": {},
     "26": {},
@@ -527,7 +534,7 @@
    {
     "r": "yasser-aldosari",
     "n": 24,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

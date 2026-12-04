@@ -240,7 +240,9 @@
      "duration": 1562,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-024-An-Nur.mp4"
     },
-    "25": {},
+    "25": {
+     "attempts": 1
+    },
     "26": {},
     "27": {},
     "28": {}
@@ -303,8 +305,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-04T19:02:39+00:00",
-  "text": "رفع سورة النور إلى يوتيوب"
+  "at": "2026-12-04T19:03:10+00:00",
+  "text": "رفع سورة الفرقان إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

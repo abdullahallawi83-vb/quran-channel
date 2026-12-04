@@ -261,7 +261,7 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-026-Ash-Shu%27ara.mp4"
     },
     "27": {
-     "attempts": 1
+     "attempts": 0
     },
     "28": {},
     "29": {},
@@ -281,6 +281,10 @@
   }
  },
  "alerts": [
+  {
+   "at": "2026-12-04T23:00:03+00:00",
+   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  },
   {
    "at": "2026-12-04T19:04:01+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
@@ -323,74 +327,12 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-04T19:04:03+00:00",
-  "start": "2026-12-04T18:10:53+00:00",
+  "at": "2026-12-04T23:00:03+00:00",
   "mode": "daily",
-  "published": 10,
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 17,
-    "v": "wYa-WdWyx8w"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 18,
-    "v": "rmGimyq7pDM"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 19,
-    "v": "PSERsqH2u_0"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 20,
-    "v": "avicA_mk1Lo"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 21,
-    "v": "c9hzs1ALxoA"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 22,
-    "v": "2_oi-ztWk4w"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 23,
-    "v": "n-sdUJQewSc"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 24,
-    "v": "56Oqx3BqnUg"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 25,
-    "v": "ILJdW8eWV-0"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 26,
-    "v": "dySDjEMRJEU"
-   }
-  ],
-  "failed": [],
-  "notes": [
-   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  ],
-  "error": null,
-  "stopped": "limit_partial"
+  "published": 0
  },
  "previews": [],
- "now": {
-  "at": "2026-12-04T23:00:01+00:00",
-  "text": "رفع سورة النمل إلى يوتيوب"
- },
+ "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
@@ -642,69 +584,5 @@
    "stopped": "limit_partial"
   }
  },
- "prep": {
-  "publish_at": "2026-12-04T23:00:00+00:00",
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 27,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 28,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 29,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 30,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 31,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 32,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 33,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 34,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 35,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 36,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 37,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 38,
-    "st": "ready"
-   }
-  ]
- }
+ "prep": null
 }

@@ -200,7 +200,9 @@
      "duration": 1449,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-020-Taha.mp4"
     },
-    "21": {},
+    "21": {
+     "attempts": 1
+    },
     "22": {},
     "23": {},
     "24": {},
@@ -267,8 +269,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-04T19:01:16+00:00",
-  "text": "رفع سورة طه إلى يوتيوب"
+  "at": "2026-12-04T19:01:38+00:00",
+  "text": "رفع سورة الأنبياء إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

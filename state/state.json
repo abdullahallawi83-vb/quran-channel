@@ -251,7 +251,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-025-Al-Furqan.mp4"
     },
     "26": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "dySDjEMRJEU",
+     "at": "2026-12-04T19:03:47+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 1545,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-026-Ash-Shu%27ara.mp4"
     },
     "27": {},
     "28": {}
@@ -555,7 +562,7 @@
    {
     "r": "yasser-aldosari",
     "n": 26,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

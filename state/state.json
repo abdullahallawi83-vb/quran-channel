@@ -224,7 +224,10 @@
   "stopped": "limit"
  },
  "previews": [],
- "now": null,
+ "now": {
+  "at": "2026-12-04T11:16:33+00:00",
+  "text": "تنزيل تلاوة سورة الإسراء — ياسر الدوسري"
+ },
  "delete_queue": [],
  "replace_queue": [],
  "runs": {

@@ -230,7 +230,9 @@
      "duration": 1256,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-023-Al-Mu%27minun.mp4"
     },
-    "24": {},
+    "24": {
+     "attempts": 1
+    },
     "25": {},
     "26": {},
     "27": {},
@@ -294,8 +296,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-04T19:02:19+00:00",
-  "text": "رفع سورة المؤمنون إلى يوتيوب"
+  "at": "2026-12-04T19:02:39+00:00",
+  "text": "رفع سورة النور إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

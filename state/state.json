@@ -260,7 +260,9 @@
      "duration": 1545,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-026-Ash-Shu%27ara.mp4"
     },
-    "27": {},
+    "27": {
+     "attempts": 1
+    },
     "28": {}
    },
    "playlist_id": "PLciNoJ533u7g",
@@ -321,8 +323,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-04T19:03:25+00:00",
-  "text": "رفع سورة الشعراء إلى يوتيوب"
+  "at": "2026-12-04T19:03:59+00:00",
+  "text": "رفع سورة النمل إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

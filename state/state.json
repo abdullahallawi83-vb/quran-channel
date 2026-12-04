@@ -340,7 +340,10 @@
   "stopped": "limit"
  },
  "previews": [],
- "now": null,
+ "now": {
+  "at": "2026-12-04T23:00:50+00:00",
+  "text": "تنزيل تلاوة سورة النمل — ياسر الدوسري"
+ },
  "delete_queue": [],
  "replace_queue": [],
  "runs": {

@@ -211,7 +211,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-021-Al-Anbiya.mp4"
     },
     "22": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "2_oi-ztWk4w",
+     "at": "2026-12-04T19:02:06+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 1464,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-022-Al-Hajj.mp4"
     },
     "23": {},
     "24": {},
@@ -499,7 +506,7 @@
    {
     "r": "yasser-aldosari",
     "n": 22,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

@@ -170,7 +170,9 @@
      "duration": 1802,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-017-Al-Isra.mp4"
     },
-    "18": {},
+    "18": {
+     "attempts": 1
+    },
     "19": {},
     "20": {},
     "21": {},
@@ -240,8 +242,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-04T19:00:01+00:00",
-  "text": "رفع سورة الإسراء إلى يوتيوب"
+  "at": "2026-12-04T19:00:23+00:00",
+  "text": "رفع سورة الكهف إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

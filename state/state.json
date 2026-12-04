@@ -261,7 +261,7 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-026-Ash-Shu%27ara.mp4"
     },
     "27": {
-     "attempts": 1
+     "attempts": 0
     },
     "28": {}
    },
@@ -271,6 +271,10 @@
   }
  },
  "alerts": [
+  {
+   "at": "2026-12-04T19:04:01+00:00",
+   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  },
   {
    "at": "2026-12-04T15:00:02+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
@@ -309,23 +313,12 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-04T15:00:04+00:00",
-  "start": "2026-12-04T14:10:38+00:00",
+  "at": "2026-12-04T19:04:01+00:00",
   "mode": "daily",
-  "published": 0,
-  "items": [],
-  "failed": [],
-  "notes": [
-   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  ],
-  "error": null,
-  "stopped": "limit"
+  "published": 10
  },
  "previews": [],
- "now": {
-  "at": "2026-12-04T19:03:59+00:00",
-  "text": "رفع سورة النمل إلى يوتيوب"
- },
+ "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
@@ -513,69 +506,5 @@
    "stopped": "limit"
   }
  },
- "prep": {
-  "publish_at": "2026-12-04T19:00:00+00:00",
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 17,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 18,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 19,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 20,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 21,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 22,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 23,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 24,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 25,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 26,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 27,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 28,
-    "st": "ready"
-   }
-  ]
- }
+ "prep": null
 }

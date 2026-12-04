@@ -191,7 +191,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-019-Maryam.mp4"
     },
     "20": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "avicA_mk1Lo",
+     "at": "2026-12-04T19:01:24+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 1449,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-020-Taha.mp4"
     },
     "21": {},
     "22": {},
@@ -471,7 +478,7 @@
    {
     "r": "yasser-aldosari",
     "n": 20,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

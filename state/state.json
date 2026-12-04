@@ -221,7 +221,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-022-Al-Hajj.mp4"
     },
     "23": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "n-sdUJQewSc",
+     "at": "2026-12-04T19:02:26+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 1256,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-023-Al-Mu%27minun.mp4"
     },
     "24": {},
     "25": {},
@@ -513,7 +520,7 @@
    {
     "r": "yasser-aldosari",
     "n": 23,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

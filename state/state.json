@@ -313,9 +313,68 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-04T19:04:01+00:00",
+  "at": "2026-12-04T19:04:03+00:00",
+  "start": "2026-12-04T18:10:53+00:00",
   "mode": "daily",
-  "published": 10
+  "published": 10,
+  "items": [
+   {
+    "r": "yasser-aldosari",
+    "n": 17,
+    "v": "wYa-WdWyx8w"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 18,
+    "v": "rmGimyq7pDM"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 19,
+    "v": "PSERsqH2u_0"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 20,
+    "v": "avicA_mk1Lo"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 21,
+    "v": "c9hzs1ALxoA"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 22,
+    "v": "2_oi-ztWk4w"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 23,
+    "v": "n-sdUJQewSc"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 24,
+    "v": "56Oqx3BqnUg"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 25,
+    "v": "ILJdW8eWV-0"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 26,
+    "v": "dySDjEMRJEU"
+   }
+  ],
+  "failed": [],
+  "notes": [
+   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  ],
+  "error": null,
+  "stopped": "limit_partial"
  },
  "previews": [],
  "now": null,
@@ -504,6 +563,70 @@
    ],
    "error": null,
    "stopped": "limit"
+  },
+  "47394793216": {
+   "at": "2026-12-04T19:04:03+00:00",
+   "start": "2026-12-04T18:10:53+00:00",
+   "mode": "daily",
+   "published": 10,
+   "items": [
+    {
+     "r": "yasser-aldosari",
+     "n": 17,
+     "v": "wYa-WdWyx8w"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 18,
+     "v": "rmGimyq7pDM"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 19,
+     "v": "PSERsqH2u_0"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 20,
+     "v": "avicA_mk1Lo"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 21,
+     "v": "c9hzs1ALxoA"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 22,
+     "v": "2_oi-ztWk4w"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 23,
+     "v": "n-sdUJQewSc"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 24,
+     "v": "56Oqx3BqnUg"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 25,
+     "v": "ILJdW8eWV-0"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 26,
+     "v": "dySDjEMRJEU"
+    }
+   ],
+   "failed": [],
+   "notes": [
+    "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+   ],
+   "error": null,
+   "stopped": "limit_partial"
   }
  },
  "prep": null

@@ -171,7 +171,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-017-Al-Isra.mp4"
     },
     "18": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "rmGimyq7pDM",
+     "at": "2026-12-04T19:00:33+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 1743,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-018-Al-Kahf.mp4"
     },
     "19": {},
     "20": {},
@@ -443,7 +450,7 @@
    {
     "r": "yasser-aldosari",
     "n": 18,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

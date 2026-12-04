@@ -220,7 +220,9 @@
      "duration": 1464,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-022-Al-Hajj.mp4"
     },
-    "23": {},
+    "23": {
+     "attempts": 1
+    },
     "24": {},
     "25": {},
     "26": {},
@@ -285,8 +287,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-04T19:01:58+00:00",
-  "text": "رفع سورة الحج إلى يوتيوب"
+  "at": "2026-12-04T19:02:19+00:00",
+  "text": "رفع سورة المؤمنون إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

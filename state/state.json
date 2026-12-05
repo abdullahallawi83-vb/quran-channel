@@ -370,7 +370,9 @@
      "duration": 1024,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-037-As-Saffat.mp4"
     },
-    "38": {},
+    "38": {
+     "attempts": 1
+    },
     "39": {},
     "40": {},
     "41": {},
@@ -466,8 +468,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-05T19:01:26+00:00",
-  "text": "رفع سورة الصافات إلى يوتيوب"
+  "at": "2026-12-05T19:01:39+00:00",
+  "text": "رفع سورة ص إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

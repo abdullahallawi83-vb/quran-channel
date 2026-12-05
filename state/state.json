@@ -261,7 +261,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-026-Ash-Shu%27ara.mp4"
     },
     "27": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "zPRAU_3-iu8",
+     "at": "2026-12-05T01:23:27+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 1395,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-027-An-Naml.mp4"
     },
     "28": {}
    },
@@ -331,8 +338,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-05T01:23:23+00:00",
-  "text": "رفع سورة النمل إلى يوتيوب"
+  "at": "2026-12-05T01:23:36+00:00",
+  "text": "تنزيل تلاوة سورة القصص — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": [],

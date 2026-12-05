@@ -380,7 +380,9 @@
      "duration": 849,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-038-Sad.mp4"
     },
-    "39": {},
+    "39": {
+     "attempts": 1
+    },
     "40": {},
     "41": {},
     "42": {}
@@ -475,8 +477,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-05T19:01:39+00:00",
-  "text": "رفع سورة ص إلى يوتيوب"
+  "at": "2026-12-05T19:01:53+00:00",
+  "text": "رفع سورة الزمر إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

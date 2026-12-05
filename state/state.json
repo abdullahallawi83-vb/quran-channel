@@ -360,7 +360,9 @@
      "duration": 916,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-036-Ya-Sin.mp4"
     },
-    "37": {},
+    "37": {
+     "attempts": 1
+    },
     "38": {},
     "39": {},
     "40": {},
@@ -457,8 +459,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-05T19:01:12+00:00",
-  "text": "رفع سورة يس إلى يوتيوب"
+  "at": "2026-12-05T19:01:26+00:00",
+  "text": "رفع سورة الصافات إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

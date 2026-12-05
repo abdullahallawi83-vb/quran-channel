@@ -1,8 +1,12 @@
 {
- "daily_count": 30,
- "privacy": "public",
- "order": [],
- "description_footer": "",
- "title_prefix": "",
- "auto_queue": true
+  "daily_count": 30,
+  "privacy": "public",
+  "order": [],
+  "description_footer": "",
+  "title_prefix": "",
+  "auto_queue": true,
+  "watermark": true,
+  "watermark_after": {
+    "yasser-aldosari": 43
+  }
 }

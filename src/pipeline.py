@@ -358,7 +358,9 @@ def build_video(r, s, raw_audio, work, basmala=None):
     audio = render.prepare_audio(raw_audio, work / f"{s['n']:03d}.m4a", prefix)
     build_video.basmala_added = bool(prefix)
     card = work / f"card-{s['n']:03d}.jpg"
-    render.make_card(s["ar"], s["en"], r["name_ar"], r["name_en"], card, photo, theme)
+    st = load(SETTINGS, {})
+    wm = st.get("watermark", False) and s["n"] > int(st.get("watermark_after", {}).get(r["id"], 0))
+    render.make_card(s["ar"], s["en"], r["name_ar"], r["name_en"], card, photo, theme, watermark=wm)
     out = work / f"{r['id']}-{s['n']:03d}-{s['en']}.mp4"
     if r.get("effect", True):
         loop = work / f"loop-{s['n']:03d}.mp4"

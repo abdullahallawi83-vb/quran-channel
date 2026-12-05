@@ -63,7 +63,28 @@ def circle_photo(path, d):
     return out
 
 
-def make_card(surah, surah_en, reciter, reciter_en, out, photo=None, theme=None):
+WM_FONT = ROOT / "assets" / "wm.ttf"  # Tajawal Light (OFL)
+
+
+def draw_watermark(img, name="القرآن الكريم كاملاً", handle="@AlQuranKamel"):
+    """Channel name + handle, bottom-left above YouTube's control bar; light weight, faint soft shadow, no box."""
+    x0, bottom = 64, H - 150
+    f1, f2 = ImageFont.truetype(str(WM_FONT), 40), ImageFont.truetype(str(WM_FONT), 30)
+    lines = [(handle, f2, "ltr", "en"), (name, f1, "rtl", "ar")]  # drawn bottom-up
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    y = bottom
+    for text, font, d, lang in lines:
+        l, t, r, b = font.getbbox(text, direction=d, language=lang)
+        y -= (b - t)
+        for lay, fill, off in ((shadow, (0, 0, 0, 170), 1), (layer, (255, 255, 255, 240), 0)):
+            ImageDraw.Draw(lay).text((x0 - l + off, y - t + off), text, font=font, fill=fill, direction=d, language=lang)
+        y -= 12
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(4)))
+    img.alpha_composite(layer)
+
+
+def make_card(surah, surah_en, reciter, reciter_en, out, photo=None, theme=None, watermark=False):
     """Layout follows the channel's approved design: 3 centered lines + round photo top-right."""
     img = cover(Image.open(theme or THEME).convert("RGB")).convert("RGBA")
     draw_text_centered(img, "الشيخ", 95, 100, WHITE)
@@ -78,6 +99,8 @@ def make_card(surah, surah_en, reciter, reciter_en, out, photo=None, theme=None)
         img.alpha_composite(border.filter(ImageFilter.GaussianBlur(18)))
         img.alpha_composite(border)
         img.alpha_composite(circle_photo(photo, d), (cx - d // 2, cy - d // 2))
+    if watermark:
+        draw_watermark(img)
     img.convert("RGB").save(out, quality=92)
 
 

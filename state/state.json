@@ -350,7 +350,9 @@
      "duration": 988,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-035-Fatir.mp4"
     },
-    "36": {},
+    "36": {
+     "attempts": 1
+    },
     "37": {},
     "38": {},
     "39": {},
@@ -448,8 +450,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-05T19:00:57+00:00",
-  "text": "رفع سورة فاطر إلى يوتيوب"
+  "at": "2026-12-05T19:01:12+00:00",
+  "text": "رفع سورة يس إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

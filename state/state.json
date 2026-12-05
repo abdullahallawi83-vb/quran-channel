@@ -400,7 +400,9 @@
      "duration": 1438,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-040-Ghafir.mp4"
     },
-    "41": {},
+    "41": {
+     "attempts": 1
+    },
     "42": {}
    },
    "playlist_id": "PLciNoJ533u7g",
@@ -493,8 +495,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-05T19:02:11+00:00",
-  "text": "رفع سورة غافر إلى يوتيوب"
+  "at": "2026-12-05T19:02:27+00:00",
+  "text": "رفع سورة فصلت إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

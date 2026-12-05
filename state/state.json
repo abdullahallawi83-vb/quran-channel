@@ -271,8 +271,16 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-027-An-Naml.mp4"
     },
     "28": {
-     "attempts": 1
-    }
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "HlXl5bvhhio",
+     "at": "2026-12-05T01:24:51+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 1603,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-028-Al-Qasas.mp4"
+    },
+    "29": {}
    },
    "playlist_id": "PLciNoJ533u7g",
    "basmala_end": 3.26,
@@ -340,8 +348,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-05T01:24:47+00:00",
-  "text": "رفع سورة القصص إلى يوتيوب"
+  "at": "2026-12-05T01:25:01+00:00",
+  "text": "تنزيل تلاوة سورة العنكبوت — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": [],

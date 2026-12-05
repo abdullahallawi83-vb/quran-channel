@@ -291,8 +291,16 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-029-Al-%27Ankabut.mp4"
     },
     "30": {
-     "attempts": 1
-    }
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "a2nVPNlw7DA",
+     "at": "2026-12-05T01:26:51+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 957,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-030-Ar-Rum.mp4"
+    },
+    "31": {}
    },
    "playlist_id": "PLciNoJ533u7g",
    "basmala_end": 3.26,
@@ -360,8 +368,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-05T01:26:48+00:00",
-  "text": "رفع سورة الروم إلى يوتيوب"
+  "at": "2026-12-05T01:26:59+00:00",
+  "text": "تنزيل تلاوة سورة لقمان — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": [],

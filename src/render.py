@@ -67,19 +67,16 @@ WM_FONT = ROOT / "assets" / "wm.ttf"  # Tajawal Light (OFL)
 
 
 def draw_watermark(img, name="القرآن الكريم كاملاً", handle="@AlQuranKamel"):
-    """Channel name + handle, bottom-left above YouTube's control bar; light weight, faint soft shadow, no box."""
-    x0, bottom = 64, H - 150
+    """Channel name + handle, top-left; light weight, faint soft shadow, no box."""
+    x0, y = 64, 56
     f1, f2 = ImageFont.truetype(str(WM_FONT), 40), ImageFont.truetype(str(WM_FONT), 30)
-    lines = [(handle, f2, "ltr", "en"), (name, f1, "rtl", "ar")]  # drawn bottom-up
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    y = bottom
-    for text, font, d, lang in lines:
+    for text, font, d, lang in ((name, f1, "rtl", "ar"), (handle, f2, "ltr", "en")):
         l, t, r, b = font.getbbox(text, direction=d, language=lang)
-        y -= (b - t)
         for lay, fill, off in ((shadow, (0, 0, 0, 170), 1), (layer, (255, 255, 255, 240), 0)):
             ImageDraw.Draw(lay).text((x0 - l + off, y - t + off), text, font=font, fill=fill, direction=d, language=lang)
-        y -= 12
+        y += (b - t) + 12
     img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(4)))
     img.alpha_composite(layer)
 

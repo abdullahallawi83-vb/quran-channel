@@ -301,7 +301,7 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-030-Ar-Rum.mp4"
     },
     "31": {
-     "attempts": 1
+     "attempts": 0
     },
     "32": {},
     "33": {},
@@ -321,6 +321,10 @@
   }
  },
  "alerts": [
+  {
+   "at": "2026-12-05T11:00:02+00:00",
+   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  },
   {
    "at": "2026-12-05T07:00:02+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
@@ -379,23 +383,12 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-05T07:00:03+00:00",
-  "start": "2026-12-05T06:10:33+00:00",
+  "at": "2026-12-05T11:00:02+00:00",
   "mode": "daily",
-  "published": 0,
-  "items": [],
-  "failed": [],
-  "notes": [
-   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  ],
-  "error": null,
-  "stopped": "limit"
+  "published": 0
  },
  "previews": [],
- "now": {
-  "at": "2026-12-05T11:00:01+00:00",
-  "text": "رفع سورة لقمان إلى يوتيوب"
- },
+ "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
@@ -720,69 +713,5 @@
    "stopped": "limit"
   }
  },
- "prep": {
-  "publish_at": "2026-12-05T11:00:00+00:00",
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 31,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 32,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 33,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 34,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 35,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 36,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 37,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 38,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 39,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 40,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 41,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 42,
-    "st": "ready"
-   }
-  ]
- }
+ "prep": null
 }

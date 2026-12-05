@@ -311,7 +311,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-031-Luqman.mp4"
     },
     "32": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "nKe6iJIe8yU",
+     "at": "2026-12-05T19:00:17+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 495,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-032-As-Sajdah.mp4"
     },
     "33": {},
     "34": {},
@@ -802,7 +809,7 @@
    {
     "r": "yasser-aldosari",
     "n": 32,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

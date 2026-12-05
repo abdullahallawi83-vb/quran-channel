@@ -301,7 +301,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-030-Ar-Rum.mp4"
     },
     "31": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "-JMjDLc-1W8",
+     "at": "2026-12-05T19:00:04+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 617,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-031-Luqman.mp4"
     },
     "32": {},
     "33": {},
@@ -788,7 +795,7 @@
    {
     "r": "yasser-aldosari",
     "n": 31,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

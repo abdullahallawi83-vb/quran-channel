@@ -280,7 +280,9 @@
      "duration": 1603,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-028-Al-Qasas.mp4"
     },
-    "29": {}
+    "29": {
+     "attempts": 1
+    }
    },
    "playlist_id": "PLciNoJ533u7g",
    "basmala_end": 3.26,
@@ -348,8 +350,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-05T01:25:03+00:00",
-  "text": "صناعة فيديو سورة العنكبوت (الصورة، البسملة، الصوت، المؤثر)"
+  "at": "2026-12-05T01:25:50+00:00",
+  "text": "رفع سورة العنكبوت إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

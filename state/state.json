@@ -281,8 +281,16 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-028-Al-Qasas.mp4"
     },
     "29": {
-     "attempts": 1
-    }
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "QUTyHyvO55s",
+     "at": "2026-12-05T01:25:55+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 1176,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-029-Al-%27Ankabut.mp4"
+    },
+    "30": {}
    },
    "playlist_id": "PLciNoJ533u7g",
    "basmala_end": 3.26,
@@ -350,8 +358,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-05T01:25:50+00:00",
-  "text": "رفع سورة العنكبوت إلى يوتيوب"
+  "at": "2026-12-05T01:26:04+00:00",
+  "text": "تنزيل تلاوة سورة الروم — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": [],

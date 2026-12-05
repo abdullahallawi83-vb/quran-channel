@@ -310,7 +310,9 @@
      "duration": 617,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-031-Luqman.mp4"
     },
-    "32": {},
+    "32": {
+     "attempts": 1
+    },
     "33": {},
     "34": {},
     "35": {},
@@ -412,8 +414,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-05T19:00:01+00:00",
-  "text": "رفع سورة لقمان إلى يوتيوب"
+  "at": "2026-12-05T19:00:14+00:00",
+  "text": "رفع سورة السجدة إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

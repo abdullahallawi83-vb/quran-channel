@@ -394,7 +394,10 @@
   "stopped": "limit_partial"
  },
  "previews": [],
- "now": null,
+ "now": {
+  "at": "2026-12-05T02:10:42+00:00",
+  "text": "تنزيل تلاوة سورة لقمان — ياسر الدوسري"
+ },
  "delete_queue": [],
  "replace_queue": [],
  "runs": {

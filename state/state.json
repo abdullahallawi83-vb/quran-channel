@@ -351,7 +351,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-035-Fatir.mp4"
     },
     "36": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "nd8_iM25odM",
+     "at": "2026-12-05T19:01:16+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 916,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-036-Ya-Sin.mp4"
     },
     "37": {},
     "38": {},
@@ -858,7 +865,7 @@
    {
     "r": "yasser-aldosari",
     "n": 36,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

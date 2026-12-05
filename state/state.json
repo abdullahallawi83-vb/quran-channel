@@ -321,7 +321,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-032-As-Sajdah.mp4"
     },
     "33": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "tE9pYdvBHMo",
+     "at": "2026-12-05T19:00:30+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 1527,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-033-Al-Ahzab.mp4"
     },
     "34": {},
     "35": {},
@@ -816,7 +823,7 @@
    {
     "r": "yasser-aldosari",
     "n": 33,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

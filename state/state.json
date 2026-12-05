@@ -381,7 +381,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-038-Sad.mp4"
     },
     "39": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "2vaIrJPWcr8",
+     "at": "2026-12-05T19:01:57+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 1386,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-039-Az-Zumar.mp4"
     },
     "40": {},
     "41": {},
@@ -900,7 +907,7 @@
    {
     "r": "yasser-aldosari",
     "n": 39,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

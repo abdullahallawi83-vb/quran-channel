@@ -66,7 +66,7 @@ def circle_photo(path, d):
 WM_FONT = ROOT / "assets" / "wm.ttf"  # Tajawal Light (OFL)
 
 
-def draw_watermark(img, name="القرآن الكريم كاملاً", handle="@AlQuranKamel"):
+def draw_watermark(img, name="قناة القرآن الكريم كاملاً", handle="@AlQuranKamel"):
     """Channel name + handle, top-left; light weight, faint soft shadow, no box."""
     x0, y = 64, 56
     f1, f2 = ImageFont.truetype(str(WM_FONT), 40), ImageFont.truetype(str(WM_FONT), 30)

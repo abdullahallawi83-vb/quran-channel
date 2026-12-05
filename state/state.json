@@ -340,7 +340,9 @@
      "duration": 1047,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-034-Saba.mp4"
     },
-    "35": {},
+    "35": {
+     "attempts": 1
+    },
     "36": {},
     "37": {},
     "38": {},
@@ -439,8 +441,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-05T19:00:42+00:00",
-  "text": "رفع سورة سبأ إلى يوتيوب"
+  "at": "2026-12-05T19:00:57+00:00",
+  "text": "رفع سورة فاطر إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

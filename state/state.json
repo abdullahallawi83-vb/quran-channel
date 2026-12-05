@@ -361,7 +361,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-036-Ya-Sin.mp4"
     },
     "37": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "tHqMCFY12rk",
+     "at": "2026-12-05T19:01:30+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 1024,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-037-As-Saffat.mp4"
     },
     "38": {},
     "39": {},
@@ -872,7 +879,7 @@
    {
     "r": "yasser-aldosari",
     "n": 37,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

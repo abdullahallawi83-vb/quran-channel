@@ -320,7 +320,9 @@
      "duration": 495,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-032-As-Sajdah.mp4"
     },
-    "33": {},
+    "33": {
+     "attempts": 1
+    },
     "34": {},
     "35": {},
     "36": {},
@@ -421,8 +423,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-05T19:00:14+00:00",
-  "text": "رفع سورة السجدة إلى يوتيوب"
+  "at": "2026-12-05T19:00:25+00:00",
+  "text": "رفع سورة الأحزاب إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

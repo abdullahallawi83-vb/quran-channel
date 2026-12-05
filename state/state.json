@@ -330,7 +330,9 @@
      "duration": 1527,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-033-Al-Ahzab.mp4"
     },
-    "34": {},
+    "34": {
+     "attempts": 1
+    },
     "35": {},
     "36": {},
     "37": {},
@@ -430,8 +432,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-05T19:00:25+00:00",
-  "text": "رفع سورة الأحزاب إلى يوتيوب"
+  "at": "2026-12-05T19:00:42+00:00",
+  "text": "رفع سورة سبأ إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

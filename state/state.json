@@ -390,7 +390,9 @@
      "duration": 1386,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-039-Az-Zumar.mp4"
     },
-    "40": {},
+    "40": {
+     "attempts": 1
+    },
     "41": {},
     "42": {}
    },
@@ -484,8 +486,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-05T19:01:53+00:00",
-  "text": "رفع سورة الزمر إلى يوتيوب"
+  "at": "2026-12-05T19:02:11+00:00",
+  "text": "رفع سورة غافر إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

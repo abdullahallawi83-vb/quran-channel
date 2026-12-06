@@ -420,7 +420,9 @@
      "duration": 973,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-042-Ash-Shura.mp4"
     },
-    "43": {},
+    "43": {
+     "attempts": 1
+    },
     "44": {},
     "45": {},
     "46": {},
@@ -557,8 +559,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-06T19:00:18+00:00",
-  "text": "رفع سورة الشورى إلى يوتيوب"
+  "at": "2026-12-06T19:00:34+00:00",
+  "text": "رفع سورة الزخرف إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

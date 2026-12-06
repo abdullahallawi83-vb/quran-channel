@@ -492,7 +492,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-049-Al-Hujurat.mp4"
     },
     "50": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "1BW0NHl39AA",
+     "at": "2026-12-06T19:02:23+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 669,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-050-Qaf.mp4"
     },
     "51": {},
     "52": {}
@@ -1230,7 +1237,7 @@
    {
     "r": "yasser-aldosari",
     "n": 50,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

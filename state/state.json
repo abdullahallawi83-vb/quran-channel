@@ -401,7 +401,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-040-Ghafir.mp4"
     },
     "41": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "IoUukvE_Mj4",
+     "at": "2026-12-06T19:00:07+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 956,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-041-Fussilat.mp4"
     },
     "42": {},
     "43": {},
@@ -1103,7 +1110,7 @@
    {
     "r": "yasser-aldosari",
     "n": 41,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

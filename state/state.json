@@ -501,7 +501,9 @@
      "duration": 669,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-050-Qaf.mp4"
     },
-    "51": {},
+    "51": {
+     "attempts": 1
+    },
     "52": {}
    },
    "playlist_id": "PLciNoJ533u7g",
@@ -630,8 +632,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-06T19:02:19+00:00",
-  "text": "رفع سورة ق إلى يوتيوب"
+  "at": "2026-12-06T19:02:35+00:00",
+  "text": "رفع سورة الذاريات إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

@@ -491,7 +491,9 @@
      "duration": 452,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-049-Al-Hujurat.mp4"
     },
-    "50": {},
+    "50": {
+     "attempts": 1
+    },
     "51": {},
     "52": {}
    },
@@ -621,8 +623,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-06T19:02:06+00:00",
-  "text": "رفع سورة الحجرات إلى يوتيوب"
+  "at": "2026-12-06T19:02:19+00:00",
+  "text": "رفع سورة ق إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

@@ -502,7 +502,7 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-050-Qaf.mp4"
     },
     "51": {
-     "attempts": 1
+     "attempts": 0
     },
     "52": {}
    },
@@ -512,6 +512,10 @@
   }
  },
  "alerts": [
+  {
+   "at": "2026-12-06T22:05:09+00:00",
+   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  },
   {
    "at": "2026-12-06T19:02:37+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
@@ -622,74 +626,12 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-06T19:02:39+00:00",
-  "start": "2026-12-06T18:10:35+00:00",
+  "at": "2026-12-06T22:05:09+00:00",
   "mode": "daily",
-  "published": 10,
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 41,
-    "v": "IoUukvE_Mj4"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 42,
-    "v": "AooKwqngD8w"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 43,
-    "v": "SR_QgDisHE0"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 44,
-    "v": "uY1Fiz0xfkg"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 45,
-    "v": "dk7uq8YutwU"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 46,
-    "v": "RZEXtByJcbU"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 47,
-    "v": "n-gRbod89zs"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 48,
-    "v": "R_QZtLKA8ec"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 49,
-    "v": "Aid1vz5Tm7g"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 50,
-    "v": "1BW0NHl39AA"
-   }
-  ],
-  "failed": [],
-  "notes": [
-   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  ],
-  "error": null,
-  "stopped": "limit_partial"
+  "published": 0
  },
  "previews": [],
- "now": {
-  "at": "2026-12-06T22:05:07+00:00",
-  "text": "رفع سورة الذاريات إلى يوتيوب"
- },
+ "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {

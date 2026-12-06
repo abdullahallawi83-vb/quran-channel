@@ -430,7 +430,9 @@
      "duration": 986,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-043-Az-Zukhruf.mp4"
     },
-    "44": {},
+    "44": {
+     "attempts": 1
+    },
     "45": {},
     "46": {},
     "47": {},
@@ -566,8 +568,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-06T19:00:34+00:00",
-  "text": "رفع سورة الزخرف إلى يوتيوب"
+  "at": "2026-12-06T19:00:51+00:00",
+  "text": "رفع سورة الدخان إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

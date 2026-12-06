@@ -481,7 +481,9 @@
      "duration": 656,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-048-Al-Fath.mp4"
     },
-    "49": {},
+    "49": {
+     "attempts": 1
+    },
     "50": {},
     "51": {},
     "52": {}
@@ -612,8 +614,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-06T19:01:50+00:00",
-  "text": "رفع سورة الفتح إلى يوتيوب"
+  "at": "2026-12-06T19:02:06+00:00",
+  "text": "رفع سورة الحجرات إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

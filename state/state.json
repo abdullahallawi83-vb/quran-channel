@@ -460,7 +460,9 @@
      "duration": 755,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-046-Al-Ahqaf.mp4"
     },
-    "47": {},
+    "47": {
+     "attempts": 1
+    },
     "48": {},
     "49": {},
     "50": {},
@@ -593,8 +595,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-06T19:01:21+00:00",
-  "text": "رفع سورة الأحقاف إلى يوتيوب"
+  "at": "2026-12-06T19:01:38+00:00",
+  "text": "رفع سورة محمد إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

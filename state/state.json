@@ -461,7 +461,15 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-046-Al-Ahqaf.mp4"
     },
     "47": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "n-gRbod89zs",
+     "at": "2026-12-06T19:01:42+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 668,
+     "thumb_error": "<HttpError 403 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=n-gRbod89zs&alt=json&uploadType=media returned \"The thumbnail can't be set for the specified vide",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-047-Muhammad.mp4"
     },
     "48": {},
     "49": {},
@@ -1187,7 +1195,7 @@
    {
     "r": "yasser-aldosari",
     "n": 47,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

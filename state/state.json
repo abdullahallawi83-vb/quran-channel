@@ -471,7 +471,9 @@
      "thumb_error": "<HttpError 403 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=n-gRbod89zs&alt=json&uploadType=media returned \"The thumbnail can't be set for the specified vide",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-047-Muhammad.mp4"
     },
-    "48": {},
+    "48": {
+     "attempts": 1
+    },
     "49": {},
     "50": {},
     "51": {},
@@ -603,8 +605,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-06T19:01:38+00:00",
-  "text": "رفع سورة محمد إلى يوتيوب"
+  "at": "2026-12-06T19:01:50+00:00",
+  "text": "رفع سورة الفتح إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

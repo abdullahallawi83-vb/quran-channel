@@ -411,7 +411,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-041-Fussilat.mp4"
     },
     "42": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "AooKwqngD8w",
+     "at": "2026-12-06T19:00:23+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 973,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-042-Ash-Shura.mp4"
     },
     "43": {},
     "44": {},
@@ -1117,7 +1124,7 @@
    {
     "r": "yasser-aldosari",
     "n": 42,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

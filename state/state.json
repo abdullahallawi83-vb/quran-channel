@@ -410,7 +410,9 @@
      "duration": 956,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-041-Fussilat.mp4"
     },
-    "42": {},
+    "42": {
+     "attempts": 1
+    },
     "43": {},
     "44": {},
     "45": {},
@@ -548,8 +550,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-06T19:00:01+00:00",
-  "text": "رفع سورة فصلت إلى يوتيوب"
+  "at": "2026-12-06T19:00:18+00:00",
+  "text": "رفع سورة الشورى إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

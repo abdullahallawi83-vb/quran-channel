@@ -472,7 +472,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-047-Muhammad.mp4"
     },
     "48": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "R_QZtLKA8ec",
+     "at": "2026-12-06T19:01:54+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 656,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-048-Al-Fath.mp4"
     },
     "49": {},
     "50": {},
@@ -1202,7 +1209,7 @@
    {
     "r": "yasser-aldosari",
     "n": 48,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

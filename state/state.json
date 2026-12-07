@@ -561,7 +561,9 @@
      "duration": 533,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-056-Al-Waqi%27ah.mp4"
     },
-    "57": {},
+    "57": {
+     "attempts": 1
+    },
     "58": {},
     "59": {},
     "60": {},
@@ -710,8 +712,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-07T19:01:31+00:00",
-  "text": "رفع سورة الواقعة إلى يوتيوب"
+  "at": "2026-12-07T19:01:48+00:00",
+  "text": "رفع سورة الحديد إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

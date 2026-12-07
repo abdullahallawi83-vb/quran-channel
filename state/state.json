@@ -511,7 +511,9 @@
      "duration": 410,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-051-Adh-Dhariyat.mp4"
     },
-    "52": {},
+    "52": {
+     "attempts": 1
+    },
     "53": {},
     "54": {},
     "55": {},
@@ -665,8 +667,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-07T19:00:01+00:00",
-  "text": "رفع سورة الذاريات إلى يوتيوب"
+  "at": "2026-12-07T19:00:19+00:00",
+  "text": "رفع سورة الطور إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

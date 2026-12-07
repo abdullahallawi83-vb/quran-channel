@@ -562,7 +562,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-056-Al-Waqi%27ah.mp4"
     },
     "57": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "07Vi29Wr0y4",
+     "at": "2026-12-07T19:01:54+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 722,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-057-Al-Hadid.mp4"
     },
     "58": {},
     "59": {},
@@ -1483,7 +1490,7 @@
    {
     "r": "yasser-aldosari",
     "n": 57,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

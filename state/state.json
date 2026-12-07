@@ -542,7 +542,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-054-Al-Qamar.mp4"
     },
     "55": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "QsMGVqSrP7U",
+     "at": "2026-12-07T19:01:16+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 530,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-055-Ar-Rahman.mp4"
     },
     "56": {},
     "57": {},
@@ -1455,7 +1462,7 @@
    {
     "r": "yasser-aldosari",
     "n": 55,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

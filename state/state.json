@@ -502,7 +502,7 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-050-Qaf.mp4"
     },
     "51": {
-     "attempts": 1
+     "attempts": 0
     },
     "52": {},
     "53": {},
@@ -522,6 +522,10 @@
   }
  },
  "alerts": [
+  {
+   "at": "2026-12-07T11:00:03+00:00",
+   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  },
   {
    "at": "2026-12-07T07:00:03+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
@@ -637,30 +641,15 @@
   {
    "at": "2026-12-04T03:00:02+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  },
-  {
-   "at": "2026-12-03T23:00:02+00:00",
-   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
   }
  ],
  "last_run": {
-  "at": "2026-12-07T07:00:05+00:00",
-  "start": "2026-12-07T06:10:50+00:00",
+  "at": "2026-12-07T11:00:03+00:00",
   "mode": "daily",
-  "published": 0,
-  "items": [],
-  "failed": [],
-  "notes": [
-   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  ],
-  "error": null,
-  "stopped": "limit"
+  "published": 0
  },
  "previews": [],
- "now": {
-  "at": "2026-12-07T11:00:01+00:00",
-  "text": "رفع سورة الذاريات إلى يوتيوب"
- },
+ "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
@@ -1343,69 +1332,5 @@
    "stopped": "limit"
   }
  },
- "prep": {
-  "publish_at": "2026-12-07T11:00:00+00:00",
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 51,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 52,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 53,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 54,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 55,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 56,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 57,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 58,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 59,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 60,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 61,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 62,
-    "st": "ready"
-   }
-  ]
- }
+ "prep": null
 }

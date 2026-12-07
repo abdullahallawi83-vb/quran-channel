@@ -601,7 +601,9 @@
      "duration": 433,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-060-Al-Mumtahanah.mp4"
     },
-    "61": {},
+    "61": {
+     "attempts": 1
+    },
     "62": {}
    },
    "playlist_id": "PLciNoJ533u7g",
@@ -746,8 +748,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-07T19:02:37+00:00",
-  "text": "رفع سورة الممتحنة إلى يوتيوب"
+  "at": "2026-12-07T19:02:51+00:00",
+  "text": "رفع سورة الصف إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

@@ -581,7 +581,9 @@
      "duration": 542,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-058-Al-Mujadila.mp4"
     },
-    "59": {},
+    "59": {
+     "attempts": 1
+    },
     "60": {},
     "61": {},
     "62": {}
@@ -728,8 +730,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-07T19:02:05+00:00",
-  "text": "رفع سورة المجادلة إلى يوتيوب"
+  "at": "2026-12-07T19:02:22+00:00",
+  "text": "رفع سورة الحشر إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

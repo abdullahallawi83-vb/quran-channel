@@ -502,7 +502,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-050-Qaf.mp4"
     },
     "51": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "wCLwvh0niUA",
+     "at": "2026-12-07T19:00:07+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 410,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-051-Adh-Dhariyat.mp4"
     },
     "52": {},
     "53": {},
@@ -1399,7 +1406,7 @@
    {
     "r": "yasser-aldosari",
     "n": 51,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

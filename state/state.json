@@ -521,7 +521,9 @@
      "duration": 360,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-052-At-Tur.mp4"
     },
-    "53": {},
+    "53": {
+     "attempts": 1
+    },
     "54": {},
     "55": {},
     "56": {},
@@ -674,8 +676,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-07T19:00:19+00:00",
-  "text": "رفع سورة الطور إلى يوتيوب"
+  "at": "2026-12-07T19:00:33+00:00",
+  "text": "رفع سورة النجم إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

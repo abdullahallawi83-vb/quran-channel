@@ -602,7 +602,7 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-060-Al-Mumtahanah.mp4"
     },
     "61": {
-     "attempts": 1
+     "attempts": 0
     },
     "62": {},
     "63": {},
@@ -622,6 +622,10 @@
   }
  },
  "alerts": [
+  {
+   "at": "2026-12-07T23:00:03+00:00",
+   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  },
   {
    "at": "2026-12-07T19:02:53+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
@@ -737,81 +741,15 @@
   {
    "at": "2026-12-04T11:18:19+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  },
-  {
-   "at": "2026-12-04T11:00:02+00:00",
-   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
   }
  ],
  "last_run": {
-  "at": "2026-12-07T19:02:56+00:00",
-  "start": "2026-12-07T18:10:38+00:00",
+  "at": "2026-12-07T23:00:03+00:00",
   "mode": "daily",
-  "published": 10,
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 51,
-    "v": "wCLwvh0niUA"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 52,
-    "v": "YyzaBXPPVj4"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 53,
-    "v": "IyPDUEqsG_s"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 54,
-    "v": "Fu4s7r4cPGs"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 55,
-    "v": "QsMGVqSrP7U"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 56,
-    "v": "ioEv62P4-U0"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 57,
-    "v": "07Vi29Wr0y4"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 58,
-    "v": "JS9rx0GcoIk"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 59,
-    "v": "R18MeIXZJ5k"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 60,
-    "v": "l2o0YJwfB_Y"
-   }
-  ],
-  "failed": [],
-  "notes": [
-   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  ],
-  "error": null,
-  "stopped": "limit_partial"
+  "published": 0
  },
  "previews": [],
- "now": {
-  "at": "2026-12-07T23:00:01+00:00",
-  "text": "رفع سورة الصف إلى يوتيوب"
- },
+ "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
@@ -1608,69 +1546,5 @@
    "stopped": "limit_partial"
   }
  },
- "prep": {
-  "publish_at": "2026-12-07T23:00:00+00:00",
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 61,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 62,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 63,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 64,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 65,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 66,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 67,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 68,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 69,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 70,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 71,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 72,
-    "st": "ready"
-   }
-  ]
- }
+ "prep": null
 }

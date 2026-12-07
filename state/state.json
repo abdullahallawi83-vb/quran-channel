@@ -571,7 +571,9 @@
      "duration": 722,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-057-Al-Hadid.mp4"
     },
-    "58": {},
+    "58": {
+     "attempts": 1
+    },
     "59": {},
     "60": {},
     "61": {},
@@ -719,8 +721,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-07T19:01:48+00:00",
-  "text": "رفع سورة الحديد إلى يوتيوب"
+  "at": "2026-12-07T19:02:05+00:00",
+  "text": "رفع سورة المجادلة إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

@@ -592,7 +592,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-059-Al-Hashr.mp4"
     },
     "60": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "l2o0YJwfB_Y",
+     "at": "2026-12-07T19:02:41+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 433,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-060-Al-Mumtahanah.mp4"
     },
     "61": {},
     "62": {}
@@ -1525,7 +1532,7 @@
    {
     "r": "yasser-aldosari",
     "n": 60,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

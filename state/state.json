@@ -531,7 +531,9 @@
      "duration": 387,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-053-An-Najm.mp4"
     },
-    "54": {},
+    "54": {
+     "attempts": 1
+    },
     "55": {},
     "56": {},
     "57": {},
@@ -683,8 +685,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-07T19:00:33+00:00",
-  "text": "رفع سورة النجم إلى يوتيوب"
+  "at": "2026-12-07T19:00:53+00:00",
+  "text": "رفع سورة القمر إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

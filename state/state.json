@@ -532,7 +532,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-053-An-Najm.mp4"
     },
     "54": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "Fu4s7r4cPGs",
+     "at": "2026-12-07T19:00:58+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 403,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-054-Al-Qamar.mp4"
     },
     "55": {},
     "56": {},
@@ -1441,7 +1448,7 @@
    {
     "r": "yasser-aldosari",
     "n": 54,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

@@ -541,7 +541,9 @@
      "duration": 403,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-054-Al-Qamar.mp4"
     },
-    "55": {},
+    "55": {
+     "attempts": 1
+    },
     "56": {},
     "57": {},
     "58": {},
@@ -692,8 +694,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-07T19:00:53+00:00",
-  "text": "رفع سورة القمر إلى يوتيوب"
+  "at": "2026-12-07T19:01:11+00:00",
+  "text": "رفع سورة الرحمن إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

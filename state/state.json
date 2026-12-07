@@ -551,7 +551,9 @@
      "duration": 530,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-055-Ar-Rahman.mp4"
     },
-    "56": {},
+    "56": {
+     "attempts": 1
+    },
     "57": {},
     "58": {},
     "59": {},
@@ -701,8 +703,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-07T19:01:11+00:00",
-  "text": "رفع سورة الرحمن إلى يوتيوب"
+  "at": "2026-12-07T19:01:31+00:00",
+  "text": "رفع سورة الواقعة إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

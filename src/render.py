@@ -41,10 +41,11 @@ def draw_text_centered(base, text, y, size, color, glow=(0, 0, 0), direction="rt
     box = d.textbbox((0, 0), text, **kw)
     x = (W - (box[2] - box[0])) // 2 - box[0] if cx is None else int(cx - (box[2] - box[0]) / 2 - box[0])
     # soft dark glow behind text for legibility on any background
-    shadow = Image.new("RGBA", base.size, (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).text((x, y), text, fill=tuple(glow) + (glow_alpha,), **kw)
-    shadow = shadow.filter(ImageFilter.GaussianBlur(size // 10))
-    base.alpha_composite(shadow)
+    if glow_alpha > 0:
+        shadow = Image.new("RGBA", base.size, (0, 0, 0, 0))
+        ImageDraw.Draw(shadow).text((x, y), text, fill=tuple(glow) + (glow_alpha,), **kw)
+        shadow = shadow.filter(ImageFilter.GaussianBlur(size // 10))
+        base.alpha_composite(shadow)
     d.text((x, y), text, fill=tuple(color) + (255,), **kw)
     base.alpha_composite(layer)
     return box[3] - box[1]
@@ -66,7 +67,7 @@ def circle_photo(path, d):
 WM_FONT = ROOT / "assets" / "wm.ttf"  # Tajawal Light (OFL)
 
 
-def draw_watermark(img, name="قناة القرآن الكريم كاملاً", handle="@AlQuranKamel", color=None):
+def draw_watermark(img, name="قناة القرآن الكريم كاملاً", handle="@AlQuranKamel", color=None, shadow_alpha=140):
     """Channel name + handle, top-left; light weight, faint soft shadow, no box."""
     x0, y = 64, 56
     f1, f2 = ImageFont.truetype(str(WM_FONT), 40), ImageFont.truetype(str(WM_FONT), 30)
@@ -75,7 +76,7 @@ def draw_watermark(img, name="قناة القرآن الكريم كاملاً", 
     for text, font, d, lang in ((name, f1, "rtl", "ar"), (handle, f2, "ltr", "en")):
         l, t, r, b = font.getbbox(text, direction=d, language=lang)
         styles = ((shadow, (0, 0, 0, 170), 1), (layer, (255, 255, 255, 240), 0)) if color is None else \
-            ((shadow, (255, 255, 255, 140), 1), (layer, tuple(color) + (235,), 0))
+            ((shadow, (255, 255, 255, shadow_alpha), 1), (layer, tuple(color) + (235,), 0))
         for lay, fill, off in styles:
             ImageDraw.Draw(lay).text((x0 - l + off, y - t + off), text, font=font, fill=fill, direction=d, language=lang)
         y += (b - t) + 12
@@ -109,7 +110,7 @@ def make_card(surah, surah_en, reciter, reciter_en, out, photo=None, theme=None,
         ov.alpha_composite(border)
         ov.alpha_composite(circle_photo(photo, d), (cx - d // 2, cy - d // 2))
     if watermark:
-        draw_watermark(ov, color=(layout or {}).get("color"))
+        draw_watermark(ov, color=(layout or {}).get("color"), shadow_alpha=int((layout or {}).get("glow_alpha", 140)))
     img.alpha_composite(ov)
     img.convert("RGB").save(out, quality=92)
     if overlay_out:

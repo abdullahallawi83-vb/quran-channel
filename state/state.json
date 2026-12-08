@@ -672,7 +672,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-067-Al-Mulk.mp4"
     },
     "68": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "Wn7bsNu8PL4",
+     "at": "2026-12-08T19:01:30+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 341,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-068-Al-Qalam.mp4"
     },
     "69": {},
     "70": {},
@@ -1606,7 +1613,7 @@
    {
     "r": "yasser-aldosari",
     "n": 68,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

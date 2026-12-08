@@ -622,7 +622,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-062-Al-Jumu%27ah.mp4"
     },
     "63": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "xm9Y2tJfhMI",
+     "at": "2026-12-08T19:00:28+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 211,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-063-Al-Munafiqun.mp4"
     },
     "64": {},
     "65": {},
@@ -1536,7 +1543,7 @@
    {
     "r": "yasser-aldosari",
     "n": 63,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

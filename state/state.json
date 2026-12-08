@@ -757,7 +757,10 @@
   "stopped": "limit"
  },
  "previews": [],
- "now": null,
+ "now": {
+  "at": "2026-12-08T18:10:43+00:00",
+  "text": "تنزيل تلاوة سورة الصف — ياسر الدوسري"
+ },
  "delete_queue": [],
  "replace_queue": [],
  "runs": {

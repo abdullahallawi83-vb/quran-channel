@@ -681,7 +681,9 @@
      "duration": 341,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-068-Al-Qalam.mp4"
     },
-    "69": {},
+    "69": {
+     "attempts": 1
+    },
     "70": {},
     "71": {},
     "72": {}
@@ -828,8 +830,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-08T19:01:23+00:00",
-  "text": "رفع سورة القلم إلى يوتيوب"
+  "at": "2026-12-08T19:01:39+00:00",
+  "text": "رفع سورة الحاقة إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

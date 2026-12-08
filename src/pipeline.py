@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render  # noqa: E402
+from PIL import Image  # noqa: E402
 import youtube  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -211,6 +212,9 @@ def auto_queue(cfg, state, settings):
         cfg.append({"id": f"mp3q-{c['mp3q_id']}", "name_ar": c["name_ar"], "name_en": c["name_en"] or c["name_ar"],
                     "source": "mp3quran", "server": c["server"], "surah_list": c["surah_list"],
                     "status": "approved", "effect": True, "density": 0.6, "keep_copy": True})
+        st = style_of(cfg[-1])
+        if st:
+            cfg[-1]["style"] = st
         alert(state, f"بدأت حملة {c['name_ar']} تلقائياً")
         break
     return cfg
@@ -347,6 +351,49 @@ def basmala_clip(r, files, work, state):
     return clip
 
 
+STYLES_DIR = ROOT / "assets" / "styles"
+
+
+def _styles():
+    return load(SETTINGS, {}).get("styles", {})
+
+
+STYLES = _styles()
+
+
+def style_of(r):
+    """Visual style of a reciter: explicit r['style'], else settings.reciter_styles name match (applied automatically
+    when auto_queue starts that reciter)."""
+    if r.get("style"):
+        return r["style"]
+    for key, st in load(SETTINGS, {}).get("reciter_styles", {}).items():
+        if key in r.get("name_ar", "") or key.lower() in r.get("name_en", "").lower():
+            return st
+    return None
+
+
+def style_sky(style):
+    """Local sky plate for a style; downloaded once from settings.styles[style].sky_url and committed."""
+    meta = _styles().get(style) or {}
+    STYLES.update(_styles())
+    d = STYLES_DIR / style
+    p = next(iter(sorted(d.glob("sky.*"))), None) if d.exists() else None
+    if p:
+        return p
+    if not meta.get("sky_url"):
+        return None
+    d.mkdir(parents=True, exist_ok=True)
+    p = d / "sky.png"
+    req = urllib.request.Request(meta["sky_url"], headers={"User-Agent": "quran-channel/1.0"})
+    with urllib.request.urlopen(req, timeout=120) as r, open(p, "wb") as f:
+        f.write(r.read())
+    Image.open(p).verify()
+    if os.environ.get("GITHUB_ACTIONS"):
+        _git("add", "-f", str(p))
+        commit(f"style {style}: sky plate")
+    return p
+
+
 def build_video(r, s, raw_audio, work, basmala=None):
     photo, theme = reciter_assets(r["id"])
     prefix = basmala if (basmala and r.get("add_basmala", True) and s["n"] not in (1, 9)) else None
@@ -360,8 +407,23 @@ def build_video(r, s, raw_audio, work, basmala=None):
     card = work / f"card-{s['n']:03d}.jpg"
     st = load(SETTINGS, {})
     wm = st.get("watermark", False) and s["n"] > int(st.get("watermark_after", {}).get(r["id"], 0))
-    render.make_card(s["ar"], s["en"], r["name_ar"], r["name_en"], card, photo, theme, watermark=wm)
+    style = style_of(r)
+    sky = style_sky(style) if style else None
     out = work / f"{r['id']}-{s['n']:03d}-{s['en']}.mp4"
+    if sky:  # sunset style: sky replaced on the channel theme, living sky (drifting clouds + light flock of birds)
+        base = Image.open(theme or render.THEME)
+        ovl = work / f"ov-{s['n']:03d}.png"
+        render.make_card(s["ar"], s["en"], r["name_ar"], r["name_en"], card, photo,
+                         render.compose_sunset(base, sky), watermark=wm, overlay_out=ovl)
+        loop = work / f"loop-{s['n']:03d}.mp4"
+        render.make_sky_loop(base, sky, ovl, loop, birds=int(STYLES[style].get("birds", 7)),
+                             drift_px=int(STYLES[style].get("drift_px", 40)))
+        render.make_video(loop, audio, out)
+        a, v = render.audio_duration(audio), render.audio_duration(out)
+        if abs(a - v) > 2.0:
+            raise RuntimeError(f"duration mismatch audio={a:.1f}s video={v:.1f}s")
+        return out, card, audio
+    render.make_card(s["ar"], s["en"], r["name_ar"], r["name_en"], card, photo, theme, watermark=wm)
     if r.get("effect", True):
         loop = work / f"loop-{s['n']:03d}.mp4"
         render.make_loop(card, loop, float(r.get("density", 0.6)))
@@ -730,6 +792,31 @@ def run_preview(rid, n):
     log(f"PREVIEW https://youtu.be/{resp['id']}")
 
 
+def run_style_preview(style, name_ar, name_en, n=1):
+    """Render the style's still card + a 12 s piece of its loop into previews/ (no upload) for approval."""
+    sky = style_sky(style)
+    if not sky:
+        raise SystemExit(f"style {style}: no sky plate")
+    s = SURAHS[n]
+    out_dir = ROOT / "previews"
+    out_dir.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        base = Image.open(render.THEME)
+        card, ovl, loop = out_dir / f"style_{style}.jpg", work / "ov.png", work / "loop.mp4"
+        render.make_card(s["ar"], s["en"], name_ar, name_en, card, None, render.compose_sunset(base, sky),
+                         watermark=True, overlay_out=ovl)
+        render.make_sky_loop(base, sky, ovl, loop, birds=int(STYLES.get(style, {}).get("birds", 7)),
+                             drift_px=int(STYLES.get(style, {}).get("drift_px", 40)))
+        clip = out_dir / f"style_{style}.mp4"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "4", "-i", str(loop), "-t", "14",
+                        "-vf", "scale=1280:-2", "-c:v", "libx264", "-crf", "24", "-an", str(clip)], check=True)
+    if os.environ.get("GITHUB_ACTIONS"):
+        _git("add", "-f", str(card), str(clip))
+        commit(f"style preview {style}")
+    log(f"STYLE PREVIEW previews/style_{style}.jpg / .mp4")
+
+
 def run_promote(rid, n):
     """Turn the latest preview of (reciter, surah) into the official public video.
     Older versions are set to PRIVATE (reversible), never deleted."""
@@ -891,7 +978,7 @@ def _pub_at(a):
 
 def _cli():
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["daily", "single", "test", "stats", "check", "preview", "promote", "update_meta", "delete", "audit", "sync"])
+    p.add_argument("mode", choices=["daily", "single", "test", "stats", "check", "preview", "promote", "update_meta", "delete", "audit", "sync", "style_preview"])
     p.add_argument("--reciter", default="")
     p.add_argument("--surah", default="0")
     p.add_argument("--count", type=int, default=0)
@@ -991,6 +1078,9 @@ def _main(a):
         run_update_meta(a.reciter)
     elif a.mode == "promote":
         run_promote(a.reciter, int(a.surah))
+    elif a.mode == "style_preview":  # --reciter "style|name_ar|name_en"
+        st, na, ne = (a.reciter.split("|") + ["", "", ""])[:3]
+        run_style_preview(st, na, ne, int(a.surah) or 1)
     elif a.mode == "preview":
         run_preview(a.reciter, int(a.surah))
     elif a.mode == "check":

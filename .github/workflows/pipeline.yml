@@ -12,7 +12,7 @@ on:
         required: true
         default: daily
         type: choice
-        options: [daily, single, test, stats, check, preview, promote, update_meta, delete, audit, sync]
+        options: [daily, single, test, stats, check, preview, promote, update_meta, delete, audit, sync, style_preview]
       reciter:
         description: "reciter id (for single/test)"
         required: false

@@ -81,24 +81,135 @@ def draw_watermark(img, name="قناة القرآن الكريم كاملاً", 
     img.alpha_composite(layer)
 
 
-def make_card(surah, surah_en, reciter, reciter_en, out, photo=None, theme=None, watermark=False):
-    """Layout follows the channel's approved design: 3 centered lines + round photo top-right."""
-    img = cover(Image.open(theme or THEME).convert("RGB")).convert("RGBA")
-    draw_text_centered(img, "الشيخ", 95, 100, WHITE)
-    draw_text_centered(img, reciter, 235, 110, WHITE)
-    draw_text_centered(img, f"سورة {surah}", 380, 110, WHITE)
+def make_card(surah, surah_en, reciter, reciter_en, out, photo=None, theme=None, watermark=False, overlay_out=None):
+    """Layout follows the channel's approved design: 3 centered lines + round photo top-right.
+    overlay_out: also save the text/photo/watermark layer alone (RGBA PNG) for animated-sky loops."""
+    src = theme if isinstance(theme, Image.Image) else Image.open(theme or THEME)
+    img = cover(src.convert("RGB")).convert("RGBA")
+    ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    draw_text_centered(ov, "الشيخ", 95, 100, WHITE)
+    draw_text_centered(ov, reciter, 235, 110, WHITE)
+    draw_text_centered(ov, f"سورة {surah}", 380, 110, WHITE)
 
     if photo:  # round photo with white ring; omitted entirely when no photo is provided
         d, cx, cy, ring = 330, 1450, 255, 8
         border = Image.new("RGBA", img.size, (0, 0, 0, 0))
         ImageDraw.Draw(border).ellipse((cx - d // 2 - ring, cy - d // 2 - ring, cx + d // 2 + ring, cy + d // 2 + ring),
                                        fill=(255, 255, 255, 255))
-        img.alpha_composite(border.filter(ImageFilter.GaussianBlur(18)))
-        img.alpha_composite(border)
-        img.alpha_composite(circle_photo(photo, d), (cx - d // 2, cy - d // 2))
+        ov.alpha_composite(border.filter(ImageFilter.GaussianBlur(18)))
+        ov.alpha_composite(border)
+        ov.alpha_composite(circle_photo(photo, d), (cx - d // 2, cy - d // 2))
     if watermark:
-        draw_watermark(img)
+        draw_watermark(ov)
+    img.alpha_composite(ov)
     img.convert("RGB").save(out, quality=92)
+    if overlay_out:
+        ov.save(overlay_out)
+
+
+# ---------------------------------------------------------------- sunset style (sky replacement + living sky)
+def sky_mask(base):
+    """Soft mask of the night sky in the channel theme: dim, not-warm pixels connected to the top edge.
+    The Kaaba (centre box) keeps only clearly blue pixels, so its black cloth is never touched."""
+    from scipy import ndimage
+    a = np.asarray(base.convert("RGB"), dtype=np.float32)
+    h, w = a.shape[:2]
+    R, G, B = a[..., 0], a[..., 1], a[..., 2]
+    lum = 0.299 * R + 0.587 * G + 0.114 * B
+    cand = (lum < 135) & ((R - B) < 38)
+    kx0, kx1, ky0 = int(w * 0.375), int(w * 0.602), int(h * 0.59)
+    cand[ky0:, kx0:kx1] &= ((B - R) > 22)[ky0:, kx0:kx1]
+    top = lambda m: np.isin(ndimage.label(m)[0], list(set(np.unique(ndimage.label(m)[0][:3])) - {0}))
+    mask = top(ndimage.binary_opening(top(cand), iterations=1))
+    return ndimage.gaussian_filter(mask.astype(np.float32), 1.5), lum
+
+
+def sky_plate(path, w=W, h=H, extra=0):
+    """Sky photo scaled to cover (w+extra) x h, horizon kept low."""
+    im = Image.open(path).convert("RGB")
+    s = max((w + extra) / im.width, h / im.height)
+    im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+    left = (im.width - (w + extra)) // 2
+    return np.asarray(im.crop((left, 0, left + w + extra, h)), dtype=np.float32)
+
+
+def compose_sunset(theme_img, sky_path):
+    """Static theme with the night sky replaced by the sunset sky; lamp haze kept as warm light; light warm cast."""
+    from scipy import ndimage
+    base = cover(theme_img.convert("RGB"))
+    m, lum = sky_mask(base)
+    a = np.asarray(base, dtype=np.float32)
+    sky = sky_plate(sky_path)
+    ref = np.median(lum[m > 0.9]) if (m > 0.9).any() else 40.0
+    sky = np.clip(sky + np.clip(ndimage.median_filter(lum, 5) - ref * 1.4, 0, 255)[..., None] * np.array([1.0, 0.8, 0.55]) * 0.6, 0, 255)
+    out = a * (1 - m[..., None]) + sky * m[..., None]
+    out = out * (m[..., None] + (1 - m[..., None]) * np.array([1.04, 1.0, 0.94]))
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+
+
+SKY_LOOP_SECONDS = 30
+
+
+def _bird(dr, x, y, s, phase):
+    """Distant bird silhouette: two curved wings, flap by phase (0..2pi)."""
+    lift = np.sin(phase) * s * 0.55
+    for side in (-1, 1):
+        tip = (x + side * s, y - lift)
+        mid = (x + side * s * 0.5, y - s * 0.25 - lift * 0.4)
+        dr.line([tip, mid, (x, y)], fill=255, width=max(2, int(s / 5)), joint="curve")
+
+
+def make_sky_loop(theme_img, sky_path, overlay_png, out, birds=7, drift_px=60):
+    """Seamless 30 s loop: clouds drift slowly (two offset copies cross-faded so the end meets the start),
+    a light, natural flock of distant birds crosses once per loop behind the minarets, text stays on top."""
+    from scipy import ndimage
+    base = cover(theme_img.convert("RGB"))
+    m, lum = sky_mask(base)
+    fg = np.asarray(compose_sunset(theme_img, sky_path), dtype=np.float32)
+    sky = sky_plate(sky_path, extra=drift_px * 2 + 4)
+    ref = np.median(lum[m > 0.9]) if (m > 0.9).any() else 40.0
+    halo = np.clip(ndimage.median_filter(lum, 5) - ref * 1.4, 0, 255)[..., None] * np.array([1.0, 0.8, 0.55]) * 0.6
+    ov = np.asarray(Image.open(overlay_png).convert("RGBA"), dtype=np.float32)
+    ova, ovc = ov[..., 3:4] / 255, ov[..., :3]
+    m3 = m[..., None]
+    n_frames = FPS * SKY_LOOP_SECONDS
+    rng = np.random.default_rng(11)
+    # flock: loose V, crosses right->left at sky height, starting off-screen; plus 2 stragglers
+    k = birds
+    fx = np.concatenate([np.abs(np.arange(k) - k // 2) * rng.uniform(28, 40, k)]) + rng.uniform(-8, 8, k)
+    fy = (np.arange(k) - k // 2) * rng.uniform(14, 20, k) + rng.uniform(-6, 6, k)
+    size = rng.uniform(7, 11, k)
+    flap = rng.integers(22, 30, k)                   # whole flap cycles per loop -> seamless
+    ph = rng.uniform(0, 2 * np.pi, k)
+    y_route = 0.53 * H                               # between the title text and the colonnade, behind minarets
+    ff = subprocess.Popen([
+        "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+        "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "26", "-pix_fmt", "yuv420p",
+        "-g", str(FPS * 10), "-movflags", "+faststart", str(out),
+    ], stdin=subprocess.PIPE)
+    for f in range(n_frames):
+        t = f / n_frames
+        o1 = int(round(t * drift_px)); o2 = int(round((t - 1) * drift_px))
+        s1 = sky[:, drift_px + 2 + o1: drift_px + 2 + o1 + W]
+        s2 = sky[:, drift_px + 2 + o2: drift_px + 2 + o2 + W]
+        cur = s1 * (1 - t) + s2 * t + halo
+        # birds: visible during the middle 60% of the loop (empty sky at the seam)
+        layer = Image.new("L", (W, H), 0)
+        u = (t - 0.2) / 0.6
+        if 0 <= u <= 1:
+            dr = ImageDraw.Draw(layer)
+            cx = W + 300 - u * (W + 600)
+            cy = y_route - 35 * np.sin(u * np.pi) - 25 * u
+            for i in range(k):
+                _bird(dr, cx + fx[i], cy + fy[i], size[i], 2 * np.pi * flap[i] * t + ph[i])
+        bm = np.asarray(layer.filter(ImageFilter.GaussianBlur(0.8)), dtype=np.float32)[..., None] / 255 * 0.85
+        cur = cur * (1 - bm) + np.array([40, 22, 30]) * bm
+        frame = fg * (1 - m3) + np.clip(cur, 0, 255) * m3
+        frame = frame * (1 - ova) + ovc * ova
+        ff.stdin.write(np.clip(frame, 0, 255).astype(np.uint8).tobytes())
+    ff.stdin.close()
+    ff.wait()
 
 
 def make_loop(card, out, rain=0.6):

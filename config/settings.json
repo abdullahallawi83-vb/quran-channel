@@ -8,5 +8,16 @@
   "watermark": true,
   "watermark_after": {
     "yasser-aldosari": 43
+  },
+  "styles": {
+    "sunset": {
+      "sky_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3AMUAZbhmUVhDK85FcPq0npg5aJ/hf_20261208_223241_99b577b8-a741-4857-8c67-6f33b888da9d.png",
+      "birds": 7,
+      "drift_px": 40,
+      "note": "golden-hour sky (Higgsfield), slow cloud drift + light flock of birds"
+    }
+  },
+  "reciter_styles": {
+    "المعيقلي": "sunset"
   }
 }

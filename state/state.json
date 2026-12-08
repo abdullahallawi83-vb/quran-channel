@@ -621,7 +621,9 @@
      "duration": 197,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-062-Al-Jumu%27ah.mp4"
     },
-    "63": {},
+    "63": {
+     "attempts": 1
+    },
     "64": {},
     "65": {},
     "66": {},
@@ -774,8 +776,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-08T19:00:14+00:00",
-  "text": "رفع سورة الجمعة إلى يوتيوب"
+  "at": "2026-12-08T19:00:25+00:00",
+  "text": "رفع سورة المنافقون إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

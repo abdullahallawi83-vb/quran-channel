@@ -632,7 +632,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-063-Al-Munafiqun.mp4"
     },
     "64": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "ln2SSnVX3Uk",
+     "at": "2026-12-08T19:00:39+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 294,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-064-At-Taghabun.mp4"
     },
     "65": {},
     "66": {},
@@ -1550,7 +1557,7 @@
    {
     "r": "yasser-aldosari",
     "n": 64,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

@@ -830,7 +830,7 @@ def run_style_preview(style, name_ar, name_en, n=1):
         if not loop:
             raise SystemExit(f"style {style}: no assets")
         clip = out_dir / f"style_{style}.mp4"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "4", "-i", str(loop), "-t", "14",
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(loop), "-t", "30",
                         "-vf", "scale=1280:-2", "-c:v", "libx264", "-crf", "24", "-an", str(clip)], check=True)
     if os.environ.get("GITHUB_ACTIONS"):
         _git("add", "-f", str(card), str(clip))

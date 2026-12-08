@@ -834,87 +834,21 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-08T19:02:10+00:00",
-  "start": "2026-12-08T18:10:38+00:00",
+  "at": "2026-12-08T19:05:52+00:00",
+  "start": "2026-12-08T19:05:51+00:00",
   "mode": "daily",
-  "published": 10,
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 61,
-    "v": "1axvHqJJKcg"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 62,
-    "v": "CuTWdGfzypg"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 63,
-    "v": "xm9Y2tJfhMI"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 64,
-    "v": "ln2SSnVX3Uk"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 65,
-    "v": "0KZ92Jk4fdI"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 66,
-    "v": "4a9tUW60qEQ"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 67,
-    "v": "Dyu6YH-eNGQ"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 68,
-    "v": "Wn7bsNu8PL4"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 69,
-    "v": "crJOc10YAWg"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 70,
-    "v": "cK2BYIFI4MQ"
-   }
-  ],
+  "published": 0,
+  "items": [],
   "failed": [],
-  "notes": [
-   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  ],
-  "error": null,
-  "stopped": "limit_partial"
+  "notes": [],
+  "error": "HTTPError: HTTP Error 502: Bad Gateway",
+  "stopped": null
  },
  "previews": [],
  "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
-  "47351056869": {
-   "at": "2026-12-04T15:00:04+00:00",
-   "start": "2026-12-04T14:10:38+00:00",
-   "mode": "daily",
-   "published": 0,
-   "items": [],
-   "failed": [],
-   "notes": [
-    "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-   ],
-   "error": null,
-   "stopped": "limit"
-  },
   "47394793216": {
    "at": "2026-12-04T19:04:03+00:00",
    "start": "2026-12-04T18:10:53+00:00",
@@ -1689,6 +1623,17 @@
    ],
    "error": null,
    "stopped": "limit_partial"
+  },
+  "48137532821": {
+   "at": "2026-12-08T19:05:52+00:00",
+   "start": "2026-12-08T19:05:51+00:00",
+   "mode": "daily",
+   "published": 0,
+   "items": [],
+   "failed": [],
+   "notes": [],
+   "error": "HTTPError: HTTP Error 502: Bad Gateway",
+   "stopped": null
   }
  },
  "prep": null

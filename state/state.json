@@ -691,7 +691,9 @@
      "duration": 414,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-069-Al-Haqqah.mp4"
     },
-    "70": {},
+    "70": {
+     "attempts": 1
+    },
     "71": {},
     "72": {}
    },
@@ -837,8 +839,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-08T19:01:39+00:00",
-  "text": "رفع سورة الحاقة إلى يوتيوب"
+  "at": "2026-12-08T19:01:53+00:00",
+  "text": "رفع سورة المعارج إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

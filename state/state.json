@@ -602,7 +602,14 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-060-Al-Mumtahanah.mp4"
     },
     "61": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "1axvHqJJKcg",
+     "at": "2026-12-08T19:00:05+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 254,
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-061-As-Saff.mp4"
     },
     "62": {},
     "63": {},
@@ -1508,7 +1515,7 @@
    {
     "r": "yasser-aldosari",
     "n": 61,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

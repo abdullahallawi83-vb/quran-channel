@@ -744,28 +744,23 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-08T03:49:19+00:00",
+  "at": "2026-12-08T03:49:20+00:00",
+  "start": "2026-12-08T03:48:47+00:00",
   "mode": "daily",
-  "published": 0
+  "published": 0,
+  "items": [],
+  "failed": [],
+  "notes": [
+   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  ],
+  "error": null,
+  "stopped": "limit"
  },
  "previews": [],
  "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
-  "47214466490": {
-   "at": "2026-12-03T23:00:04+00:00",
-   "start": "2026-12-03T22:10:38+00:00",
-   "mode": "daily",
-   "published": 0,
-   "items": [],
-   "failed": [],
-   "notes": [
-    "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-   ],
-   "error": null,
-   "stopped": "limit"
-  },
   "47249452439": {
    "at": "2026-12-04T03:00:03+00:00",
    "start": "2026-12-04T02:10:56+00:00",
@@ -1480,6 +1475,19 @@
   "47968579758": {
    "at": "2026-12-08T03:00:04+00:00",
    "start": "2026-12-08T02:10:38+00:00",
+   "mode": "daily",
+   "published": 0,
+   "items": [],
+   "failed": [],
+   "notes": [
+    "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+   ],
+   "error": null,
+   "stopped": "limit"
+  },
+  "47981632344": {
+   "at": "2026-12-08T03:49:20+00:00",
+   "start": "2026-12-08T03:48:47+00:00",
    "mode": "daily",
    "published": 0,
    "items": [],

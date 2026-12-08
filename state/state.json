@@ -641,7 +641,9 @@
      "duration": 294,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-064-At-Taghabun.mp4"
     },
-    "65": {},
+    "65": {
+     "attempts": 1
+    },
     "66": {},
     "67": {},
     "68": {},
@@ -792,8 +794,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-08T19:00:36+00:00",
-  "text": "رفع سورة التغابن إلى يوتيوب"
+  "at": "2026-12-08T19:00:47+00:00",
+  "text": "رفع سورة الطلاق إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

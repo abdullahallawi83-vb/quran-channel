@@ -845,7 +845,10 @@
   "stopped": null
  },
  "previews": [],
- "now": null,
+ "now": {
+  "at": "2026-12-08T22:10:35+00:00",
+  "text": "تنزيل تلاوة سورة نوح — ياسر الدوسري"
+ },
  "delete_queue": [],
  "replace_queue": [],
  "runs": {

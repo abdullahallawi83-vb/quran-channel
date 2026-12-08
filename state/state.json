@@ -671,7 +671,9 @@
      "duration": 383,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-067-Al-Mulk.mp4"
     },
-    "68": {},
+    "68": {
+     "attempts": 1
+    },
     "69": {},
     "70": {},
     "71": {},
@@ -819,8 +821,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-08T19:01:11+00:00",
-  "text": "رفع سورة الملك إلى يوتيوب"
+  "at": "2026-12-08T19:01:23+00:00",
+  "text": "رفع سورة القلم إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

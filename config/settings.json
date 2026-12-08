@@ -15,9 +15,41 @@
       "birds": 7,
       "drift_px": 40,
       "note": "golden-hour sky (Higgsfield), slow cloud drift + light flock of birds"
+    },
+    "morning": {
+      "image_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3AMUAZbhmUVhDK85FcPq0npg5aJ/hf_20261208_224958_8ae8eaa6-1580-45ec-8158-422207e7f2d7.png",
+      "birds": 6,
+      "drift_px": 40,
+      "note": "Higgsfield sunrise image from the user's Haram photo; text on the right sky",
+      "layout": {
+        "cx": 1180,
+        "color": [
+          22,
+          22,
+          22
+        ],
+        "glow": [
+          255,
+          250,
+          240
+        ],
+        "glow_alpha": 150,
+        "lines": [
+          [
+            "الشيخ {reciter}",
+            140,
+            76
+          ],
+          [
+            "سورة {surah}",
+            250,
+            92
+          ]
+        ]
+      }
     }
   },
   "reciter_styles": {
-    "المعيقلي": "sunset"
+    "المعيقلي": "morning"
   }
 }

@@ -33,19 +33,19 @@ def cover(img: Image.Image) -> Image.Image:
     return img.crop((left, top, left + W, top + H))
 
 
-def draw_text_centered(base, text, y, size, color, glow=(0, 0, 0), direction="rtl", lang="ar"):
+def draw_text_centered(base, text, y, size, color, glow=(0, 0, 0), direction="rtl", lang="ar", cx=None, glow_alpha=200):
     font = ImageFont.truetype(str(FONT), size)
     layer = Image.new("RGBA", base.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     kw = dict(font=font, direction=direction, language=lang) if lang == "ar" else dict(font=font)
     box = d.textbbox((0, 0), text, **kw)
-    x = (W - (box[2] - box[0])) // 2 - box[0]
+    x = (W - (box[2] - box[0])) // 2 - box[0] if cx is None else int(cx - (box[2] - box[0]) / 2 - box[0])
     # soft dark glow behind text for legibility on any background
     shadow = Image.new("RGBA", base.size, (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).text((x, y), text, fill=glow + (200,), **kw)
+    ImageDraw.Draw(shadow).text((x, y), text, fill=tuple(glow) + (glow_alpha,), **kw)
     shadow = shadow.filter(ImageFilter.GaussianBlur(size // 10))
     base.alpha_composite(shadow)
-    d.text((x, y), text, fill=color + (255,), **kw)
+    d.text((x, y), text, fill=tuple(color) + (255,), **kw)
     base.alpha_composite(layer)
     return box[3] - box[1]
 
@@ -66,7 +66,7 @@ def circle_photo(path, d):
 WM_FONT = ROOT / "assets" / "wm.ttf"  # Tajawal Light (OFL)
 
 
-def draw_watermark(img, name="قناة القرآن الكريم كاملاً", handle="@AlQuranKamel"):
+def draw_watermark(img, name="قناة القرآن الكريم كاملاً", handle="@AlQuranKamel", color=None):
     """Channel name + handle, top-left; light weight, faint soft shadow, no box."""
     x0, y = 64, 56
     f1, f2 = ImageFont.truetype(str(WM_FONT), 40), ImageFont.truetype(str(WM_FONT), 30)
@@ -74,22 +74,31 @@ def draw_watermark(img, name="قناة القرآن الكريم كاملاً", 
     shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
     for text, font, d, lang in ((name, f1, "rtl", "ar"), (handle, f2, "ltr", "en")):
         l, t, r, b = font.getbbox(text, direction=d, language=lang)
-        for lay, fill, off in ((shadow, (0, 0, 0, 170), 1), (layer, (255, 255, 255, 240), 0)):
+        styles = ((shadow, (0, 0, 0, 170), 1), (layer, (255, 255, 255, 240), 0)) if color is None else \
+            ((shadow, (255, 255, 255, 140), 1), (layer, tuple(color) + (235,), 0))
+        for lay, fill, off in styles:
             ImageDraw.Draw(lay).text((x0 - l + off, y - t + off), text, font=font, fill=fill, direction=d, language=lang)
         y += (b - t) + 12
     img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(4)))
     img.alpha_composite(layer)
 
 
-def make_card(surah, surah_en, reciter, reciter_en, out, photo=None, theme=None, watermark=False, overlay_out=None):
+def make_card(surah, surah_en, reciter, reciter_en, out, photo=None, theme=None, watermark=False, overlay_out=None,
+              layout=None):
     """Layout follows the channel's approved design: 3 centered lines + round photo top-right.
     overlay_out: also save the text/photo/watermark layer alone (RGBA PNG) for animated-sky loops."""
     src = theme if isinstance(theme, Image.Image) else Image.open(theme or THEME)
     img = cover(src.convert("RGB")).convert("RGBA")
     ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    draw_text_centered(ov, "الشيخ", 95, 100, WHITE)
-    draw_text_centered(ov, reciter, 235, 110, WHITE)
-    draw_text_centered(ov, f"سورة {surah}", 380, 110, WHITE)
+    if layout:  # style layout: lines placed where the design asks, in the style's colour, light soft halo
+        col, glow = tuple(layout.get("color", WHITE)), tuple(layout.get("glow", (255, 255, 255)))
+        for text, y, size in layout["lines"]:
+            draw_text_centered(ov, text.format(reciter=reciter, surah=surah), y, size, col, glow=glow,
+                               cx=layout.get("cx"), glow_alpha=int(layout.get("glow_alpha", 120)))
+    else:
+        draw_text_centered(ov, "الشيخ", 95, 100, WHITE)
+        draw_text_centered(ov, reciter, 235, 110, WHITE)
+        draw_text_centered(ov, f"سورة {surah}", 380, 110, WHITE)
 
     if photo:  # round photo with white ring; omitted entirely when no photo is provided
         d, cx, cy, ring = 330, 1450, 255, 8
@@ -100,7 +109,7 @@ def make_card(surah, surah_en, reciter, reciter_en, out, photo=None, theme=None,
         ov.alpha_composite(border)
         ov.alpha_composite(circle_photo(photo, d), (cx - d // 2, cy - d // 2))
     if watermark:
-        draw_watermark(ov)
+        draw_watermark(ov, color=(layout or {}).get("color"))
     img.alpha_composite(ov)
     img.convert("RGB").save(out, quality=92)
     if overlay_out:
@@ -261,6 +270,95 @@ def make_loop(card, out, rain=0.6):
         mk = np.asarray(layer.filter(ImageFilter.GaussianBlur(1.6)), dtype=np.float32)[..., None] / 255
         frame = base * (1 - mk) + 240 * mk
         ff.stdin.write(frame.astype(np.uint8).tobytes())
+    ff.stdin.close()
+    ff.wait()
+
+
+def bright_sky_mask(img):
+    """Sky of a daylight/dawn image: smooth (no edges/texture) pixels connected to the top edge.
+    Architecture, minarets and crowds have edges, so they are left out."""
+    from scipy import ndimage
+    a = np.asarray(img.convert("RGB"), dtype=np.float32)
+    lum = 0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]
+    mu = ndimage.uniform_filter(lum, 7)
+    sd = np.sqrt(np.maximum(ndimage.uniform_filter(lum ** 2, 7) - mu ** 2, 0))
+    cand = sd < 4.0
+    lab, _ = ndimage.label(cand)
+    mask = np.isin(lab, list(set(np.unique(lab[:3])) - {0}))
+    mask = ndimage.binary_closing(mask, iterations=2)
+    lab, _ = ndimage.label(~mask)                      # fill small enclosed bits (thin cloud edges), not buildings
+    sizes = ndimage.sum(np.ones_like(lab), lab, range(lab.max() + 1))
+    small = np.isin(lab, np.where(sizes < 1500)[0]) & (lab > 0)
+    mask = mask | small
+    mask = ndimage.binary_erosion(mask, iterations=2)
+    return ndimage.gaussian_filter(mask.astype(np.float32), 1.2)
+
+
+def clean_sky_plate(img, m, extra):
+    """Sky-only plate: each row's non-sky gaps filled by interpolating the sky on both sides, rows below the
+    horizon copy the last sky row; padded by `extra` px (mirrored) for drifting."""
+    a = np.asarray(img.convert("RGB"), dtype=np.float32)
+    h, w = m.shape
+    sky = m > 0.5
+    out = a.copy()
+    xs = np.arange(w)
+    last = None
+    for y in range(h):
+        row = sky[y]
+        if row.sum() > w * 0.05:
+            for c in range(3):
+                out[y, :, c] = np.interp(xs, xs[row], a[y, row, c])
+            last = out[y].copy()
+        elif last is not None:
+            out[y] = last
+    from scipy import ndimage
+    out = ndimage.gaussian_filter(out, (3, 3, 0))
+    return np.concatenate([out[:, extra:0:-1], out, out[:, -2:-extra - 2:-1]], axis=1)
+
+
+def make_image_loop(bg_img, overlay_png, out, birds=6, drift_px=40, bird_y=0.38):
+    """Seamless 30 s loop for full-image styles: the image's own sky drifts slowly (clean plate, cross-faded
+    so the end meets the start), a light flock of distant birds crosses once behind the minarets, text on top."""
+    img = cover(bg_img.convert("RGB"))
+    m = bright_sky_mask(img)
+    base = np.asarray(img, dtype=np.float32)
+    plate = clean_sky_plate(img, m, drift_px + 2)
+    ov = np.asarray(Image.open(overlay_png).convert("RGBA"), dtype=np.float32)
+    ova, ovc = ov[..., 3:4] / 255, ov[..., :3]
+    m3 = m[..., None]
+    n_frames = FPS * SKY_LOOP_SECONDS
+    rng = np.random.default_rng(11)
+    k = birds
+    fx = np.abs(np.arange(k) - k // 2) * rng.uniform(28, 40, k) + rng.uniform(-8, 8, k)
+    fy = (np.arange(k) - k // 2) * rng.uniform(14, 20, k) + rng.uniform(-6, 6, k)
+    size = rng.uniform(7, 11, k)
+    flap = rng.integers(22, 30, k)
+    ph = rng.uniform(0, 2 * np.pi, k)
+    y_route = bird_y * H
+    ff = subprocess.Popen([
+        "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+        "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "26", "-pix_fmt", "yuv420p",
+        "-g", str(FPS * 10), "-movflags", "+faststart", str(out),
+    ], stdin=subprocess.PIPE)
+    off0 = drift_px + 2
+    for f in range(n_frames):
+        t = f / n_frames
+        o1 = int(round(t * drift_px)); o2 = int(round((t - 1) * drift_px))
+        cur = plate[:, off0 + o1: off0 + o1 + W] * (1 - t) + plate[:, off0 + o2: off0 + o2 + W] * t
+        layer = Image.new("L", (W, H), 0)
+        u = (t - 0.2) / 0.6
+        if 0 <= u <= 1:
+            dr = ImageDraw.Draw(layer)
+            cx = -300 + u * (W + 600)                          # left -> right, away from the text side
+            cy = y_route - 30 * np.sin(u * np.pi) - 20 * u
+            for i in range(k):
+                _bird(dr, cx - fx[i], cy + fy[i], size[i], 2 * np.pi * flap[i] * t + ph[i])
+        bm = np.asarray(layer.filter(ImageFilter.GaussianBlur(0.8)), dtype=np.float32)[..., None] / 255 * 0.7
+        cur = cur * (1 - bm) + np.array([70, 70, 80]) * bm
+        frame = base * (1 - m3) + cur * m3
+        frame = frame * (1 - ova) + ovc * ova
+        ff.stdin.write(np.clip(frame, 0, 255).astype(np.uint8).tobytes())
     ff.stdin.close()
     ff.wait()
 

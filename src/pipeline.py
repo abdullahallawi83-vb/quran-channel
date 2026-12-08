@@ -372,26 +372,56 @@ def style_of(r):
     return None
 
 
-def style_sky(style):
-    """Local sky plate for a style; downloaded once from settings.styles[style].sky_url and committed."""
-    meta = _styles().get(style) or {}
+def style_asset(style, key="sky"):
+    """Local file for a style asset (sky plate or full background image); downloaded once from
+    settings.styles[style][<key>_url] and committed under assets/styles/<style>/."""
     STYLES.update(_styles())
+    meta = STYLES.get(style) or {}
     d = STYLES_DIR / style
-    p = next(iter(sorted(d.glob("sky.*"))), None) if d.exists() else None
+    p = next(iter(sorted(d.glob(f"{key}.*"))), None) if d.exists() else None
     if p:
         return p
-    if not meta.get("sky_url"):
+    if not meta.get(f"{key}_url"):
         return None
     d.mkdir(parents=True, exist_ok=True)
-    p = d / "sky.png"
-    req = urllib.request.Request(meta["sky_url"], headers={"User-Agent": "quran-channel/1.0"})
+    p = d / f"{key}.png"
+    req = urllib.request.Request(meta[f"{key}_url"], headers={"User-Agent": "quran-channel/1.0"})
     with urllib.request.urlopen(req, timeout=120) as r, open(p, "wb") as f:
         f.write(r.read())
     Image.open(p).verify()
     if os.environ.get("GITHUB_ACTIONS"):
         _git("add", "-f", str(p))
-        commit(f"style {style}: sky plate")
+        commit(f"style {style}: {key}")
     return p
+
+
+def style_sky(style):
+    return style_asset(style, "sky")
+
+
+def render_styled(style, s, r_name_ar, r_name_en, card, work, photo, theme, wm, tag):
+    """Card + loop for a style. Returns loop path, or None if the style has no usable asset."""
+    meta = STYLES.get(style) or {}
+    ovl = work / f"ov-{tag}.png"
+    loop = work / f"loop-{tag}.mp4"
+    if meta.get("image_url") or any((STYLES_DIR / style).glob("image.*")):
+        img_p = style_asset(style, "image")
+        if img_p:  # full new background image (e.g. "morning"): own layout + colour, its own sky drifts
+            bg = Image.open(img_p)
+            render.make_card(s["ar"], s["en"], r_name_ar, r_name_en, card, photo, bg, watermark=wm,
+                             overlay_out=ovl, layout=meta.get("layout"))
+            render.make_image_loop(bg, ovl, loop, birds=int(meta.get("birds", 6)),
+                                   drift_px=int(meta.get("drift_px", 40)))
+            return loop
+    sky = style_sky(style)
+    if sky:  # sky replaced on the channel theme
+        base = Image.open(theme or render.THEME)
+        render.make_card(s["ar"], s["en"], r_name_ar, r_name_en, card, photo, render.compose_sunset(base, sky),
+                         watermark=wm, overlay_out=ovl)
+        render.make_sky_loop(base, sky, ovl, loop, birds=int(meta.get("birds", 7)),
+                             drift_px=int(meta.get("drift_px", 40)))
+        return loop
+    return None
 
 
 def build_video(r, s, raw_audio, work, basmala=None):
@@ -408,16 +438,9 @@ def build_video(r, s, raw_audio, work, basmala=None):
     st = load(SETTINGS, {})
     wm = st.get("watermark", False) and s["n"] > int(st.get("watermark_after", {}).get(r["id"], 0))
     style = style_of(r)
-    sky = style_sky(style) if style else None
     out = work / f"{r['id']}-{s['n']:03d}-{s['en']}.mp4"
-    if sky:  # sunset style: sky replaced on the channel theme, living sky (drifting clouds + light flock of birds)
-        base = Image.open(theme or render.THEME)
-        ovl = work / f"ov-{s['n']:03d}.png"
-        render.make_card(s["ar"], s["en"], r["name_ar"], r["name_en"], card, photo,
-                         render.compose_sunset(base, sky), watermark=wm, overlay_out=ovl)
-        loop = work / f"loop-{s['n']:03d}.mp4"
-        render.make_sky_loop(base, sky, ovl, loop, birds=int(STYLES[style].get("birds", 7)),
-                             drift_px=int(STYLES[style].get("drift_px", 40)))
+    loop = render_styled(style, s, r["name_ar"], r["name_en"], card, work, photo, theme, wm, f"{s['n']:03d}") if style else None
+    if loop:
         render.make_video(loop, audio, out)
         a, v = render.audio_duration(audio), render.audio_duration(out)
         if abs(a - v) > 2.0:
@@ -793,21 +816,17 @@ def run_preview(rid, n):
 
 
 def run_style_preview(style, name_ar, name_en, n=1):
-    """Render the style's still card + a 12 s piece of its loop into previews/ (no upload) for approval."""
-    sky = style_sky(style)
-    if not sky:
-        raise SystemExit(f"style {style}: no sky plate")
+    """Render the style's still card + a 14 s piece of its loop into previews/ (no upload) for approval."""
+    STYLES.update(_styles())
     s = SURAHS[n]
     out_dir = ROOT / "previews"
     out_dir.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        base = Image.open(render.THEME)
-        card, ovl, loop = out_dir / f"style_{style}.jpg", work / "ov.png", work / "loop.mp4"
-        render.make_card(s["ar"], s["en"], name_ar, name_en, card, None, render.compose_sunset(base, sky),
-                         watermark=True, overlay_out=ovl)
-        render.make_sky_loop(base, sky, ovl, loop, birds=int(STYLES.get(style, {}).get("birds", 7)),
-                             drift_px=int(STYLES.get(style, {}).get("drift_px", 40)))
+        card = out_dir / f"style_{style}.jpg"
+        loop = render_styled(style, s, name_ar, name_en, card, work, None, None, True, "pv")
+        if not loop:
+            raise SystemExit(f"style {style}: no assets")
         clip = out_dir / f"style_{style}.mp4"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "4", "-i", str(loop), "-t", "14",
                         "-vf", "scale=1280:-2", "-c:v", "libx264", "-crf", "24", "-an", str(clip)], check=True)

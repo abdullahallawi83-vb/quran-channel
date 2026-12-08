@@ -204,6 +204,7 @@ def auto_queue(cfg, state, settings):
     waiting = [r for r in cfg if r.get("status") in (None, "new")]
     if waiting:
         waiting[0]["status"] = "approved"
+        waiting[0].setdefault("style", style_of(waiting[0]) or reuse_style(cfg))
         alert(state, f"بدأت حملة {waiting[0]['name_ar']} تلقائياً")
         return cfg
     names = {r["name_ar"] for r in cfg}
@@ -213,9 +214,7 @@ def auto_queue(cfg, state, settings):
         cfg.append({"id": f"mp3q-{c['mp3q_id']}", "name_ar": c["name_ar"], "name_en": c["name_en"] or c["name_ar"],
                     "source": "mp3quran", "server": c["server"], "surah_list": c["surah_list"],
                     "status": "approved", "effect": True, "density": 0.6, "keep_copy": True})
-        st = style_of(cfg[-1])
-        if st:
-            cfg[-1]["style"] = st
+        cfg[-1]["style"] = style_of(cfg[-1]) or reuse_style(cfg)
         alert(state, f"بدأت حملة {c['name_ar']} تلقائياً")
         break
     return cfg
@@ -395,6 +394,14 @@ def style_asset(style, key="sky"):
         _git("add", "-f", str(p))
         commit(f"style {style}: {key}")
     return p
+
+
+def reuse_style(cfg):
+    """No theme prepared for this reciter: reuse a previously used one so publishing never waits.
+    Candidates = image styles + "default" (channel theme with the original effect); least used first."""
+    names = [k for k, v in _styles().items() if v.get("image_url")] + ["default"]
+    used = {n: sum(1 for r in cfg if r.get("style", "default") == n) for n in names}
+    return min(names, key=lambda n: (used[n], names.index(n)))
 
 
 def style_sky(style):

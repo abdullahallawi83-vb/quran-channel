@@ -611,7 +611,9 @@
      "duration": 254,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-061-As-Saff.mp4"
     },
-    "62": {},
+    "62": {
+     "attempts": 1
+    },
     "63": {},
     "64": {},
     "65": {},
@@ -765,8 +767,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-08T19:00:01+00:00",
-  "text": "رفع سورة الصف إلى يوتيوب"
+  "at": "2026-12-08T19:00:14+00:00",
+  "text": "رفع سورة الجمعة إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

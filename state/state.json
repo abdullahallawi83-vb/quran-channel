@@ -651,7 +651,9 @@
      "duration": 350,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-065-At-Talaq.mp4"
     },
-    "66": {},
+    "66": {
+     "attempts": 1
+    },
     "67": {},
     "68": {},
     "69": {},
@@ -801,8 +803,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-08T19:00:47+00:00",
-  "text": "رفع سورة الطلاق إلى يوتيوب"
+  "at": "2026-12-08T19:00:58+00:00",
+  "text": "رفع سورة التحريم إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

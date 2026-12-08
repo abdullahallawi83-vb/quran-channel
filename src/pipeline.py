@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render  # noqa: E402
+import fx  # noqa: E402
 from PIL import Image  # noqa: E402
 import youtube  # noqa: E402
 
@@ -352,6 +353,7 @@ def basmala_clip(r, files, work, state):
 
 
 STYLES_DIR = ROOT / "assets" / "styles"
+FX_CACHE = Path(tempfile.gettempdir()) / "fx-cache"  # text-free theme loops, rendered once per run
 
 
 def _styles():
@@ -410,8 +412,8 @@ def render_styled(style, s, r_name_ar, r_name_en, card, work, photo, theme, wm, 
             bg = Image.open(img_p)
             render.make_card(s["ar"], s["en"], r_name_ar, r_name_en, card, photo, bg, watermark=wm,
                              overlay_out=ovl, layout=meta.get("layout"))
-            render.make_image_loop(bg, ovl, loop, birds=int(meta.get("birds", 6)),
-                                   drift_px=int(meta.get("drift_px", 40)))
+            bg_loop, near = fx.fx_layers(img_p, meta.get("effects", ["clouds", "birds"]), FX_CACHE, meta.get("fx", {}))
+            fx.compose_loop(bg_loop, ovl, near, loop)
             return loop
     sky = style_sky(style)
     if sky:  # sky replaced on the channel theme

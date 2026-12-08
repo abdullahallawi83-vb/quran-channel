@@ -166,7 +166,7 @@ def _bird(dr, x, y, s, phase):
     for side in (-1, 1):
         tip = (x + side * s, y - lift)
         mid = (x + side * s * 0.5, y - s * 0.25 - lift * 0.4)
-        dr.line([tip, mid, (x, y)], fill=255, width=max(2, int(s / 5)), joint="curve")
+        dr.line([tip, mid, (x, y)], fill=255, width=max(2, int(s / 4)), joint="curve")
 
 
 def make_sky_loop(theme_img, sky_path, overlay_png, out, birds=7, drift_px=60):

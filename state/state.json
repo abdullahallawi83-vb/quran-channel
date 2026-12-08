@@ -661,7 +661,9 @@
      "duration": 307,
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-066-At-Tahrim.mp4"
     },
-    "67": {},
+    "67": {
+     "attempts": 1
+    },
     "68": {},
     "69": {},
     "70": {},
@@ -810,8 +812,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-08T19:00:58+00:00",
-  "text": "رفع سورة التحريم إلى يوتيوب"
+  "at": "2026-12-08T19:01:11+00:00",
+  "text": "رفع سورة الملك إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

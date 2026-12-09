@@ -723,7 +723,9 @@
      "meta_v": "fd3fa621",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-072-Al-Jinn.mp4"
     },
-    "73": {},
+    "73": {
+     "attempts": 1
+    },
     "74": {},
     "75": {},
     "76": {},
@@ -876,8 +878,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-09T19:00:17+00:00",
-  "text": "رفع سورة الجن إلى يوتيوب"
+  "at": "2026-12-09T19:00:31+00:00",
+  "text": "رفع سورة المزمل إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

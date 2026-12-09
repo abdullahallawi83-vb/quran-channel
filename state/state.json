@@ -779,7 +779,15 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-077-Al-Mursalat.mp4"
     },
     "78": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "Nz3uiAcelXs",
+     "at": "2026-12-09T19:01:49+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 255,
+     "meta_v": "fd3fa621",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-078-An-Naba.mp4"
     },
     "79": {},
     "80": {},
@@ -1688,7 +1696,7 @@
    {
     "r": "yasser-aldosari",
     "n": 78,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

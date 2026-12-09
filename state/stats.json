@@ -1,14 +1,14 @@
 {
- "updated": "2026-12-08T15:00:57+00:00",
+ "updated": "2026-12-09T16:44:12+00:00",
  "channel": {
   "title": "القرآن الكريم كاملاً",
-  "subscribers": 21,
-  "views": 5877,
-  "videos": 61
+  "subscribers": 22,
+  "views": 6888,
+  "videos": 71
  },
  "videos": {
   "N__-M_ZISn4": {
-   "views": 100,
+   "views": 105,
    "likes": 2,
    "comments": 0,
    "privacy": "public",
@@ -26,7 +26,7 @@
    "blocked_in": []
   },
   "DB4OYZCM-4E": {
-   "views": 477,
+   "views": 480,
    "likes": 4,
    "comments": 0,
    "privacy": "public",
@@ -44,7 +44,7 @@
    "blocked_in": []
   },
   "-auJwbTzPIw": {
-   "views": 114,
+   "views": 122,
    "likes": 2,
    "comments": 0,
    "privacy": "public",
@@ -62,7 +62,7 @@
    "blocked_in": []
   },
   "URHKyAJcz0E": {
-   "views": 88,
+   "views": 105,
    "likes": 3,
    "comments": 0,
    "privacy": "public",
@@ -71,7 +71,7 @@
    "blocked_in": []
   },
   "kfDp-EE5avM": {
-   "views": 183,
+   "views": 193,
    "likes": 3,
    "comments": 0,
    "privacy": "public",
@@ -80,7 +80,7 @@
    "blocked_in": []
   },
   "IZcuwS-ZBKg": {
-   "views": 180,
+   "views": 215,
    "likes": 3,
    "comments": 0,
    "privacy": "public",
@@ -89,7 +89,7 @@
    "blocked_in": []
   },
   "iOHXm69Vj3g": {
-   "views": 120,
+   "views": 160,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -98,7 +98,7 @@
    "blocked_in": []
   },
   "boW8aZDyCQs": {
-   "views": 101,
+   "views": 111,
    "likes": 2,
    "comments": 0,
    "privacy": "public",
@@ -107,7 +107,7 @@
    "blocked_in": []
   },
   "K7QzwduY2sc": {
-   "views": 70,
+   "views": 78,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -116,7 +116,7 @@
    "blocked_in": []
   },
   "LoKK-CjJo-M": {
-   "views": 116,
+   "views": 117,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -134,7 +134,7 @@
    "blocked_in": []
   },
   "7cKcs9gQSjc": {
-   "views": 156,
+   "views": 170,
    "likes": 2,
    "comments": 0,
    "privacy": "public",
@@ -143,7 +143,7 @@
    "blocked_in": []
   },
   "Q4v-cG5ucn4": {
-   "views": 104,
+   "views": 108,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -152,7 +152,7 @@
    "blocked_in": []
   },
   "HBGLNDZW4U8": {
-   "views": 152,
+   "views": 155,
    "likes": 3,
    "comments": 0,
    "privacy": "public",
@@ -161,69 +161,6 @@
    "blocked_in": []
   },
   "wYa-WdWyx8w": {
-   "views": 110,
-   "likes": 1,
-   "comments": 0,
-   "privacy": "public",
-   "upload_status": "processed",
-   "rejection": null,
-   "blocked_in": []
-  },
-  "rmGimyq7pDM": {
-   "views": 95,
-   "likes": 3,
-   "comments": 0,
-   "privacy": "public",
-   "upload_status": "processed",
-   "rejection": null,
-   "blocked_in": []
-  },
-  "PSERsqH2u_0": {
-   "views": 28,
-   "likes": 1,
-   "comments": 0,
-   "privacy": "public",
-   "upload_status": "processed",
-   "rejection": null,
-   "blocked_in": []
-  },
-  "avicA_mk1Lo": {
-   "views": 96,
-   "likes": 1,
-   "comments": 0,
-   "privacy": "public",
-   "upload_status": "processed",
-   "rejection": null,
-   "blocked_in": []
-  },
-  "c9hzs1ALxoA": {
-   "views": 37,
-   "likes": 2,
-   "comments": 0,
-   "privacy": "public",
-   "upload_status": "processed",
-   "rejection": null,
-   "blocked_in": []
-  },
-  "2_oi-ztWk4w": {
-   "views": 79,
-   "likes": 2,
-   "comments": 0,
-   "privacy": "public",
-   "upload_status": "processed",
-   "rejection": null,
-   "blocked_in": []
-  },
-  "n-sdUJQewSc": {
-   "views": 506,
-   "likes": 7,
-   "comments": 0,
-   "privacy": "public",
-   "upload_status": "processed",
-   "rejection": null,
-   "blocked_in": []
-  },
-  "56Oqx3BqnUg": {
    "views": 128,
    "likes": 1,
    "comments": 0,
@@ -232,9 +169,72 @@
    "rejection": null,
    "blocked_in": []
   },
+  "rmGimyq7pDM": {
+   "views": 118,
+   "likes": 3,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "PSERsqH2u_0": {
+   "views": 39,
+   "likes": 1,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "avicA_mk1Lo": {
+   "views": 102,
+   "likes": 1,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "c9hzs1ALxoA": {
+   "views": 38,
+   "likes": 2,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "2_oi-ztWk4w": {
+   "views": 84,
+   "likes": 2,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "n-sdUJQewSc": {
+   "views": 514,
+   "likes": 7,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "56Oqx3BqnUg": {
+   "views": 176,
+   "likes": 1,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
   "ILJdW8eWV-0": {
-   "views": 980,
-   "likes": 10,
+   "views": 1453,
+   "likes": 11,
    "comments": 0,
    "privacy": "public",
    "upload_status": "processed",
@@ -242,7 +242,7 @@
    "blocked_in": []
   },
   "dySDjEMRJEU": {
-   "views": 96,
+   "views": 109,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -251,7 +251,7 @@
    "blocked_in": []
   },
   "zPRAU_3-iu8": {
-   "views": 176,
+   "views": 186,
    "likes": 0,
    "comments": 0,
    "privacy": "public",
@@ -260,7 +260,7 @@
    "blocked_in": []
   },
   "HlXl5bvhhio": {
-   "views": 116,
+   "views": 123,
    "likes": 2,
    "comments": 0,
    "privacy": "public",
@@ -269,7 +269,7 @@
    "blocked_in": []
   },
   "QUTyHyvO55s": {
-   "views": 143,
+   "views": 165,
    "likes": 2,
    "comments": 0,
    "privacy": "public",
@@ -287,7 +287,7 @@
    "blocked_in": []
   },
   "-JMjDLc-1W8": {
-   "views": 3,
+   "views": 5,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -296,7 +296,7 @@
    "blocked_in": []
   },
   "nKe6iJIe8yU": {
-   "views": 381,
+   "views": 423,
    "likes": 5,
    "comments": 1,
    "privacy": "public",
@@ -305,7 +305,7 @@
    "blocked_in": []
   },
   "tE9pYdvBHMo": {
-   "views": 54,
+   "views": 62,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -314,7 +314,7 @@
    "blocked_in": []
   },
   "pdPPSSy25UE": {
-   "views": 59,
+   "views": 63,
    "likes": 2,
    "comments": 0,
    "privacy": "public",
@@ -323,7 +323,7 @@
    "blocked_in": []
   },
   "FMxrKMy-u-k": {
-   "views": 128,
+   "views": 132,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -332,7 +332,7 @@
    "blocked_in": []
   },
   "nd8_iM25odM": {
-   "views": 98,
+   "views": 100,
    "likes": 3,
    "comments": 0,
    "privacy": "public",
@@ -341,7 +341,7 @@
    "blocked_in": []
   },
   "tHqMCFY12rk": {
-   "views": 88,
+   "views": 89,
    "likes": 2,
    "comments": 0,
    "privacy": "public",
@@ -350,7 +350,7 @@
    "blocked_in": []
   },
   "3JJixd0QWOA": {
-   "views": 40,
+   "views": 41,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -359,7 +359,7 @@
    "blocked_in": []
   },
   "2vaIrJPWcr8": {
-   "views": 151,
+   "views": 161,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -368,7 +368,7 @@
    "blocked_in": []
   },
   "EUa-7gx_iIg": {
-   "views": 114,
+   "views": 117,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -377,7 +377,7 @@
    "blocked_in": []
   },
   "IoUukvE_Mj4": {
-   "views": 49,
+   "views": 55,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -395,7 +395,7 @@
    "blocked_in": []
   },
   "SR_QgDisHE0": {
-   "views": 7,
+   "views": 13,
    "likes": 0,
    "comments": 0,
    "privacy": "public",
@@ -422,7 +422,7 @@
    "blocked_in": []
   },
   "RZEXtByJcbU": {
-   "views": 68,
+   "views": 84,
    "likes": 0,
    "comments": 0,
    "privacy": "public",
@@ -431,7 +431,7 @@
    "blocked_in": []
   },
   "n-gRbod89zs": {
-   "views": 10,
+   "views": 21,
    "likes": 0,
    "comments": 0,
    "privacy": "public",
@@ -440,7 +440,7 @@
    "blocked_in": []
   },
   "R_QZtLKA8ec": {
-   "views": 45,
+   "views": 48,
    "likes": 0,
    "comments": 0,
    "privacy": "public",
@@ -449,7 +449,7 @@
    "blocked_in": []
   },
   "Aid1vz5Tm7g": {
-   "views": 49,
+   "views": 51,
    "likes": 0,
    "comments": 0,
    "privacy": "public",
@@ -458,7 +458,7 @@
    "blocked_in": []
   },
   "1BW0NHl39AA": {
-   "views": 32,
+   "views": 35,
    "likes": 0,
    "comments": 0,
    "privacy": "public",
@@ -467,7 +467,7 @@
    "blocked_in": []
   },
   "wCLwvh0niUA": {
-   "views": 10,
+   "views": 20,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -503,7 +503,7 @@
    "blocked_in": []
   },
   "QsMGVqSrP7U": {
-   "views": 23,
+   "views": 25,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -512,7 +512,7 @@
    "blocked_in": []
   },
   "ioEv62P4-U0": {
-   "views": 16,
+   "views": 21,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -521,7 +521,7 @@
    "blocked_in": []
   },
   "07Vi29Wr0y4": {
-   "views": 23,
+   "views": 26,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -530,7 +530,7 @@
    "blocked_in": []
   },
   "JS9rx0GcoIk": {
-   "views": 34,
+   "views": 39,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -539,7 +539,7 @@
    "blocked_in": []
   },
   "R18MeIXZJ5k": {
-   "views": 8,
+   "views": 28,
    "likes": 1,
    "comments": 0,
    "privacy": "public",
@@ -548,8 +548,98 @@
    "blocked_in": []
   },
   "l2o0YJwfB_Y": {
-   "views": 57,
+   "views": 60,
    "likes": 1,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "1axvHqJJKcg": {
+   "views": 16,
+   "likes": 1,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "CuTWdGfzypg": {
+   "views": 3,
+   "likes": 0,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "xm9Y2tJfhMI": {
+   "views": 1,
+   "likes": 0,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "ln2SSnVX3Uk": {
+   "views": 12,
+   "likes": 0,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "0KZ92Jk4fdI": {
+   "views": 10,
+   "likes": 0,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "4a9tUW60qEQ": {
+   "views": 18,
+   "likes": 1,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "Dyu6YH-eNGQ": {
+   "views": 14,
+   "likes": 0,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "Wn7bsNu8PL4": {
+   "views": 10,
+   "likes": 1,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "crJOc10YAWg": {
+   "views": 55,
+   "likes": 0,
+   "comments": 0,
+   "privacy": "public",
+   "upload_status": "processed",
+   "rejection": null,
+   "blocked_in": []
+  },
+  "cK2BYIFI4MQ": {
+   "views": 11,
+   "likes": 0,
    "comments": 0,
    "privacy": "public",
    "upload_status": "processed",

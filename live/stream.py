@@ -4,10 +4,11 @@ Rules (config/live.json):
   * surahs always in mushaf order; a new khatma starts after An-Nas
   * reciter picked at random per surah, never the same reciter twice in a row when switching
   * a reciter keeps the following surahs until his accumulated time passes min_seconds (Juz' Amma is short)
-  * screen = the channel card (reciter + surah), refreshed at every switch
+  * screen = Dosari's videos look: Makkah theme + falling drops loop, with reciter and surah text
+    redrawn at every switch
 
-Design: one long-lived ffmpeg encoder. Video = the card file re-read every frame (atomically replaced on
-switch). Audio = raw PCM written by this script at real-time pace, so there are no timestamp joins between
+Design: one long-lived ffmpeg encoder. Video = the drops loop (rendered once, looped forever) with the
+text layer on top; the text PNG is re-read twice a second and atomically replaced on switch. Audio = raw PCM written by this script at real-time pace, so there are no timestamp joins between
 surahs. If RTMP drops, only the encoder restarts; the khatma position is saved and survives reboots.
 
 Usage:
@@ -37,7 +38,8 @@ SURAHS = {s["n"]: s for s in json.loads((ROOT / "data" / "surahs.json").read_tex
 WORK = Path(os.environ.get("LIVE_WORK", ROOT / "live" / "work"))
 STATE = WORK / "state.json"
 SOURCES = WORK / "sources.json"
-CARD = WORK / "card.jpg"
+OVERLAY = WORK / "overlay.png"
+BG_LOOP = WORK / "bg_loop.mp4"
 RATE, CH = 44100, 2
 BPS = RATE * CH * 2  # bytes per second of s16le
 UA = {"User-Agent": "quran-channel-live/1.0"}
@@ -209,26 +211,43 @@ def producer(cfg, planner, avail, q, stop):
 
 
 # ---------------------------------------------------------------- output
+def make_background(cfg):
+    """Theme + drops loop without text, same renderer and density as the published videos. Rendered once."""
+    if BG_LOOP.exists():
+        return
+    import render
+    from PIL import Image
+    bg = WORK / "bg.jpg"
+    render.cover(Image.open(render.THEME).convert("RGB")).save(bg, quality=95)
+    log("rendering background loop (one time)")
+    tmp = WORK / "bg_loop.tmp.mp4"
+    render.make_loop(bg, tmp, float(cfg.get("effect_density", 0.6)))
+    os.replace(tmp, BG_LOOP)
+
+
 def make_card(cfg, r, n):
-    import render  # channel card design (src/render.py)
+    """Text layer only (reciter + surah + watermark), channel card layout, transparent elsewhere."""
+    import render
     s = SURAHS[n]
-    tmp = WORK / "card.next.jpg"
     photo = next((p for p in (ROOT / "reciters" / r["id"]).glob("photo.*")), None) if r.get("photo", True) else None
-    render.make_card(s["ar"], s["en"], r["name_ar"], r["name_en"], tmp, photo, None,
-                     watermark=bool(cfg.get("watermark", True)))
-    os.replace(tmp, CARD)  # the encoder re-reads this file every frame
+    tmp = WORK / "overlay.next.png"
+    render.make_card(s["ar"], s["en"], r["name_ar"], r["name_en"], WORK / "card.jpg", photo, None,
+                     watermark=bool(cfg.get("watermark", True)), overlay_out=tmp)
+    os.replace(tmp, OVERLAY)  # the encoder re-reads this file
 
 
 def encoder_cmd(cfg, key):
     v, a = cfg.get("video", {}), cfg.get("audio", {})
-    fps, br = int(v.get("fps", 15)), v.get("bitrate", "2500k")
+    fps, br = int(v.get("fps", 24)), v.get("bitrate", "4000k")
     kbps = int(re.sub(r"\D", "", br))
     return ["ffmpeg", "-hide_banner", "-loglevel", "warning", "-nostdin",
-            "-re", "-thread_queue_size", "64", "-f", "image2", "-loop", "1", "-framerate", str(fps), "-i", str(CARD),
+            "-re", "-stream_loop", "-1", "-thread_queue_size", "64", "-i", str(BG_LOOP),
+            "-re", "-thread_queue_size", "64", "-f", "image2", "-loop", "1", "-framerate", "2", "-i", str(OVERLAY),
             "-thread_queue_size", "512", "-f", "s16le", "-ar", str(RATE), "-ac", str(CH), "-i", "pipe:0",
-            "-map", "0:v", "-map", "1:a",
-            "-vf", f"scale={v.get('width', 1920)}:{v.get('height', 1080)},format=yuv420p",
-            "-c:v", "libx264", "-preset", v.get("preset", "veryfast"), "-tune", "stillimage",
+            "-filter_complex", f"[0:v][1:v]overlay=0:0,scale={v.get('width', 1920)}:{v.get('height', 1080)},"
+                               f"fps={fps},format=yuv420p[v]",
+            "-map", "[v]", "-map", "2:a",
+            "-c:v", "libx264", "-preset", v.get("preset", "veryfast"),
             "-r", str(fps), "-g", str(fps * 2), "-keyint_min", str(fps * 2), "-sc_threshold", "0",
             "-b:v", br, "-maxrate", br, "-bufsize", f"{kbps * 2}k", "-x264-params", "nal-hrd=cbr",
             "-c:a", "aac", "-b:a", a.get("bitrate", "128k"), "-ar", str(RATE),
@@ -298,6 +317,7 @@ def run(args):
     log(f"resume: khatma {planner.khatma}, surah {planner.n}, reciter {planner.forced or '-'}")
     q, stop = queue.Queue(maxsize=2), threading.Event()
     threading.Thread(target=producer, args=(cfg, planner, avail, q, stop), daemon=True).start()
+    make_background(cfg)
     first = q.get()
     make_card(cfg, first["r"], first["n"])
     out = Output(cfg, key)

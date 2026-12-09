@@ -2,19 +2,54 @@
  "min_seconds": 600,
  "gap_seconds": 1.5,
  "rtmp_url": "rtmp://a.rtmp.youtube.com/live2",
- "video": {"width": 1920, "height": 1080, "fps": 15, "bitrate": "2500k", "preset": "veryfast"},
- "audio": {"bitrate": "128k", "loudnorm": true},
- "watermark": true,
+ "video": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "bitrate": "4000k",
+  "preset": "veryfast"
+ },
+ "audio": {
+  "bitrate": "128k",
+  "loudnorm": true
+ },
  "reciters": [
-  {"id": "yasser-aldosari", "name_ar": "ياسر الدوسري", "name_en": "Yasser Al-Dosari",
-   "archive_id": "Yasser_Aldosari_MP3_Quran"},
-  {"id": "minshawi", "name_ar": "محمد صديق المنشاوي", "name_en": "Mohamed Siddiq Al-Minshawi",
-   "archive_id": "", "mp3quran": "محمد صديق المنشاوي"},
-  {"id": "husary", "name_ar": "محمود خليل الحصري", "name_en": "Mahmoud Khalil Al-Husary",
-   "archive_id": "", "mp3quran": "محمود خليل الحصري"},
-  {"id": "abdulbasit", "name_ar": "عبدالباسط عبدالصمد", "name_en": "Abdul Basit Abdul Samad",
-   "archive_id": "", "mp3quran": "عبدالباسط عبدالصمد"},
-  {"id": "raad-alkurdi", "name_ar": "رعد محمد الكردي", "name_en": "Raad Al-Kurdi",
-   "archive_id": "", "mp3quran": "رعد محمد الكردي"}
- ]
+  {
+   "id": "yasser-aldosari",
+   "name_ar": "ياسر الدوسري",
+   "name_en": "Yasser Al-Dosari",
+   "archive_id": "",
+   "mp3quran": "ياسر الدوسري"
+  },
+  {
+   "id": "minshawi",
+   "name_ar": "محمد صديق المنشاوي",
+   "name_en": "Mohamed Siddiq Al-Minshawi",
+   "archive_id": "",
+   "mp3quran": "محمد صديق المنشاوي"
+  },
+  {
+   "id": "husary",
+   "name_ar": "محمود خليل الحصري",
+   "name_en": "Mahmoud Khalil Al-Husary",
+   "archive_id": "",
+   "mp3quran": "محمود خليل الحصري"
+  },
+  {
+   "id": "abdulbasit",
+   "name_ar": "عبدالباسط عبدالصمد",
+   "name_en": "Abdul Basit Abdul Samad",
+   "archive_id": "",
+   "mp3quran": "عبدالباسط عبدالصمد"
+  },
+  {
+   "id": "raad-alkurdi",
+   "name_ar": "رعد محمد الكردي",
+   "name_en": "Raad Al-Kurdi",
+   "archive_id": "",
+   "mp3quran": "رعد محمد الكردي"
+  }
+ ],
+ "effect_density": 0.6,
+ "watermark": true
 }

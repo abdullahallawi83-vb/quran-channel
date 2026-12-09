@@ -801,7 +801,15 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-079-An-Nazi%27at.mp4"
     },
     "80": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "K7mjr8U2Uqs",
+     "at": "2026-12-09T19:02:16+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 183,
+     "meta_v": "fd3fa621",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-080-Abasa.mp4"
     },
     "81": {},
     "82": {}
@@ -1718,7 +1726,7 @@
    {
     "r": "yasser-aldosari",
     "n": 80,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

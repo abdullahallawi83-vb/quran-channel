@@ -800,7 +800,9 @@
      "meta_v": "fd3fa621",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-079-An-Nazi%27at.mp4"
     },
-    "80": {},
+    "80": {
+     "attempts": 1
+    },
     "81": {},
     "82": {}
    },
@@ -946,8 +948,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-09T19:01:58+00:00",
-  "text": "رفع سورة النازعات إلى يوتيوب"
+  "at": "2026-12-09T19:02:12+00:00",
+  "text": "رفع سورة عبس إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

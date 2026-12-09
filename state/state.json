@@ -778,7 +778,9 @@
      "meta_v": "fd3fa621",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-077-Al-Mursalat.mp4"
     },
-    "78": {},
+    "78": {
+     "attempts": 1
+    },
     "79": {},
     "80": {},
     "81": {},
@@ -926,8 +928,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-09T19:01:32+00:00",
-  "text": "رفع سورة المرسلات إلى يوتيوب"
+  "at": "2026-12-09T19:01:45+00:00",
+  "text": "رفع سورة النبأ إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

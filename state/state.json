@@ -811,7 +811,9 @@
      "meta_v": "fd3fa621",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-080-Abasa.mp4"
     },
-    "81": {},
+    "81": {
+     "attempts": 1
+    },
     "82": {}
    },
    "playlist_id": "PLciNoJ533u7g",
@@ -956,8 +958,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-09T19:02:12+00:00",
-  "text": "رفع سورة عبس إلى يوتيوب"
+  "at": "2026-12-09T19:02:26+00:00",
+  "text": "رفع سورة التكوير إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

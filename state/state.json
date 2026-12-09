@@ -702,7 +702,7 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-070-Al-Ma%27arij.mp4"
     },
     "71": {
-     "attempts": 1
+     "attempts": 0
     },
     "72": {},
     "73": {},
@@ -722,6 +722,10 @@
   }
  },
  "alerts": [
+  {
+   "at": "2026-12-09T11:00:03+00:00",
+   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  },
   {
    "at": "2026-12-09T07:09:55+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
@@ -837,30 +841,15 @@
   {
    "at": "2026-12-05T23:00:03+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  },
-  {
-   "at": "2026-12-05T22:02:35+00:00",
-   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
   }
  ],
  "last_run": {
-  "at": "2026-12-09T07:09:57+00:00",
-  "start": "2026-12-09T07:09:18+00:00",
+  "at": "2026-12-09T11:00:03+00:00",
   "mode": "daily",
-  "published": 0,
-  "items": [],
-  "failed": [],
-  "notes": [
-   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  ],
-  "error": null,
-  "stopped": "limit"
+  "published": 0
  },
  "previews": [],
- "now": {
-  "at": "2026-12-09T11:00:01+00:00",
-  "text": "رفع سورة نوح إلى يوتيوب"
- },
+ "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
@@ -1579,69 +1568,5 @@
    "stopped": "limit"
   }
  },
- "prep": {
-  "publish_at": "2026-12-09T11:00:00+00:00",
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 71,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 72,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 73,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 74,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 75,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 76,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 77,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 78,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 79,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 80,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 81,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 82,
-    "st": "ready"
-   }
-  ]
- }
+ "prep": null
 }

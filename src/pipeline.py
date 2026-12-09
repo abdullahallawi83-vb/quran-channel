@@ -399,7 +399,8 @@ def style_asset(style, key="sky"):
 def reuse_style(cfg):
     """No theme prepared for this reciter: reuse a previously used one so publishing never waits.
     Candidates = image styles + "default" (channel theme with the original effect); least used first."""
-    names = [k for k, v in _styles().items() if v.get("image_url")] + ["default"]
+    names = [k for k, v in _styles().items()
+             if v.get("image_url") or any((STYLES_DIR / k).glob("image.*"))] + ["default"]
     used = {n: sum(1 for r in cfg if r.get("style", "default") == n) for n in names}
     return min(names, key=lambda n: (used[n], names.index(n)))
 

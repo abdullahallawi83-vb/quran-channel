@@ -1010,46 +1010,6 @@ def run_stats():
     save(STATS, stats)
     save(STATE, state)
     commit("stats refresh")
-    try:  # runs after the day's uploads, in leftover quota; never blocks publishing
-        refresh_descriptions(yt, state)
-    except Exception as e:  # noqa: BLE001
-        log(f"description refresh: {str(e)[:200]}")
-
-
-def refresh_descriptions(yt, state, limit=None):
-    """Re-describe already-published videos whose description predates the current subscribe line.
-    Only the description changes (title, tags, privacy untouched). Bounded per run, stops on quota."""
-    cfg, settings = load(CONFIG, []), load(SETTINGS, {})
-    limit = int(settings.get("meta_refresh_per_run", 40) if limit is None else limit)
-    ver, done = meta_version(settings), 0
-    by_id = {r["id"]: r for r in cfg}
-    for rid, rs in state.get("reciters", {}).items():
-        r = by_id.get(rid)
-        if not r:
-            continue
-        for n, e in sorted(rs.get("surahs", {}).items(), key=lambda kv: int(kv[0])):
-            if done >= limit:
-                break
-            if e.get("status") != "uploaded" or not e.get("video_id") or e.get("note") or e.get("meta_v") == ver:
-                continue
-            try:
-                youtube.update_description(yt, e["video_id"],
-                                           video_description(r, SURAHS[int(n)], rs.get("playlist_id"), settings))
-            except youtube.QuotaExceeded:
-                log("description refresh: quota reached, continues next run")
-                done = limit
-                break
-            except Exception as ex:  # noqa: BLE001
-                log(f"description refresh {rid} {n}: {str(ex)[:160]}")
-                continue
-            e["meta_v"] = ver
-            done += 1
-    left = sum(1 for rs in state.get("reciters", {}).values() for e in rs.get("surahs", {}).values()
-               if e.get("status") == "uploaded" and e.get("video_id") and not e.get("note") and e.get("meta_v") != ver)
-    log(f"description refresh: {done} updated, {left} left")
-    if done:
-        save(STATE, state)
-        commit(f"descriptions refreshed: {done}")
 
 
 def _pub_at(a):

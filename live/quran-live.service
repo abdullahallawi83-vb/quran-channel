@@ -1,0 +1,18 @@
+[Unit]
+Description=Quran channel 24/7 live stream
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=quranlive
+EnvironmentFile=/etc/quran-live.env
+WorkingDirectory=/opt/quran-channel
+# pull config changes (e.g. a new reciter) on every start
+ExecStartPre=-/usr/bin/git -C /opt/quran-channel pull -q
+ExecStart=/opt/quran-channel/.venv/bin/python /opt/quran-channel/live/stream.py
+Restart=always
+RestartSec=10
+PermissionsStartOnly=true
+
+[Install]
+WantedBy=multi-user.target

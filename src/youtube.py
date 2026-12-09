@@ -179,6 +179,19 @@ def update_video(yt, video_id, title, description, tags, privacy):
     return _execute(yt.videos().update(part="snippet,status", body=body))
 
 
+def update_description(yt, video_id, description):
+    """Replace only the description; keeps the video's current title, tags, category and privacy."""
+    cur = _execute(yt.videos().list(part="snippet", id=video_id)).get("items", [])
+    if not cur:
+        raise RuntimeError(f"video {video_id} not found")
+    sn = cur[0]["snippet"]
+    body = {"id": video_id, "snippet": {
+        "title": sn["title"], "categoryId": sn.get("categoryId", "22"), "description": _fit(description, 5000),
+        "tags": sn.get("tags", []), "defaultLanguage": sn.get("defaultLanguage", "ar"),
+        "defaultAudioLanguage": sn.get("defaultAudioLanguage", "ar")}}
+    return _execute(yt.videos().update(part="snippet", body=body))
+
+
 def set_privacy(yt, video_id, privacy):
     cur = _execute(yt.videos().list(part="status", id=video_id)).get("items", [])
     if not cur:

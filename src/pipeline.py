@@ -8,6 +8,7 @@ Modes:
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -275,9 +276,24 @@ def _en_tag(x):
     return "#" + re.sub(r"[^A-Za-z0-9]", "", x)
 
 
+SUBSCRIBE_LINE = "🔔 اشترك لتصلك تلاوة كاملة يومياً لكل القرّاء: https://www.youtube.com/@AlQuranKamel?sub_confirmation=1"
+
+
+def subscribe_line(settings):
+    """First description line (visible before 'more'). settings.subscribe_line overrides; "" disables."""
+    v = (settings or {}).get("subscribe_line")
+    return (SUBSCRIBE_LINE if v is None else v).strip()
+
+
+def meta_version(settings):
+    """Changes whenever the subscribe line changes, so old videos get re-described once."""
+    return hashlib.sha1(subscribe_line(settings).encode("utf-8")).hexdigest()[:8]
+
+
 def video_description(r, s, playlist_id, settings):
     """Channel's approved description template; only surah and reciter details change."""
     ar, en, n = s["ar"], s["en"], s["n"]
+    sub = subscribe_line(settings)
     bio_ar = f"، {r['bio_ar']}" if r.get("bio_ar") else ""
     bio_en = f", {r['bio_en']}" if r.get("bio_en") else ""
     focus = "في أعظم سورة في القرآن الكريم (السبع المثاني)" if n == 1 else f"في آيات سورة {ar}"
@@ -287,7 +303,7 @@ def video_description(r, s, playlist_id, settings):
                         *[_tag(t) for t in r.get("tags_ar_extra", [])], "#قرآن"]
     all_en = [_en_tag("Surah" + en), _en_tag(r["name_en"]), "#Quran", "#HolyQuran", "#QuranRecitation",
               *[_en_tag(t) for t in r.get("tags_en_extra", [])], "#PeacefulQuran", "#Islam"]
-    head = [
+    head = ([sub] if sub else []) + [
         " ".join(tags_ar),
         f"تلاوة خاشعة ومبكية لسورة {ar} بصوت فضيلة الشيخ {r['name_ar']}{bio_ar}. استمع إلى هذه التلاوة الهادئة "
         f"التي تبعث السكينة والطمأنينة في القلوب، وتساعد على الخشوع والتدبر {focus}.",
@@ -525,7 +541,7 @@ def upload_one(yt, r, n, state, settings, made):
                               video_tags(r, s), privacy)
         vid = resp["id"]
         entry.update(status="uploaded", video_id=vid, at=now(), error=None, basmala_added=bas,
-                     duration=round(render.audio_duration(audio)))
+                     duration=round(render.audio_duration(audio)), meta_v=meta_version(settings))
         commit(f"{r['id']} {n:03d} uploaded {vid}")
         got = resp.get("status", {}).get("privacyStatus")
         if got != privacy:
@@ -994,6 +1010,46 @@ def run_stats():
     save(STATS, stats)
     save(STATE, state)
     commit("stats refresh")
+    try:  # runs after the day's uploads, in leftover quota; never blocks publishing
+        refresh_descriptions(yt, state)
+    except Exception as e:  # noqa: BLE001
+        log(f"description refresh: {str(e)[:200]}")
+
+
+def refresh_descriptions(yt, state, limit=None):
+    """Re-describe already-published videos whose description predates the current subscribe line.
+    Only the description changes (title, tags, privacy untouched). Bounded per run, stops on quota."""
+    cfg, settings = load(CONFIG, []), load(SETTINGS, {})
+    limit = int(settings.get("meta_refresh_per_run", 40) if limit is None else limit)
+    ver, done = meta_version(settings), 0
+    by_id = {r["id"]: r for r in cfg}
+    for rid, rs in state.get("reciters", {}).items():
+        r = by_id.get(rid)
+        if not r:
+            continue
+        for n, e in sorted(rs.get("surahs", {}).items(), key=lambda kv: int(kv[0])):
+            if done >= limit:
+                break
+            if e.get("status") != "uploaded" or not e.get("video_id") or e.get("note") or e.get("meta_v") == ver:
+                continue
+            try:
+                youtube.update_description(yt, e["video_id"],
+                                           video_description(r, SURAHS[int(n)], rs.get("playlist_id"), settings))
+            except youtube.QuotaExceeded:
+                log("description refresh: quota reached, continues next run")
+                done = limit
+                break
+            except Exception as ex:  # noqa: BLE001
+                log(f"description refresh {rid} {n}: {str(ex)[:160]}")
+                continue
+            e["meta_v"] = ver
+            done += 1
+    left = sum(1 for rs in state.get("reciters", {}).values() for e in rs.get("surahs", {}).values()
+               if e.get("status") == "uploaded" and e.get("video_id") and not e.get("note") and e.get("meta_v") != ver)
+    log(f"description refresh: {done} updated, {left} left")
+    if done:
+        save(STATE, state)
+        commit(f"descriptions refreshed: {done}")
 
 
 def _pub_at(a):

@@ -1,0 +1,15 @@
+name: live-check
+
+# manual only: verifies the live stream's audio sources. No commits, no YouTube calls.
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sources
+        run: |
+          python3 live/stream.py --check
+          python3 live/stream.py --plan 40

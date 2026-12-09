@@ -861,19 +861,6 @@
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
-  "47513095793": {
-   "at": "2026-12-05T11:11:47+00:00",
-   "start": "2026-12-05T11:11:00+00:00",
-   "mode": "daily",
-   "published": 0,
-   "items": [],
-   "failed": [],
-   "notes": [
-    "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-   ],
-   "error": null,
-   "stopped": "limit"
-  },
   "47517032870": {
    "at": "2026-12-05T11:57:24+00:00",
    "start": "2026-12-05T11:57:22+00:00",
@@ -1574,6 +1561,17 @@
    ],
    "error": null,
    "stopped": "limit"
+  },
+  "48352672186": {
+   "at": "2026-12-09T16:44:14+00:00",
+   "start": "2026-12-09T16:44:12+00:00",
+   "mode": "stats",
+   "published": 0,
+   "items": [],
+   "failed": [],
+   "notes": [],
+   "error": null,
+   "stopped": null
   }
  },
  "prep": null

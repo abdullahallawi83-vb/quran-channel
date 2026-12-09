@@ -812,7 +812,7 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-080-Abasa.mp4"
     },
     "81": {
-     "attempts": 1
+     "attempts": 0
     },
     "82": {}
    },
@@ -822,6 +822,10 @@
   }
  },
  "alerts": [
+  {
+   "at": "2026-12-09T19:02:27+00:00",
+   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  },
   {
    "at": "2026-12-09T15:00:03+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
@@ -937,30 +941,15 @@
   {
    "at": "2026-12-06T03:00:03+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  },
-  {
-   "at": "2026-12-06T00:34:59+00:00",
-   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
   }
  ],
  "last_run": {
-  "at": "2026-12-09T15:00:04+00:00",
-  "start": "2026-12-09T14:10:50+00:00",
+  "at": "2026-12-09T19:02:27+00:00",
   "mode": "daily",
-  "published": 0,
-  "items": [],
-  "failed": [],
-  "notes": [
-   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  ],
-  "error": null,
-  "stopped": "limit"
+  "published": 10
  },
  "previews": [],
- "now": {
-  "at": "2026-12-09T19:02:26+00:00",
-  "text": "رفع سورة التكوير إلى يوتيوب"
- },
+ "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
@@ -1677,69 +1666,5 @@
    "stopped": null
   }
  },
- "prep": {
-  "publish_at": "2026-12-09T19:00:00+00:00",
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 71,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 72,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 73,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 74,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 75,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 76,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 77,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 78,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 79,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 80,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 81,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 82,
-    "st": "ready"
-   }
-  ]
- }
+ "prep": null
 }

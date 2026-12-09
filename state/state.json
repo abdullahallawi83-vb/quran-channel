@@ -745,7 +745,9 @@
      "meta_v": "fd3fa621",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-074-Al-Muddaththir.mp4"
     },
-    "75": {},
+    "75": {
+     "attempts": 1
+    },
     "76": {},
     "77": {},
     "78": {},
@@ -896,8 +898,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-09T19:00:45+00:00",
-  "text": "رفع سورة المدثر إلى يوتيوب"
+  "at": "2026-12-09T19:01:02+00:00",
+  "text": "رفع سورة القيامة إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

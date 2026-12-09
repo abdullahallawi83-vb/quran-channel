@@ -768,7 +768,15 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-076-Al-Insan.mp4"
     },
     "77": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "4nKFyRoRwno",
+     "at": "2026-12-09T19:01:35+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 240,
+     "meta_v": "fd3fa621",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-077-Al-Mursalat.mp4"
     },
     "78": {},
     "79": {},
@@ -1673,7 +1681,7 @@
    {
     "r": "yasser-aldosari",
     "n": 77,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

@@ -713,7 +713,15 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-071-Nuh.mp4"
     },
     "72": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "oB-YPmPrPIs",
+     "at": "2026-12-09T19:00:21+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 301,
+     "meta_v": "fd3fa621",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-072-Al-Jinn.mp4"
     },
     "73": {},
     "74": {},
@@ -1598,7 +1606,7 @@
    {
     "r": "yasser-aldosari",
     "n": 72,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

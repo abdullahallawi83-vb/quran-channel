@@ -724,7 +724,15 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-072-Al-Jinn.mp4"
     },
     "73": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "SFQUHe9vom0",
+     "at": "2026-12-09T19:00:36+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 224,
+     "meta_v": "fd3fa621",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-073-Al-Muzzammil.mp4"
     },
     "74": {},
     "75": {},
@@ -1613,7 +1621,7 @@
    {
     "r": "yasser-aldosari",
     "n": 73,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

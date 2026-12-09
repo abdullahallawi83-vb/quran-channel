@@ -746,7 +746,15 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-074-Al-Muddaththir.mp4"
     },
     "75": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "YL04q7nh4i4",
+     "at": "2026-12-09T19:01:07+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 199,
+     "meta_v": "fd3fa621",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-075-Al-Qiyamah.mp4"
     },
     "76": {},
     "77": {},
@@ -1643,7 +1651,7 @@
    {
     "r": "yasser-aldosari",
     "n": 75,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

@@ -1,40 +1,72 @@
 {
- "note": "User-picked clips, used in this order, each once before repeats. Add: {\"spec\": \"pexels:<id>\", \"cat\": \"...\"}",
+ "note": "Ordered by visual strength (motion first). Each clip used once before repeats; among equally-used clips the category with more views per Short wins.",
  "clips": [
-  {
-   "spec": "pexels:39647566",
-   "cat": "makkah"
-  },
-  {
-   "spec": "pexels:12549516",
-   "cat": "clouds"
-  },
-  {
-   "spec": "pexels:28973317",
-   "cat": "mountains"
-  },
-  {
-   "spec": "pexels:3999421",
-   "cat": "rain"
-  },
-  {
-   "spec": "pexels:31034102",
-   "cat": "sea"
-  },
   {
    "spec": "pexels:32157429",
    "cat": "waterfall"
-  },
-  {
-   "spec": "pexels:28455396",
-   "cat": "trees"
   },
   {
    "spec": "pexels:28956194",
    "cat": "mountains"
   },
   {
+   "spec": "pexels:12549516",
+   "cat": "clouds"
+  },
+  {
+   "spec": "pexels:31034102",
+   "cat": "sea"
+  },
+  {
+   "spec": "pexels:39647566",
+   "cat": "makkah"
+  },
+  {
+   "spec": "pexels:27420818",
+   "cat": "waterfall"
+  },
+  {
+   "spec": "pexels:28973317",
+   "cat": "mountains"
+  },
+  {
+   "spec": "pexels:39542083",
+   "cat": "mountains"
+  },
+  {
+   "spec": "pexels:28903388",
+   "cat": "forest"
+  },
+  {
    "spec": "pexels:4055514",
+   "cat": "clouds"
+  },
+  {
+   "spec": "pexels:40429212",
+   "cat": "sea"
+  },
+  {
+   "spec": "pexels:3999421",
+   "cat": "rain"
+  },
+  {
+   "spec": "pexels:3615892",
+   "cat": "forest"
+  },
+  {
+   "spec": "pexels:8062899",
+   "cat": "mountains"
+  },
+  {
+   "spec": "pexels:28455396",
+   "cat": "trees"
+  },
+  {
+   "spec": "pexels:40342416",
+   "cat": "trees"
+  },
+  {
+   "spec": "pexels:5148195",
    "cat": "clouds"
   },
   {
@@ -42,40 +74,8 @@
    "cat": "rain"
   },
   {
-   "spec": "pexels:40429212",
-   "cat": "sea"
-  },
-  {
-   "spec": "pexels:3615892",
-   "cat": "forest"
-  },
-  {
-   "spec": "pexels:27420818",
-   "cat": "waterfall"
-  },
-  {
-   "spec": "pexels:40342416",
-   "cat": "trees"
-  },
-  {
-   "spec": "pexels:8062899",
-   "cat": "mountains"
-  },
-  {
-   "spec": "pexels:5148195",
-   "cat": "clouds"
-  },
-  {
    "spec": "pexels:14163968",
    "cat": "water"
-  },
-  {
-   "spec": "pexels:28903388",
-   "cat": "forest"
-  },
-  {
-   "spec": "pexels:39542083",
-   "cat": "mountains"
   },
   {
    "spec": "pexels:6377163",

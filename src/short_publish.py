@@ -27,8 +27,9 @@ CFG = ROOT / "config" / "short_publish.json"
 OUT_STATE = ROOT / "state" / "shorts.json"
 W, H, FPS, XFADE = 1080, 1920, 30, 0.35
 WHITE = (255, 255, 255)
-CHANNEL = "@AlQuranKamel"
-CHANNEL_AR = "قناة القرآن الكريم كاملاً"
+_CH = json.loads((ROOT / "config" / "settings.json").read_text(encoding="utf-8")).get("channel", {})
+CHANNEL = _CH.get("handle", "@AlQuranKamel")             # change in config/settings.json -> channel
+CHANNEL_AR = _CH.get("name_ar", "قناة القرآن الكريم كاملاً")
 WM_FONT = ROOT / "assets" / "wm.ttf"
 END_TEXT = "اشترك في القناة\nواستمع إلى القرآن كاملاً\nلجميع القرّاء"
 END_SECONDS = 3.5
@@ -230,6 +231,13 @@ def publish_one(item, yt_holder, render_only=False):
             log(f"{key}: skipped ({e})")
             return 2
         out, total, cues = build(r, n, bg, item.get("effects", []), work)
+        if item.get("max_seconds") and cues[-1] > float(item["max_seconds"]):
+            log(f"{key}: {cues[-1]:.0f}s > {item['max_seconds']}s, not a Short (needs meaning-based cutting)")
+            st = pipeline.load(OUT_STATE, {"published": []})
+            st.setdefault("too_long", {}).setdefault(rid, []).append(n)
+            pipeline.save(OUT_STATE, st)
+            pipeline.commit(f"short too long {key}")
+            return 4
         keep.parent.mkdir(exist_ok=True)
         keep.write_bytes(out.read_bytes())
         if info:
@@ -255,6 +263,9 @@ def publish_one(item, yt_holder, render_only=False):
             if time.time() > deadline:
                 log("YouTube daily limit still reached -> re-dispatch")
                 return 3
+            if float(item.get("wait_hours", 5)) <= 0:
+                log("YouTube daily limit reached; next slot will retry")
+                return 3
             log("YouTube daily limit reached; retry in 20 min")
             time.sleep(1200)
     st = pipeline.load(OUT_STATE, {"published": []})
@@ -268,8 +279,52 @@ def publish_one(item, yt_holder, render_only=False):
     return 0
 
 
+def shorts_cfg():
+    return {"daily": 4, "reciter": "yasser-aldosari", "max_seconds": 180,
+            "backgrounds": ["assets/shorts/kaaba_night.mp4", "stock:rain_forest", "stock:sea_sunset", "stock:clouds",
+                            "stock:nature", "stock:rain_mountains", "stock:sea_sunrise", "stock:rain_plains",
+                            "stock:rain_city"],
+            **pipeline.load(pipeline.SETTINGS, {}).get("shorts", {})}
+
+
+def published_24h(st):
+    cut = time.time() - 86400
+    import datetime as dt
+    return sum(1 for x in st.get("published", []) if x.get("video_id") and
+               dt.datetime.fromisoformat(x["at"].replace("Z", "+00:00")).timestamp() > cut)
+
+
+def auto():
+    """One Short per call (4 slots/day): manual queue first, then the next whole surah that fits max_seconds."""
+    sc = shorts_cfg()
+    st = pipeline.load(OUT_STATE, {"published": []})
+    if published_24h(st) >= int(sc["daily"]):
+        log(f"daily Shorts quota reached ({sc['daily']})")
+        return 0
+    yt = {}
+    q = json.loads(CFG.read_text(encoding="utf-8")).get("queue", []) if CFG.exists() else []
+    done = {x["key"] for x in st["published"] if x.get("video_id")}
+    for item in q:
+        if item.get("publish") is not False and f"{item['reciter']}:{item['surah']}:{item.get('rev', 1)}" not in done:
+            return publish_one({**item, "wait_hours": 0}, yt)
+    rid = sc["reciter"]
+    used = {x["surah"] for x in st["published"] if x.get("reciter") == rid} | set(st.get("too_long", {}).get(rid, []))
+    used |= {int(x["surah"]) for x in q if x.get("reciter") == rid}
+    bgs = sc["backgrounds"]
+    for n in [k for k in range(114, 0, -1) if k not in used][:3]:  # try up to 3 surahs per run
+        item = {"reciter": rid, "surah": n, "rev": 1, "background": bgs[len(st["published"]) % len(bgs)],
+                "privacy": "public", "wait_hours": 0, "max_seconds": sc["max_seconds"]}
+        item["effects"] = ["snow"] if item["background"].startswith("assets/") else []
+        code = publish_one(item, yt)
+        if code != 4:  # 4 = too long for a Short -> next surah
+            return code
+    return 0
+
+
 def main():
     """config/short_publish.json = {"queue": [item, ...]}; publishes every unpublished item in order."""
+    if "--auto" in sys.argv:
+        return auto()
     cfg = json.loads(CFG.read_text(encoding="utf-8"))
     queue = cfg.get("queue", [cfg])
     yt = {}

@@ -1089,16 +1089,15 @@ def _main(a):
                             recent += 1
                     except Exception:  # noqa: BLE001
                         pass
-            # public Shorts take long-video slots: published in last 24h + pending in the Shorts queue
+            # public Shorts share the channel's upload limit: count Shorts published in the last 24h, and keep
+            # the rest of today's Shorts quota (settings.shorts.daily) free for them
             pend = 0
             try:
                 sh = load(ROOT / "state" / "shorts.json", {"published": []})
-                done = {x.get("key") for x in sh.get("published", []) if x.get("video_id")}
-                recent += sum(1 for x in sh.get("published", []) if x.get("video_id") and
-                              dt.datetime.fromisoformat(x["at"].replace("Z", "+00:00")).timestamp() > cut)
-                q = load(ROOT / "config" / "short_publish.json", {})
-                q = q.get("queue", [q] if q.get("surah") else [])
-                pend = sum(1 for x in q if f"{x['reciter']}:{x['surah']}:{x.get('rev', 1)}" not in done)
+                s24 = sum(1 for x in sh.get("published", []) if x.get("video_id") and
+                          dt.datetime.fromisoformat(x["at"].replace("Z", "+00:00")).timestamp() > cut)
+                recent += s24
+                pend = max(0, int(settings.get("shorts", {}).get("daily", 0)) - s24)
             except Exception as e:  # noqa: BLE001
                 log(f"shorts count skipped: {e}")
             daily = int(settings.get("daily_count", 5))

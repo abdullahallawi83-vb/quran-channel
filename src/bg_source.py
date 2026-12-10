@@ -1,4 +1,5 @@
-"""Free portrait background videos from the Pexels API (key: PEXELS_API_KEY, decrypted from config/vault in Actions).
+"""Free background videos: Pixabay API (PIXABAY_API_KEY, preferred; Pexels stopped issuing new keys) or Pexels API
+(PEXELS_API_KEY). Landscape 4K clips are center-cropped to 9:16.
 
 background spec in config/short_publish.json:
   "assets/..."            local file
@@ -72,19 +73,47 @@ def make_loop(src, out):
                     "-pix_fmt", "yuv420p", str(out)], check=True)
 
 
+def _pixabay(query):
+    url = "https://pixabay.com/api/videos/?" + urllib.parse.urlencode(
+        {"key": os.environ["PIXABAY_API_KEY"], "q": query, "per_page": 50, "safesearch": "true"})
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "quran-channel"}), timeout=60) as r:
+        return json.loads(r.read())
+
+
+def pick_pixabay(category, used, no_people=True):
+    for q in CATEGORIES.get(category, [category.replace("_", " ")]):
+        for v in _pixabay(q).get("hits", []):
+            vid = f"pixabay-{v['id']}"
+            if vid in used or not 8 <= v.get("duration", 0) <= 60:
+                continue
+            tags = v.get("tags", "").lower()
+            if no_people and any(w in tags for w in PEOPLE_WORDS) and not category.startswith(("makkah", "madinah")):
+                continue
+            files = [f for f in v.get("videos", {}).values() if f.get("url") and f.get("width")]
+            # 9:16 crop needs >= 1080 px wide crop: portrait >= 1080 wide, or landscape >= 3840 wide (4K)
+            ok = [f for f in files if (f["height"] > f["width"] and f["width"] >= 1080) or f["width"] >= 3840]
+            if ok:
+                f = min(ok, key=lambda f: f["width"])
+                return vid, f["url"], f"{v.get('user', 'Pixabay')} – Pixabay"
+    raise SystemExit(f"no suitable Pixabay clip for {category}")
+
+
 def resolve(spec, used):
     """-> (path to loop video, info dict or None)."""
-    if not spec.startswith("pexels:"):
+    if ":" not in spec:
         return ROOT / spec, None
-    if not os.environ.get("PEXELS_API_KEY"):
-        raise RuntimeError("PEXELS_API_KEY missing")
-    cat = spec.split(":", 1)[1]
-    vid, link, credit = pick(cat, used)
+    cat = spec.split(":", 1)[1]  # "stock:<category>" (any provider) or legacy "pexels:<category>"
+    if os.environ.get("PIXABAY_API_KEY"):
+        vid, link, credit = pick_pixabay(cat, used)
+    elif os.environ.get("PEXELS_API_KEY"):
+        vid, link, credit = pick(cat, used)
+    else:
+        raise RuntimeError("no stock video API key (PIXABAY_API_KEY)")
     CACHE.mkdir(exist_ok=True)
-    raw, loop = CACHE / f"pexels_{vid}.mp4", CACHE / f"pexels_{vid}_loop.mp4"
+    raw, loop = CACHE / f"{vid}.mp4", CACHE / f"{vid}_loop.mp4"
     if not loop.exists():
         req = urllib.request.Request(link, headers={"User-Agent": "Mozilla/5.0 (quran-channel)"})
         with urllib.request.urlopen(req, timeout=300) as r:
             raw.write_bytes(r.read())
         make_loop(raw, loop)
-    return loop, {"source": "pexels", "category": cat, "id": vid, "credit": credit}
+    return loop, {"source": credit.rsplit(" ", 1)[-1].lower(), "category": cat, "id": vid, "credit": credit}

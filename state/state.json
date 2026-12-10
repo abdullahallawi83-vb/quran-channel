@@ -895,7 +895,9 @@
      "thumb_error": "<HttpError 429 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=o7-3mLYuHes&alt=json&uploadType=media returned \"The user has uploaded too many thumbnails recentl",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-087-Al-A%27la.mp4"
     },
-    "88": {},
+    "88": {
+     "attempts": 1
+    },
     "89": {},
     "90": {},
     "91": {},
@@ -1043,8 +1045,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-10T17:22:43+00:00",
-  "text": "صناعة فيديو سورة الغاشية (الصورة، البسملة، الصوت، المؤثر)"
+  "at": "2026-12-10T17:23:09+00:00",
+  "text": "رفع سورة الغاشية إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

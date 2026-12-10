@@ -38,6 +38,7 @@ log = shorts.log
 
 # text zone: top third, above the Kaaba
 HEAD_Y, AYAH_TOP, AYAH_BOTTOM, AYAH_BOTTOM_LONG = 175, 390, 760, 880
+PAGE_SIZE = 96  # one-line pages for long ayat
 
 
 def text_layer(header_top, header_main, ayah, end=False):
@@ -102,26 +103,111 @@ def mask_mult():
     return 1.0 - (0.18 + extra)
 
 
+QDC = "https://api.quran.com/api/v4"
+
+
+def qdc_ayah(rec_id, key):
+    """quran.com per-ayah audio + word timings [idx, word_pos, start_ms, end_ms] (same file -> exact sync)."""
+    d = json.loads(shorts._get(f"{QDC}/recitations/{rec_id}/by_ayah/{key}?fields=segments"))["audio_files"][0]
+    url = d["url"]
+    url = url if url.startswith("http") else ("https:" + url if url.startswith("//") else "https://verses.quran.com/" + url)
+    return url, d.get("segments") or []
+
+
+def qdc_check(r):
+    """Use quran.com audio only if the configured recitation id really is this reciter."""
+    if not r.get("qdc_id"):
+        return None
+    try:
+        recs = json.loads(shorts._get(f"{QDC}/resources/recitations"))["recitations"]
+        rec = next(x for x in recs if x["id"] == int(r["qdc_id"]))
+        name = (rec.get("reciter_name", "") + " " + str(rec.get("style", ""))).lower()
+        if all(k.lower() in name for k in r.get("qdc_match", [])):
+            log(f"word timings: quran.com recitation {rec['id']} ({name})")
+            return int(r["qdc_id"])
+        log(f"qdc id {r['qdc_id']} is '{name}', expected {r.get('qdc_match')} -> no word timings")
+    except Exception as e:  # noqa: BLE001
+        log(f"quran.com unavailable ({e}) -> no word timings")
+    return None
+
+
+WAQF = set("\u06d6\u06d7\u06d8\u06d9\u06da\u06db\u06dc")
+
+
+def wrap_waqf(d, words, font, maxw, rtl):
+    """Greedy line wrap that prefers to end a line at a pause mark (waqf), so meaning is not cut mid-phrase."""
+    lines, cur = [], []
+    for w in words:
+        if cur and d.textlength(" ".join(cur + [w]), font=font, **rtl) > maxw:
+            cut = max((i for i, x in enumerate(cur) if WAQF & set(x)), default=-1)
+            if 1 <= cut < len(cur) - 1:  # break after the last waqf in this line
+                lines.append(" ".join(cur[:cut + 1]))
+                cur = cur[cut + 1:]
+            else:
+                lines.append(" ".join(cur))
+                cur = []
+        cur.append(w)
+    lines.append(" ".join(cur))
+    return lines
+
+
+def pages_for(text, segs, offset):
+    """Split a long ayah into one-line pages; each page starts exactly when its first word starts.
+    Returns [(time, text)] or None when the text does not fit in 2 lines or timings don't match the words."""
+    words = text.split(" ")
+    probe = Image.new("RGBA", (10, 10))
+    d = ImageDraw.Draw(probe)
+    rtl = dict(direction="rtl", language="ar")
+    font = ImageFont.truetype(str(shorts.HAFS), PAGE_SIZE)
+    if len(shorts.wrap(d, text, ImageFont.truetype(str(shorts.HAFS), 96), W * 0.88, **rtl)) <= 2:
+        return None  # short enough: whole ayah on screen
+    start = {}
+    for sg in segs:
+        if len(sg) >= 4:
+            start.setdefault(int(sg[1]), sg[2] / 1000)
+        elif len(sg) == 3:
+            start.setdefault(int(sg[0]), sg[1] / 1000)
+    if not start or max(start) != len(words) or any(i not in start for i in range(1, len(words) + 1)):
+        log(f"word timings do not match the text ({len(start)} vs {len(words)} words) -> whole ayah")
+        return None
+    lines = wrap_waqf(d, words, font, W * 0.88, rtl)
+    out, wi = [], 1
+    for k, ln in enumerate(lines):
+        t = offset if k == 0 else offset + start[wi]
+        out.append((max(t, out[-1][0] + 0.2) if out else t, ln))
+        wi += len(ln.split(" "))
+    return out
+
+
 def build(r, n, bg_video, effects, work, first=1, last=None):
     s = pipeline.SURAHS[n]
-    folder = shorts.find_folder(r)
-    items = []
+    qid = qdc_check(r)
+    folder = None if qid else shorts.find_folder(r)
+    items = []  # (audio file, text, word segments)
     last = last or s["verses"]
-    if first == 1 and n not in (1, 9) and r.get("add_basmala", True):
-        p = work / "001001.mp3"
-        p.write_bytes(shorts._get(f"{shorts.EVERYAYAH}{folder}/001001.mp3"))
-        items.append((p, shorts.AR["1:1"].rsplit("\xa0", 1)[0]))
-    for a in range(first, last + 1):
-        name = f"{n:03d}{a:03d}.mp3"
-        p = work / name
-        p.write_bytes(shorts._get(f"{shorts.EVERYAYAH}{folder}/{name}"))
-        items.append((p, shorts.AR[f"{n}:{a}"]))
 
-    wavs, cues, t = [], [], 0.0
-    for i, (p, _) in enumerate(items):
+    def fetch(key, name):
+        p = work / name
+        if qid:
+            url, segs = qdc_ayah(qid, key)
+            p.write_bytes(shorts._get(url))
+            return p, segs
+        p.write_bytes(shorts._get(f"{shorts.EVERYAYAH}{folder}/{name}"))
+        return p, []
+
+    if first == 1 and n not in (1, 9) and r.get("add_basmala", True):
+        p, _ = fetch("1:1", "001001.mp3")
+        items.append((p, shorts.AR["1:1"].rsplit("\xa0", 1)[0], []))
+    for a in range(first, last + 1):
+        p, segs = fetch(f"{n}:{a}", f"{n:03d}{a:03d}.mp3")
+        items.append((p, shorts.AR[f"{n}:{a}"], segs))
+
+    wavs, pages, t = [], [], 0.0
+    for i, (p, text, segs) in enumerate(items):
         w = work / f"a{i:03d}.wav"
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(p), "-ar", "44100", "-ac", "2", str(w)], check=True)
-        cues.append(t)
+        pg = pages_for(text, segs, t) if segs else None
+        pages += pg or [(t, text)]
         t += shorts.duration(w)
         wavs.append(w)
     total = t
@@ -129,9 +215,10 @@ def build(r, n, bg_video, effects, work, first=1, last=None):
     audio = work / "audio.m4a"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(work / "list.txt"),
                     "-af", "loudnorm=I=-14:TP=-1.0:LRA=11", "-c:a", "aac", "-b:a", "192k", str(audio)], check=True)
+    cues = [c for c, _ in pages]
     log("cues: " + ", ".join(f"{c:.2f}" for c in cues) + f" | total {total:.2f}s")
 
-    layers = [text_layer(f"الشيخ {r['name_ar']}", f"سورة {s['ar']}", ar) for _, ar in items]
+    layers = [text_layer(f"الشيخ {r['name_ar']}", f"سورة {s['ar']}", txt) for _, txt in pages]
     layers.append(text_layer(f"الشيخ {r['name_ar']}", f"سورة {s['ar']}", END_TEXT, end=True))
     cues.append(total)
     total += END_SECONDS

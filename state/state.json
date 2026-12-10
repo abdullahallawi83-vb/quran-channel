@@ -823,7 +823,9 @@
      "thumb_error": "<HttpError 429 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=pHdOhUeC08I&alt=json&uploadType=media returned \"The user has uploaded too many thumbnails recentl",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-081-At-Takwir.mp4"
     },
-    "82": {},
+    "82": {
+     "attempts": 1
+    },
     "83": {},
     "84": {},
     "85": {},
@@ -977,8 +979,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-10T17:18:55+00:00",
-  "text": "صناعة فيديو سورة الانفطار (الصورة، البسملة، الصوت، المؤثر)"
+  "at": "2026-12-10T17:19:22+00:00",
+  "text": "رفع سورة الانفطار إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

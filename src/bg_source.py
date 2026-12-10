@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "bg_cache"
 CATEGORIES = {
-    "makkah": ["rainfall makkah", "makkah kaaba", "masjid al haram"],
-    "madinah": ["madinah", "masjid nabawi", "medina mosque"],
+    "makkah": ["kaaba", "mecca", "makkah", "masjid al haram"],
+    "madinah": ["medina", "madinah", "masjid nabawi"],
     "rain_forest": ["rain forest", "rainy forest"],
     "rain_city": ["rain city night", "rainy street"],
     "rain_plains": ["rain green field", "rain meadow"],
@@ -27,6 +27,11 @@ CATEGORIES = {
     "sea_sunrise": ["sea sunrise", "ocean sunrise"],
     "nature": ["waterfall", "mountains aerial", "river forest", "valley aerial"],
 }
+# a clip must carry at least one of these tags (search results alone are not reliable)
+MUST = {"makkah": ("mecca", "makkah", "kaaba", "haram"), "madinah": ("medina", "madinah", "nabawi", "prophet's mosque"),
+        "rain_forest": ("rain",), "rain_city": ("rain",), "rain_plains": ("rain",), "rain_mountains": ("rain",),
+        "clouds": ("cloud",), "sea_sunset": ("sunset",), "sea_sunrise": ("sunrise",),
+        "nature": ("waterfall", "mountain", "river", "valley", "lake", "forest")}
 PEOPLE_WORDS = ("people", "person", "man", "woman", "girl", "boy", "couple", "crowd", "surfer", "tourist")
 
 
@@ -87,6 +92,8 @@ def pick_pixabay(category, used, no_people=True):
             if vid in used or not 8 <= v.get("duration", 0) <= 60:
                 continue
             tags = v.get("tags", "").lower()
+            if not any(w in tags for w in MUST.get(category, ())) and category in MUST:
+                continue
             if no_people and any(w in tags for w in PEOPLE_WORDS) and not category.startswith(("makkah", "madinah")):
                 continue
             files = [f for f in v.get("videos", {}).values() if f.get("url") and f.get("width")]
@@ -104,7 +111,11 @@ def resolve(spec, used):
         return ROOT / spec, None
     cat = spec.split(":", 1)[1]  # "stock:<category>" (any provider) or legacy "pexels:<category>"
     if os.environ.get("PIXABAY_API_KEY"):
-        vid, link, credit = pick_pixabay(cat, used)
+        try:
+            vid, link, credit = pick_pixabay(cat, used)
+        except SystemExit as e:
+            print(f"{e} -> fallback assets/shorts/kaaba_night.mp4", flush=True)
+            return ROOT / "assets/shorts/kaaba_night.mp4", None
     elif os.environ.get("PEXELS_API_KEY"):
         vid, link, credit = pick(cat, used)
     else:

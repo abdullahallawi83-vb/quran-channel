@@ -860,7 +860,16 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-084-Al-Inshiqaq.mp4"
     },
     "85": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "2P0MWj9kOUY",
+     "at": "2026-12-10T17:21:30+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 127,
+     "meta_v": "fd3fa621",
+     "thumb_error": "<HttpError 429 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=2P0MWj9kOUY&alt=json&uploadType=media returned \"The user has uploaded too many thumbnails recentl",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-085-Al-Buruj.mp4"
     },
     "86": {},
     "87": {},
@@ -1012,8 +1021,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-10T17:21:22+00:00",
-  "text": "رفع سورة البروج إلى يوتيوب"
+  "at": "2026-12-10T17:21:34+00:00",
+  "text": "تنزيل تلاوة سورة الطارق — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": [],

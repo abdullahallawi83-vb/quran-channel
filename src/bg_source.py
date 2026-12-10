@@ -91,6 +91,8 @@ def pick_pixabay(category, used, no_people=True):
             vid = f"pixabay-{v['id']}"
             if vid in used or not 8 <= v.get("duration", 0) <= 60:
                 continue
+            if v.get("type", "film") != "film":  # real footage only, no animations/3D
+                continue
             tags = v.get("tags", "").lower()
             if not any(w in tags for w in MUST.get(category, ())) and category in MUST:
                 continue

@@ -824,7 +824,16 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-081-At-Takwir.mp4"
     },
     "82": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "RG1hnKsqUyI",
+     "at": "2026-12-10T17:19:26+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 126,
+     "meta_v": "fd3fa621",
+     "thumb_error": "<HttpError 429 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=RG1hnKsqUyI&alt=json&uploadType=media returned \"The user has uploaded too many thumbnails recentl",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-082-Al-Infitar.mp4"
     },
     "83": {},
     "84": {},
@@ -979,8 +988,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-10T17:19:22+00:00",
-  "text": "رفع سورة الانفطار إلى يوتيوب"
+  "at": "2026-12-10T17:19:30+00:00",
+  "text": "تنزيل تلاوة سورة المطففين — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": [],

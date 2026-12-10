@@ -31,8 +31,8 @@ _CH = json.loads((ROOT / "config" / "settings.json").read_text(encoding="utf-8")
 CHANNEL = _CH.get("handle", "@AlQuranKamel")             # change in config/settings.json -> channel
 CHANNEL_AR = _CH.get("name_ar", "قناة القرآن الكريم كاملاً")
 WM_FONT = ROOT / "assets" / "wm.ttf"
-END_TEXT = "اشترك في القناة\nواستمع إلى القرآن كاملاً\nلجميع القرّاء"
-END_SECONDS = 3.5
+SUB_TEXT = "اشترك في القناة واستمع إلى القرآن كاملاً لجميع القرّاء"
+SUB_SECONDS, SUB_Y = 4.5, 1470  # shown at the bottom during the last seconds of the recitation (video loops cleanly)
 CH_Y = 1330  # channel name: bottom third, centred
 log = shorts.log
 
@@ -91,6 +91,24 @@ def text_layer(header_top, header_main, ayah, end=False):
 
     sh = sh.filter(ImageFilter.GaussianBlur(9))
     out = Image.alpha_composite(sh, lay)
+    a = np.asarray(out, np.float32)
+    al = a[..., 3:4] / 255
+    return a[..., :3] * al, al
+
+
+def sub_layer():
+    """Subscribe line under the channel name (bottom third), soft shadow."""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dl, ds = ImageDraw.Draw(lay), ImageDraw.Draw(sh)
+    rtl = dict(direction="rtl", language="ar")
+    f = ImageFont.truetype(str(shorts.HEADER_FONT), 44)
+    lines = shorts.wrap(dl, SUB_TEXT, f, W * 0.8, **rtl)
+    for i, ln in enumerate(lines):
+        x = (W - dl.textlength(ln, font=f, **rtl)) / 2
+        ds.text((x, SUB_Y + i * 66), ln, font=f, fill=(0, 0, 0, 220), **rtl)
+        dl.text((x, SUB_Y + i * 66), ln, font=f, fill=WHITE + (255,), **rtl)
+    out = Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)), lay)
     a = np.asarray(out, np.float32)
     al = a[..., 3:4] / 255
     return a[..., :3] * al, al
@@ -219,9 +237,8 @@ def build(r, n, bg_video, effects, work, first=1, last=None):
     log("cues: " + ", ".join(f"{c:.2f}" for c in cues) + f" | total {total:.2f}s")
 
     layers = [text_layer(f"الشيخ {r['name_ar']}", f"سورة {s['ar']}", txt) for _, txt in pages]
-    layers.append(text_layer(f"الشيخ {r['name_ar']}", f"سورة {s['ar']}", END_TEXT, end=True))
-    cues.append(total)
-    total += END_SECONDS
+    sub = sub_layer()
+    sub_from = max(0.0, total - SUB_SECONDS)
     mm = mask_mult()
     fx.W, fx.H = W, H  # particle module globals -> vertical canvas
     nf_loop = FPS * 30
@@ -262,6 +279,9 @@ def build(r, n, bg_video, effects, work, first=1, last=None):
             rgb0, al0 = layers[k - 1]
             rgb, al = rgb0 * (1 - x) + rgb * x, al0 * (1 - x) + al * x
         fr = fr * (1 - al) + rgb
+        if tt >= sub_from:
+            k2 = min(1.0, (tt - sub_from) / 0.5)
+            fr = fr * (1 - sub[1] * k2) + sub[0] * k2
         frame = np.clip(fr, 0, 255).astype(np.uint8)
         if f == thumb_at:
             Image.fromarray(frame).save(work / "thumb.jpg", quality=90)
@@ -395,8 +415,8 @@ def publish_one(item, yt_holder, render_only=False):
             log(f"{key}: skipped ({e})")
             return 2
         out, total, cues = build(r, n, bg, item.get("effects", []), work, first, last)
-        if item.get("max_seconds") and cues[-1] > float(item["max_seconds"]):
-            log(f"{key}: {cues[-1]:.0f}s > {item['max_seconds']}s, not a Short (needs meaning-based cutting)")
+        if item.get("max_seconds") and total > float(item["max_seconds"]):
+            log(f"{key}: {total:.0f}s > {item['max_seconds']}s, not a Short (needs meaning-based cutting)")
             st = pipeline.load(OUT_STATE, {"published": []})
             if item.get("first"):
                 st.setdefault("too_long_keys", []).append(key)

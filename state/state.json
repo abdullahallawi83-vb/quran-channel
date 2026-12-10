@@ -1097,7 +1097,10 @@
   "stopped": "limit_partial"
  },
  "previews": [],
- "now": null,
+ "now": {
+  "at": "2026-12-10T18:12:45+00:00",
+  "text": "تنزيل تلاوة سورة الفجر — ياسر الدوسري"
+ },
  "delete_queue": [],
  "replace_queue": [],
  "runs": {

@@ -37,7 +37,7 @@ CH_Y = 1330  # channel name: bottom third, centred
 log = shorts.log
 
 # text zone: top third, above the Kaaba
-HEAD_Y, AYAH_TOP, AYAH_BOTTOM = 175, 390, 760
+HEAD_Y, AYAH_TOP, AYAH_BOTTOM, AYAH_BOTTOM_LONG = 175, 390, 760, 880
 
 
 def text_layer(header_top, header_main, ayah, end=False):
@@ -61,18 +61,23 @@ def text_layer(header_top, header_main, ayah, end=False):
     dl.line([(W / 2 - 90, cy), (W / 2 + 90, cy)], fill=WHITE + (150,), width=2)
     dl.ellipse((W / 2 - 5, cy - 5, W / 2 + 5, cy + 5), fill=WHITE + (200,))
 
-    size = 96
+    size, bottom = 96, AYAH_BOTTOM
     while True:
         far = ImageFont.truetype(str(shorts.HEADER_FONT if end else shorts.HAFS), size - (24 if end else 0))
-        lines = shorts.wrap(dl, ayah, far, W * 0.86, **rtl)
-        lh = int(size * 1.75)
-        if len(lines) * lh <= AYAH_BOTTOM - AYAH_TOP or size <= 52:
+        lines = shorts.wrap(dl, ayah, far, W * 0.88, **rtl)
+        lh = int(size * (1.75 if size > 66 else 1.62))
+        if len(lines) * lh <= bottom - AYAH_TOP:
             break
-        size -= 6
+        if size <= 66 and bottom == AYAH_BOTTOM:   # long ayah: use more sky before shrinking further
+            bottom = AYAH_BOTTOM_LONG
+            continue
+        if size <= 50:
+            break
+        size -= 4
     if end:
         far = ImageFont.truetype(str(shorts.HEADER_FONT), 66)
         lines, lh = ayah.split("\n"), 104
-    y = AYAH_TOP + (AYAH_BOTTOM - AYAH_TOP - len(lines) * lh) // 2 - int(size * 0.25)
+    y = max(AYAH_TOP - int(size * 0.2), AYAH_TOP + (bottom - AYAH_TOP - len(lines) * lh) // 2 - int(size * 0.25))
     for i, ln in enumerate(lines):
         line(ln, far, y + i * lh)
 

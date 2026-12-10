@@ -160,7 +160,8 @@ async function loadAll() {
 function renderShorts() {
   const sh = S.shorts || {}, pub = (sh.published || []).filter(x => x.video_id), cfg = S.settings.shorts || {};
   const daily = cfg.daily || 4, d24 = pub.filter(x => Date.now() - Date.parse(x.at) < DAY).length;
-  $("shKpi").textContent = `${pub.length} منشور · ${d24}/${daily} خلال 24 ساعة`;
+  const views = pub.reduce((a, x) => a + (x.views || 0), 0), likes = pub.reduce((a, x) => a + (x.likes || 0), 0);
+  $("shKpi").textContent = `${pub.length} منشور · ${d24}/${daily} خلال 24 ساعة · ${views.toLocaleString("en")} مشاهدة · ${likes.toLocaleString("en")} إعجاب`;
   const now = new Date(), slots = [];
   for (const t of (cfg.slots_utc || ["05:30", "11:30", "17:30", "23:30"])) for (const d of [0, 1]) {
     const [h, m] = t.split(":").map(Number), x = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d, h, m);
@@ -169,7 +170,7 @@ function renderShorts() {
   $("shSub").textContent = `المواعيد القادمة: ${slots.slice(0, 4).map(tHour).join(" · ")} (بتوقيت مكة)`;
   $("shNext").innerHTML = (sh.next || []).map((x, i) => `<li><b>${esc(x.label)}</b> — ${esc(x.reciter)}${x.range ? ` <span class="muted">(${esc(x.range)})</span>` : ""} <span class="pill">${esc(x.bg)}</span>${slots[i] ? ` <span class="muted">${until(slots[i])}</span>` : ""}</li>`).join("") || "<li class='muted'>لا شيء في الطابور</li>";
   $("shAfter").textContent = sh.next_after || "";
-  $("shDone").innerHTML = pub.slice(0, 6).map(x => `<div><a href="https://youtube.com/shorts/${esc(x.video_id)}" target="_blank">سورة ${esc(sname(x.surah))}${x.first ? ` ${x.first}${x.last != x.first ? "-" + x.last : ""}` : ""}</a> <span class="muted">${esc((x.key || "").split(":")[0])}</span> <span class="muted">${ago(x.at)}</span></div>`).join("") || "<span class='muted'>لا يوجد بعد</span>";
+  $("shDone").innerHTML = (pub.length ? `<div class="muted" style="font-size:12px">الإحصاءات: ${sh.stats_at ? ago(sh.stats_at) : "—"}</div>` : "") + pub.slice(0, 15).map(x => `<div><a href="https://youtube.com/shorts/${esc(x.video_id)}" target="_blank">${x.first ? "" : "سورة "}${esc(sname(x.surah))}${x.first ? ` ${x.first}${x.last != x.first ? "-" + x.last : ""}` : ""}</a> <span class="muted">${esc((x.key || "").split(":")[0])}</span>${x.bg && x.bg.id ? ` <span class="pill">${esc((x.bg_spec || "").startsWith("pexels:") ? "pexels" : (x.bg.source || ""))}</span>` : ""} — <b>${(x.views || 0).toLocaleString("en")}</b> مشاهدة · ${(x.likes || 0).toLocaleString("en")} 👍 <span class="muted">${ago(x.at)}</span></div>`).join("") || "<span class='muted'>لا يوجد بعد</span>";
 }
 
 /* ---------- plan: replays the pipeline's rules (fixed slots, daily_count in rolling 24h, YouTube cap estimate) ---------- */

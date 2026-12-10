@@ -294,6 +294,40 @@ def build(r, n, bg_video, effects, work, first=1, last=None):
     return out, total, cues
 
 
+def long_links(r, n):
+    """Link to the full-surah long video by the same reciter (if public), else the reciter's playlist."""
+    try:
+        rs = pipeline.load(pipeline.STATE, {}).get("reciters", {}).get(r["id"], {})
+        v = rs.get("surahs", {}).get(str(n), {})
+        pub = v.get("publish_at") or v.get("at") or ""
+        s_ = pipeline.SURAHS[n]
+        out = ""
+        if v.get("video_id") and v.get("status") == "uploaded" and pub <= pipeline.now():
+            out += f"🎧 سورة {s_['ar']} كاملة بصوت الشيخ {r['name_ar']}:\nhttps://youtu.be/{v['video_id']}\n\n"
+        if rs.get("playlist_id"):
+            out += f"📖 تلاوات الشيخ {r['name_ar']} للقرآن كاملاً:\nhttps://www.youtube.com/playlist?list={rs['playlist_id']}\n\n"
+        return out
+    except Exception as e:  # noqa: BLE001
+        log(f"long links skipped: {e}")
+        return ""
+
+
+def update_stats(yt):
+    """Views / likes of every published Short -> state/shorts.json (1 API unit per 50 videos)."""
+    st = pipeline.load(OUT_STATE, {"published": []})
+    pub = [x for x in st["published"] if x.get("video_id")]
+    for i in range(0, len(pub), 50):
+        chunk = pub[i:i + 50]
+        resp = yt.videos().list(part="statistics", id=",".join(x["video_id"] for x in chunk)).execute()
+        by = {it["id"]: it.get("statistics", {}) for it in resp.get("items", [])}
+        for x in chunk:
+            sx = by.get(x["video_id"], {})
+            x["views"], x["likes"] = int(sx.get("viewCount", 0)), int(sx.get("likeCount", 0))
+    st["stats_at"] = pipeline.now()
+    pipeline.save(OUT_STATE, st)
+    pipeline.commit("shorts stats")
+
+
 def metadata(r, n, names, first=1, last=None, pname=None):
     s = pipeline.SURAHS[n]
     last = last or s["verses"]
@@ -320,7 +354,9 @@ def metadata(r, n, names, first=1, last=None, pname=None):
         f"Sura {es}{(f' {ar_}' if part else '')} – recitación del jeque {r['name_en']}\n"
         f"Sourate {fr}{(f' {ar_}' if part else '')} – récitation par Cheikh {r['name_en']}\n\n"
         f"{ayat}\n\n"
+        f"{long_links(r, n)}"
         f"🔔 اشترك ليصلك القرآن كاملاً بأصوات كبار القرّاء:\nhttps://www.youtube.com/{CHANNEL}?sub_confirmation=1\n\n"
+        f"📺 القناة: https://www.youtube.com/{CHANNEL}\n\n"
         f"#سورة_{tag_ar} #{rec_ar} #القرآن_الكريم #{tag_en} #{rec_en} #Quran #Shorts"
     )
     tags = [f"سورة {s['ar']}", s["ar"], r["name_ar"], "القرآن الكريم", "تلاوة خاشعة", f"Surah {s['en']}",
@@ -493,6 +529,12 @@ def published_24h(st):
 
 def auto(render_only=False):
     """One Short per call (4 slots/day): manual queue first, then the next whole surah that fits max_seconds."""
+    if not render_only:
+        try:
+            import youtube
+            update_stats(youtube.client())
+        except Exception as e:  # noqa: BLE001
+            log(f"stats skipped: {e}")
     sc = shorts_cfg()
     st = pipeline.load(OUT_STATE, {"published": []})
     if published_24h(st) >= int(sc["daily"]):

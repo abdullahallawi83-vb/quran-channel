@@ -118,7 +118,8 @@ def mask_mult():
     """Light black mask overall, a little stronger over the text zone, fading out above the Kaaba."""
     y = np.arange(H, dtype=np.float32)[:, None, None] / H
     extra = np.clip((0.50 - y) / 0.20, 0, 1) * 0.22          # top ~40% darker, fades by 50%
-    return 1.0 - (0.18 + extra)
+    band = np.exp(-((y - 0.735) / 0.075) ** 2) * 0.30          # soft band behind channel name + subscribe line
+    return 1.0 - np.clip(0.18 + extra + band, 0, 0.7)
 
 
 QDC = "https://api.quran.com/api/v4"

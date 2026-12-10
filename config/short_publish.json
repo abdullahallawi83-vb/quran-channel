@@ -17,8 +17,8 @@
   {
    "reciter": "yasser-aldosari",
    "surah": 112,
-   "rev": 3,
-   "background": "stock:makkah",
+   "rev": 4,
+   "background": "stock:rain_forest",
    "effects": [],
    "privacy": "public",
    "names": {
@@ -27,5 +27,5 @@
    }
   }
  ],
- "updated": "2026-12-10T17:05Z"
+ "updated": "2026-12-10T17:20Z"
 }

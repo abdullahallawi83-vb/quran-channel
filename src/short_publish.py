@@ -28,13 +28,18 @@ OUT_STATE = ROOT / "state" / "shorts.json"
 W, H, FPS, XFADE = 1080, 1920, 30, 0.35
 WHITE = (255, 255, 255)
 CHANNEL = "@AlQuranKamel"
+CHANNEL_AR = "قناة القرآن الكريم كاملاً"
+WM_FONT = ROOT / "assets" / "wm.ttf"
+END_TEXT = "اشترك في القناة\nواستمع إلى القرآن كاملاً\nلجميع القرّاء"
+END_SECONDS = 3.5
+CH_Y = 1330  # channel name: bottom third, centred
 log = shorts.log
 
 # text zone: top third, above the Kaaba
 HEAD_Y, AYAH_TOP, AYAH_BOTTOM = 175, 390, 760
 
 
-def text_layer(header_top, header_main, ayah):
+def text_layer(header_top, header_main, ayah, end=False):
     """RGBA layer with soft shadow (premultiplied float arrays: rgb*a, a)."""
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -57,15 +62,25 @@ def text_layer(header_top, header_main, ayah):
 
     size = 96
     while True:
-        far = ImageFont.truetype(str(shorts.HAFS), size)
+        far = ImageFont.truetype(str(shorts.HEADER_FONT if end else shorts.HAFS), size - (24 if end else 0))
         lines = shorts.wrap(dl, ayah, far, W * 0.86, **rtl)
         lh = int(size * 1.75)
         if len(lines) * lh <= AYAH_BOTTOM - AYAH_TOP or size <= 52:
             break
         size -= 6
+    if end:
+        far = ImageFont.truetype(str(shorts.HEADER_FONT), 66)
+        lines, lh = ayah.split("\n"), 104
     y = AYAH_TOP + (AYAH_BOTTOM - AYAH_TOP - len(lines) * lh) // 2 - int(size * 0.25)
     for i, ln in enumerate(lines):
         line(ln, far, y + i * lh)
+
+    fw1 = ImageFont.truetype(str(WM_FONT), 46)
+    fw2 = ImageFont.truetype(str(WM_FONT), 36)
+    line(CHANNEL_AR, fw1, CH_Y, 235)
+    x = (W - dl.textlength(CHANNEL, font=fw2)) / 2
+    ds.text((x, CH_Y + 62), CHANNEL, font=fw2, fill=(0, 0, 0, 200))
+    dl.text((x, CH_Y + 62), CHANNEL, font=fw2, fill=WHITE + (215,))
 
     sh = sh.filter(ImageFilter.GaussianBlur(9))
     out = Image.alpha_composite(sh, lay)
@@ -110,6 +125,9 @@ def build(r, n, bg_video, effects, work):
     log("cues: " + ", ".join(f"{c:.2f}" for c in cues) + f" | total {total:.2f}s")
 
     layers = [text_layer(f"الشيخ {r['name_ar']}", f"سورة {s['ar']}", ar) for _, ar in items]
+    layers.append(text_layer(f"الشيخ {r['name_ar']}", f"سورة {s['ar']}", END_TEXT, end=True))
+    cues.append(total)
+    total += END_SECONDS
     mm = mask_mult()
     fx.W, fx.H = W, H  # particle module globals -> vertical canvas
     nf_loop = FPS * 30
@@ -124,7 +142,8 @@ def build(r, n, bg_video, effects, work):
     enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                             "-r", str(FPS), "-i", "-", "-i", str(audio), "-map", "0:v", "-map", "1:a",
                             "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
-                            "-c:a", "copy", "-shortest", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
+                            "-af", "apad", "-c:a", "aac", "-b:a", "192k", "-t", f"{total:.3f}",
+                            "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
     fsz = W * H * 3
     last = None
     thumb_at = int((cues[min(1, len(cues) - 1)] + 0.8) * FPS)
@@ -219,7 +238,7 @@ def publish_one(item, yt_holder, render_only=False):
             keep.with_suffix(".jpg").write_bytes((work / "thumb.jpg").read_bytes())
         subprocess.run(["git", "add", "-f", "previews"], cwd=ROOT)
         pipeline.commit(f"short render {key}")  # commits staged previews + state, then pushes
-    if render_only:
+    if render_only or item.get("publish") is False:
         return 0
     title, desc, tags = metadata(r, n, item.get("names", {}))
     if info and info.get("credit"):

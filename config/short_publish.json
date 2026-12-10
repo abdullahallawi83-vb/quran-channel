@@ -25,7 +25,20 @@
     "es": "Al-Ijlás (La Sinceridad)",
     "fr": "Al-Ikhlas (Le Monothéisme pur)"
    }
+  },
+  {
+   "reciter": "yasser-aldosari",
+   "surah": 103,
+   "rev": 1,
+   "background": "stock:sea_sunset",
+   "effects": [],
+   "privacy": "public",
+   "publish": false,
+   "names": {
+    "es": "Al-Asr (El Tiempo)",
+    "fr": "Al-Asr (Le Temps)"
+   }
   }
  ],
- "updated": "2026-12-10T17:20Z"
+ "updated": "2026-12-10T18:00Z"
 }

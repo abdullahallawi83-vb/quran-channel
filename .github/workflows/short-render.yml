@@ -39,8 +39,12 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: |
           set +e
-          python src/short_publish.py --render-only
+          python src/short_publish.py --render-only > render.log 2>&1
           code=$?
+          cat render.log
+          tail -c 20000 render.log > previews/last_render.log
+          git add -f previews/last_render.log
+          git commit -q -m "render log" && (git push -q || (git pull -q --rebase -X theirs && git push -q)) || true
           echo "code=$code" >> "$GITHUB_OUTPUT"
           [ "$code" = "0" ] || [ "$code" = "3" ] || exit $code
 

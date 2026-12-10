@@ -835,7 +835,9 @@
      "thumb_error": "<HttpError 429 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=RG1hnKsqUyI&alt=json&uploadType=media returned \"The user has uploaded too many thumbnails recentl",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-082-Al-Infitar.mp4"
     },
-    "83": {},
+    "83": {
+     "attempts": 1
+    },
     "84": {},
     "85": {},
     "86": {},
@@ -988,8 +990,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-10T17:19:33+00:00",
-  "text": "صناعة فيديو سورة المطففين (الصورة، البسملة، الصوت، المؤثر)"
+  "at": "2026-12-10T17:20:04+00:00",
+  "text": "رفع سورة المطففين إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

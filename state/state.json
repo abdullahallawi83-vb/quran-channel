@@ -812,7 +812,7 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-080-Abasa.mp4"
     },
     "81": {
-     "attempts": 1
+     "attempts": 0
     },
     "82": {},
     "83": {},
@@ -832,6 +832,10 @@
   }
  },
  "alerts": [
+  {
+   "at": "2026-12-10T01:07:53+00:00",
+   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  },
   {
    "at": "2026-12-09T23:00:03+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
@@ -947,30 +951,15 @@
   {
    "at": "2026-12-06T11:00:03+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  },
-  {
-   "at": "2026-12-06T07:00:02+00:00",
-   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
   }
  ],
  "last_run": {
-  "at": "2026-12-09T23:00:05+00:00",
-  "start": "2026-12-09T22:10:53+00:00",
+  "at": "2026-12-10T01:07:53+00:00",
   "mode": "daily",
-  "published": 0,
-  "items": [],
-  "failed": [],
-  "notes": [
-   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  ],
-  "error": null,
-  "stopped": "limit"
+  "published": 0
  },
  "previews": [],
- "now": {
-  "at": "2026-12-10T01:07:51+00:00",
-  "text": "رفع سورة التكوير إلى يوتيوب"
- },
+ "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {

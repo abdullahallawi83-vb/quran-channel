@@ -884,7 +884,16 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-086-At-Tariq.mp4"
     },
     "87": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "o7-3mLYuHes",
+     "at": "2026-12-10T17:22:37+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 77,
+     "meta_v": "fd3fa621",
+     "thumb_error": "<HttpError 429 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=o7-3mLYuHes&alt=json&uploadType=media returned \"The user has uploaded too many thumbnails recentl",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-087-Al-A%27la.mp4"
     },
     "88": {},
     "89": {},
@@ -1034,8 +1043,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-10T17:22:33+00:00",
-  "text": "رفع سورة الأعلى إلى يوتيوب"
+  "at": "2026-12-10T17:22:41+00:00",
+  "text": "تنزيل تلاوة سورة الغاشية — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": [],

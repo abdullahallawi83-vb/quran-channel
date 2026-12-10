@@ -967,7 +967,10 @@
   "stopped": "limit"
  },
  "previews": [],
- "now": null,
+ "now": {
+  "at": "2026-12-10T01:07:25+00:00",
+  "text": "تنزيل تلاوة سورة التكوير — ياسر الدوسري"
+ },
  "delete_queue": [],
  "replace_queue": [],
  "runs": {

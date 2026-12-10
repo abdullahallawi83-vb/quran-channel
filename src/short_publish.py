@@ -187,7 +187,7 @@ def metadata(r, n, names):
     return title, desc, tags
 
 
-def publish_one(item, yt_holder):
+def publish_one(item, yt_holder, render_only=False):
     import bg_source
     import youtube
     rid, n, rev = item["reciter"], int(item["surah"]), item.get("rev", 1)
@@ -219,6 +219,8 @@ def publish_one(item, yt_holder):
             keep.with_suffix(".jpg").write_bytes((work / "thumb.jpg").read_bytes())
         subprocess.run(["git", "add", "-f", "previews"], cwd=ROOT)
         pipeline.commit(f"short render {key}")  # commits staged previews + state, then pushes
+    if render_only:
+        return 0
     title, desc, tags = metadata(r, n, item.get("names", {}))
     if info and info.get("credit"):
         desc += f"\n\nVideo: {info['credit']}"
@@ -252,6 +254,10 @@ def main():
     cfg = json.loads(CFG.read_text(encoding="utf-8"))
     queue = cfg.get("queue", [cfg])
     yt = {}
+    for item in queue:  # render everything first, so a waiting upload never delays a render
+        publish_one(item, yt, render_only=True)
+    if "--render-only" in sys.argv:
+        return 0
     for item in queue:
         if publish_one(item, yt) == 3:
             return 3

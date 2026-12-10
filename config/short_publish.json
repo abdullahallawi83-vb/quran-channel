@@ -1,10 +1,31 @@
 {
  "queue": [
-  {"reciter": "yasser-aldosari", "surah": 1, "rev": 1, "background": "assets/shorts/kaaba_night.mp4",
-   "effects": ["snow"], "privacy": "public",
-   "names": {"es": "Al-Fátiha (La Apertura)", "fr": "Al-Fatiha (L'Ouverture)"}},
-  {"reciter": "yasser-aldosari", "surah": 112, "rev": 1, "background": "stock:makkah",
-   "effects": [], "privacy": "public",
-   "names": {"es": "Al-Ijlás (La Sinceridad)", "fr": "Al-Ikhlas (Le Monothéisme pur)"}}
- ]
+  {
+   "reciter": "yasser-aldosari",
+   "surah": 1,
+   "rev": 1,
+   "background": "assets/shorts/kaaba_night.mp4",
+   "effects": [
+    "snow"
+   ],
+   "privacy": "public",
+   "names": {
+    "es": "Al-Fátiha (La Apertura)",
+    "fr": "Al-Fatiha (L'Ouverture)"
+   }
+  },
+  {
+   "reciter": "yasser-aldosari",
+   "surah": 112,
+   "rev": 1,
+   "background": "stock:makkah",
+   "effects": [],
+   "privacy": "public",
+   "names": {
+    "es": "Al-Ijlás (La Sinceridad)",
+    "fr": "Al-Ikhlas (Le Monothéisme pur)"
+   }
+  }
+ ],
+ "updated": "2026-12-10T16:30Z"
 }

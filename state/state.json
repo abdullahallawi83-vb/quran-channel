@@ -907,7 +907,9 @@
      "thumb_error": "<HttpError 429 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=WQ1bXCFhFTM&alt=json&uploadType=media returned \"The user has uploaded too many thumbnails recentl",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-088-Al-Ghashiyah.mp4"
     },
-    "89": {},
+    "89": {
+     "attempts": 1
+    },
     "90": {},
     "91": {},
     "92": {}
@@ -1054,8 +1056,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-10T17:23:26+00:00",
-  "text": "صناعة فيديو سورة الفجر (الصورة، البسملة، الصوت، المؤثر)"
+  "at": "2026-12-10T17:23:55+00:00",
+  "text": "رفع سورة الفجر إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

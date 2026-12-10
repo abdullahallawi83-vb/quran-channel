@@ -97,15 +97,16 @@ def mask_mult():
     return 1.0 - (0.18 + extra)
 
 
-def build(r, n, bg_video, effects, work):
+def build(r, n, bg_video, effects, work, first=1, last=None):
     s = pipeline.SURAHS[n]
     folder = shorts.find_folder(r)
     items = []
-    if n not in (1, 9) and r.get("add_basmala", True):
+    last = last or s["verses"]
+    if first == 1 and n not in (1, 9) and r.get("add_basmala", True):
         p = work / "001001.mp3"
         p.write_bytes(shorts._get(f"{shorts.EVERYAYAH}{folder}/001001.mp3"))
         items.append((p, shorts.AR["1:1"].rsplit("\xa0", 1)[0]))
-    for a in range(1, s["verses"] + 1):
+    for a in range(first, last + 1):
         name = f"{n:03d}{a:03d}.mp3"
         p = work / name
         p.write_bytes(shorts._get(f"{shorts.EVERYAYAH}{folder}/{name}"))
@@ -180,23 +181,31 @@ def build(r, n, bg_video, effects, work):
     return out, total, cues
 
 
-def metadata(r, n, names):
+def metadata(r, n, names, first=1, last=None, pname=None):
     s = pipeline.SURAHS[n]
+    last = last or s["verses"]
+    part = (first, last) != (1, s["verses"])
     en_full = f"{s['en']} ({s['meaning']})"
     es, fr = names.get("es", s["en"]), names.get("fr", s["en"])
-    title = f"سورة {s['ar']} | ياسر الدوسري | Surah {s['en']} – {r['name_en']} #shorts" \
-        if r["id"] == "yasser-aldosari" else \
-        f"سورة {s['ar']} | {r['name_ar']} | Surah {s['en']} – {r['name_en']} #shorts"
-    ayat = " ".join(f"{shorts.AR[f'{n}:{a}'].rsplit(chr(160), 1)[0]} ﴿{a}﴾" for a in range(1, s["verses"] + 1))
+    ar_ = f"{first}" if first == last else f"{first}-{last}"
+    rng = f" ({ar_})" if part else ""
+    if pname:  # famous passage, e.g. آية الكرسي
+        title = f"{pname['ar']} | {r['name_ar']} | {pname['en']} – {r['name_en']} #shorts"
+    else:
+        title = f"سورة {s['ar']}{rng} | {r['name_ar']} | Surah {s['en']} – {r['name_en']} #shorts"
+    ayat = " ".join(f"{shorts.AR[f'{n}:{a}'].rsplit(chr(160), 1)[0]} ﴿{a}﴾" for a in range(first, last + 1))
     tag_ar = s["ar"].replace(" ", "_")
     tag_en = s["en"].replace("-", "").replace(" ", "")
     rec_ar = r["name_ar"].replace(" ", "_")
     rec_en = r["name_en"].replace("-", "").replace(" ", "")
     desc = (
-        f"سورة {s['ar']} كاملة بصوت الشيخ {r['name_ar']} – {r.get('bio_ar', '')}\n"
-        f"Surah {en_full} – full recitation by Sheikh {r['name_en']}\n"
-        f"Sura {es} – recitación completa del jeque {r['name_en']}\n"
-        f"Sourate {fr} – récitation complète par Cheikh {r['name_en']}\n\n"
+        (f"{pname['ar']} – " if pname else "") +
+        (f"سورة {s['ar']} {'الآية' if first == last else 'الآيات'} {ar_}" if part else f"سورة {s['ar']} كاملة") +
+        f" بصوت الشيخ {r['name_ar']}{(' – ' + r['bio_ar']) if r.get('bio_ar') else ''}\n"
+        f"{(pname['en'] + ' – ') if pname else ''}Surah {en_full}{(f' {ar_}' if part else '')} – "
+        f"{'recitation' if part else 'full recitation'} by Sheikh {r['name_en']}\n"
+        f"Sura {es}{(f' {ar_}' if part else '')} – recitación del jeque {r['name_en']}\n"
+        f"Sourate {fr}{(f' {ar_}' if part else '')} – récitation par Cheikh {r['name_en']}\n\n"
         f"{ayat}\n\n"
         f"🔔 اشترك ليصلك القرآن كاملاً بأصوات كبار القرّاء:\nhttps://www.youtube.com/{CHANNEL}?sub_confirmation=1\n\n"
         f"#سورة_{tag_ar} #{rec_ar} #القرآن_الكريم #{tag_en} #{rec_en} #Quran #Shorts"
@@ -207,16 +216,79 @@ def metadata(r, n, names):
     return title, desc, tags
 
 
+def item_key(item):
+    rng = f":{item['first']}-{item['last']}" if item.get("first") else ""
+    return f"{item['reciter']}:{item['surah']}{rng}:{item.get('rev', 1)}"
+
+
+def reciter(rid):
+    """Long-video reciters (config/reciters.json) or Shorts-only reciters (config/short_publish.json -> reciters)."""
+    for x in pipeline.load(pipeline.CONFIG, []):
+        if x["id"] == rid:
+            return x
+    extra = json.loads(CFG.read_text(encoding="utf-8")).get("reciters", {})
+    return {"id": rid, **extra[rid]}
+
+
+def next_background(st):
+    """User-picked library first (config/bg_library.json), each clip once before any repeats; Pixabay after."""
+    lib = pipeline.load(ROOT / "config" / "bg_library.json", {}).get("clips", [])
+    if not lib:
+        return "stock:nature"
+    used = [x.get("bg_spec") for x in st.get("published", [])]
+    return min(lib, key=lambda c: (used.count(c["spec"]), lib.index(c)))["spec"]
+
+
+def plan(st, q):
+    """Unpublished queue items in order, each with its background assigned (library rotation)."""
+    lib = [c["spec"] for c in pipeline.load(ROOT / "config" / "bg_library.json", {}).get("clips", [])] or ["stock:nature"]
+    counts = {c: 0 for c in lib}
+    for x in st.get("published", []):
+        if x.get("bg_spec") in counts:
+            counts[x["bg_spec"]] += 1
+    skip = {x["key"] for x in st.get("published", []) if x.get("video_id")} | set(st.get("too_long_keys", []))
+    out = []
+    for item in q:
+        if item.get("publish") is False or item_key(item) in skip:
+            continue
+        it = dict(item)
+        if "background" not in it:
+            it["background"] = min(lib, key=lambda c: (counts[c], lib.index(c)))
+            counts[it["background"]] += 1
+        it.setdefault("effects", ["snow"] if it["background"].startswith("assets/") else [])
+        out.append(it)
+    return out
+
+
+def write_next(q):
+    """Short summary of what comes next, for the dashboard (state/shorts.json -> next)."""
+    st = pipeline.load(OUT_STATE, {"published": []})
+    lib = {c["spec"]: c.get("cat", "") for c in pipeline.load(ROOT / "config" / "bg_library.json", {}).get("clips", [])}
+    nxt = []
+    for it in plan(st, q)[:8]:
+        s_ = pipeline.SURAHS[int(it["surah"])]
+        label = it["name"]["ar"] if it.get("name") else f"سورة {s_['ar']}"
+        rng = (f"{s_['ar']} {it['first']}" + (f"-{it['last']}" if it['last'] != it['first'] else "")) if it.get("first") else ""
+        nxt.append({"label": label, "range": rng, "reciter": reciter(it["reciter"])["name_ar"],
+                    "bg": lib.get(it["background"], it["background"].split(":")[-1])})
+    st["next"] = nxt
+    st["next_after"] = "ثم السور القصيرة كاملة (من الناس صعوداً) بصوت " + reciter(shorts_cfg()["reciter"])["name_ar"]
+    st["next_at"] = pipeline.now()
+    pipeline.save(OUT_STATE, st)
+    pipeline.commit("shorts: next list")
+
+
 def publish_one(item, yt_holder, render_only=False):
     import bg_source
     import youtube
     rid, n, rev = item["reciter"], int(item["surah"]), item.get("rev", 1)
-    key = f"{rid}:{n}:{rev}"
+    first, last = int(item.get("first", 1)), item.get("last")
+    key = item_key(item)
     st = pipeline.load(OUT_STATE, {"published": []})
     if any(x["key"] == key and x.get("video_id") for x in st["published"]):
         return 0
-    r = next(x for x in pipeline.load(pipeline.CONFIG, []) if x["id"] == rid)
-    keep = ROOT / "previews" / f"short_pub_{rid}_{n:03d}_r{rev}.mp4"
+    r = reciter(rid)
+    keep = ROOT / "previews" / f"short_pub_{key.replace(':', '_')}.mp4"
     info_p = keep.with_suffix(".json")
     work = Path(tempfile.mkdtemp())
     if keep.exists():
@@ -230,11 +302,14 @@ def publish_one(item, yt_holder, render_only=False):
         except RuntimeError as e:
             log(f"{key}: skipped ({e})")
             return 2
-        out, total, cues = build(r, n, bg, item.get("effects", []), work)
+        out, total, cues = build(r, n, bg, item.get("effects", []), work, first, last)
         if item.get("max_seconds") and cues[-1] > float(item["max_seconds"]):
             log(f"{key}: {cues[-1]:.0f}s > {item['max_seconds']}s, not a Short (needs meaning-based cutting)")
             st = pipeline.load(OUT_STATE, {"published": []})
-            st.setdefault("too_long", {}).setdefault(rid, []).append(n)
+            if item.get("first"):
+                st.setdefault("too_long_keys", []).append(key)
+            else:
+                st.setdefault("too_long", {}).setdefault(rid, []).append(n)
             pipeline.save(OUT_STATE, st)
             pipeline.commit(f"short too long {key}")
             return 4
@@ -248,7 +323,7 @@ def publish_one(item, yt_holder, render_only=False):
         pipeline.commit(f"short render {key}")  # commits staged previews + state, then pushes
     if render_only or item.get("publish") is False:
         return 0
-    title, desc, tags = metadata(r, n, item.get("names", {}))
+    title, desc, tags = metadata(r, n, item.get("names", {}), first, last, item.get("name"))
     if info and info.get("credit"):
         desc += f"\n\nVideo: {info['credit']}"
     log(title)
@@ -275,11 +350,16 @@ def publish_one(item, yt_holder, render_only=False):
     st = pipeline.load(OUT_STATE, {"published": []})
     st["published"].insert(0, {"key": key, "reciter": rid, "surah": n, "video_id": resp["id"],
                                "privacy": item.get("privacy", "public"), "at": pipeline.now(), "bg": info,
+                               "bg_spec": item.get("background"), "first": first, "last": last,
                                "seconds": round(total, 2) if total else None,
                                "cues": [round(c, 2) for c in cues] if cues else None})
     pipeline.save(OUT_STATE, st)
     pipeline.commit(f"short published {key}")
     log(f"SHORT PUBLISHED https://youtube.com/shorts/{resp['id']}")
+    try:
+        write_next(json.loads(CFG.read_text(encoding="utf-8")).get("queue", []))
+    except Exception as e:  # noqa: BLE001
+        log(f"next list skipped: {e}")
     return 0
 
 
@@ -307,16 +387,16 @@ def auto():
         return 0
     yt = {}
     q = json.loads(CFG.read_text(encoding="utf-8")).get("queue", []) if CFG.exists() else []
-    done = {x["key"] for x in st["published"] if x.get("video_id")}
-    for item in q:
-        if item.get("publish") is not False and f"{item['reciter']}:{item['surah']}:{item.get('rev', 1)}" not in done:
-            return publish_one({**item, "wait_hours": 0}, yt)
+    write_next(q)
+    for it in plan(st, q):
+        code = publish_one({"max_seconds": sc["max_seconds"], **it, "wait_hours": 0}, yt)
+        if code != 4:
+            return code
     rid = sc["reciter"]
-    used = {x["surah"] for x in st["published"] if x.get("reciter") == rid} | set(st.get("too_long", {}).get(rid, []))
-    used |= {int(x["surah"]) for x in q if x.get("reciter") == rid}
-    bgs = sc["backgrounds"]
+    used = {x["surah"] for x in st["published"] if x.get("reciter") == rid and not x.get("first")} | set(st.get("too_long", {}).get(rid, []))
+    used |= {int(x["surah"]) for x in q if x.get("reciter") == rid and not x.get("first")}
     for n in [k for k in range(114, 0, -1) if k not in used][:3]:  # try up to 3 surahs per run
-        item = {"reciter": rid, "surah": n, "rev": 1, "background": bgs[len(st["published"]) % len(bgs)],
+        item = {"reciter": rid, "surah": n, "rev": 1, "background": next_background(st),
                 "privacy": "public", "wait_hours": 0, "max_seconds": sc["max_seconds"]}
         item["effects"] = ["snow"] if item["background"].startswith("assets/") else []
         code = publish_one(item, yt)
@@ -332,9 +412,10 @@ def main():
     cfg = json.loads(CFG.read_text(encoding="utf-8"))
     queue = cfg.get("queue", [cfg])
     yt = {}
-    for item in queue:  # render everything first, so a waiting upload never delays a render
-        publish_one(item, yt, render_only=True)
-    if "--render-only" in sys.argv:
+    if "--render-only" in sys.argv:  # preview the next 2 planned Shorts
+        for it in plan(pipeline.load(OUT_STATE, {"published": []}), queue)[:2]:
+            publish_one(it, yt, render_only=True)
+        write_next(queue)
         return 0
     for item in queue:
         if publish_one(item, yt) == 3:

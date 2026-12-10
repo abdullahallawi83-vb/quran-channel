@@ -51,7 +51,7 @@ def _get(url, timeout=60):
 
 def find_folder(r):
     """everyayah folder for a reciter: known list first, else match the English name on the index page."""
-    cands = list(FOLDERS.get(r["id"], []))
+    cands = ([r["folder"]] if r.get("folder") else []) + list(FOLDERS.get(r["id"], []))
     try:
         idx = _get(EVERYAYAH).decode("utf-8", "ignore")
         names = sorted(set(re.findall(r'href="([^"/?]+)/"', idx)))

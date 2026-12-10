@@ -111,6 +111,21 @@ def resolve(spec, used):
     """-> (path to loop video, info dict or None)."""
     if ":" not in spec:
         return ROOT / spec, None
+    if spec.startswith("pexels:") and spec.split(":", 1)[1].isdigit():  # user-picked clip by id
+        vid = spec.split(":", 1)[1]
+        CACHE.mkdir(exist_ok=True)
+        raw, loop = CACHE / f"pexels-{vid}.mp4", CACHE / f"pexels-{vid}_loop.mp4"
+        try:
+            if not loop.exists():
+                req = urllib.request.Request(f"https://www.pexels.com/download/video/{vid}/",
+                                             headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) quran-channel"})
+                with urllib.request.urlopen(req, timeout=300) as r:
+                    raw.write_bytes(r.read())
+                make_loop(raw, loop)
+            return loop, {"source": "pexels", "id": f"pexels-{vid}", "credit": "Pexels"}
+        except Exception as e:  # noqa: BLE001
+            print(f"pexels {vid} download failed ({e}) -> stock:nature", flush=True)
+            spec = "stock:nature"
     cat = spec.split(":", 1)[1]  # "stock:<category>" (any provider) or legacy "pexels:<category>"
     if os.environ.get("PIXABAY_API_KEY"):
         try:

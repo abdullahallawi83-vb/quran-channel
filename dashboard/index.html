@@ -92,6 +92,11 @@
         <div id="errs"></div>
       </div>
       <div class="box" id="plan"><h3>خطة النشر <span class="pill">بتوقيت مكة</span></h3><div id="planList"></div><div class="muted" style="font-size:12px" id="planNote"></div></div>
+      <div class="box" id="shorts"><h3>Shorts <span class="pill" id="shKpi"></span></h3>
+        <div class="muted" style="font-size:12px;margin:-4px 0 8px" id="shSub"></div>
+        <div style="font-weight:600;margin:6px 0 4px">التالي</div><ol id="shNext" style="margin:0;padding-inline-start:20px;font-size:14px;line-height:1.9"></ol>
+        <div class="muted" style="font-size:12px" id="shAfter"></div>
+        <div style="font-weight:600;margin:10px 0 4px">آخر المنشور</div><div id="shDone" style="font-size:14px;line-height:1.9"></div></div>
       <div class="box" id="log"><h3>سجل التشغيلات <span class="pill">ماذا نُشر، ماذا فشل، ولماذا</span></h3><div id="runs"></div></div>
     </div>
     <div class="col">
@@ -141,13 +146,30 @@ async function readJSON(path, fb) { try { const r = await fetch(`${RAW}/${path}?
 async function gh(path) { try { const r = await fetch(`${API}/${path}`); return r.ok ? await r.json() : null; } catch { return null; } }
 
 async function loadAll() {
+  readJSON("state/shorts.json", {}).then(x => { S.shorts = x; try { renderShorts(); } catch (e) { console.error(e); } });
   const [cfg, settings, state, surahs, runs, relay] = await Promise.all([readJSON("config/reciters.json", []), readJSON("config/settings.json", {}),
     readJSON("state/state.json", {}), readJSON("data/surahs.json", []), gh(`actions/workflows/${WF}/runs?per_page=15`), gh("actions/workflows/relay.yml/runs?per_page=3")]);
   Object.assign(S, { cfg, settings, state, surahs });
   if (runs) S.runs = runs.workflow_runs || [];
   if (relay) S.relay = (relay.workflow_runs || []).find(r => r.status !== "completed") || null;
   S.plan = makePlan();
-  [renderTop, renderCells, renderPlan, renderRuns, renderBatch, renderQueue, renderNow].forEach(f => { try { f(); } catch (e) { console.error(e); } });
+  [renderTop, renderCells, renderPlan, renderRuns, renderBatch, renderQueue, renderNow, renderShorts].forEach(f => { try { f(); } catch (e) { console.error(e); } });
+}
+
+/* ---------- Shorts: published count, quota, next slots, what comes next ---------- */
+function renderShorts() {
+  const sh = S.shorts || {}, pub = (sh.published || []).filter(x => x.video_id), cfg = S.settings.shorts || {};
+  const daily = cfg.daily || 4, d24 = pub.filter(x => Date.now() - Date.parse(x.at) < DAY).length;
+  $("shKpi").textContent = `${pub.length} منشور · ${d24}/${daily} خلال 24 ساعة`;
+  const now = new Date(), slots = [];
+  for (const t of (cfg.slots_utc || ["05:30", "11:30", "17:30", "23:30"])) for (const d of [0, 1]) {
+    const [h, m] = t.split(":").map(Number), x = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d, h, m);
+    if (x > Date.now()) slots.push(x); }
+  slots.sort((a, b) => a - b);
+  $("shSub").textContent = `المواعيد القادمة: ${slots.slice(0, 4).map(tHour).join(" · ")} (بتوقيت مكة)`;
+  $("shNext").innerHTML = (sh.next || []).map((x, i) => `<li><b>${esc(x.label)}</b> — ${esc(x.reciter)}${x.range ? ` <span class="muted">(${esc(x.range)})</span>` : ""} <span class="pill">${esc(x.bg)}</span>${slots[i] ? ` <span class="muted">${until(slots[i])}</span>` : ""}</li>`).join("") || "<li class='muted'>لا شيء في الطابور</li>";
+  $("shAfter").textContent = sh.next_after || "";
+  $("shDone").innerHTML = pub.slice(0, 6).map(x => `<div><a href="https://youtube.com/shorts/${esc(x.video_id)}" target="_blank">سورة ${esc(sname(x.surah))}${x.first ? ` ${x.first}${x.last != x.first ? "-" + x.last : ""}` : ""}</a> <span class="muted">${esc((x.key || "").split(":")[0])}</span> <span class="muted">${ago(x.at)}</span></div>`).join("") || "<span class='muted'>لا يوجد بعد</span>";
 }
 
 /* ---------- plan: replays the pipeline's rules (fixed slots, daily_count in rolling 24h, YouTube cap estimate) ---------- */

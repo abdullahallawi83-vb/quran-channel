@@ -1042,28 +1042,65 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-10T17:23:58+00:00",
+  "at": "2026-12-10T17:24:00+00:00",
+  "start": "2026-12-10T17:18:13+00:00",
   "mode": "daily",
-  "published": 8
+  "published": 8,
+  "items": [
+   {
+    "r": "yasser-aldosari",
+    "n": 81,
+    "v": "pHdOhUeC08I"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 82,
+    "v": "RG1hnKsqUyI"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 83,
+    "v": "FroQ5QwwCRw"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 84,
+    "v": "GDeGNKIiwMk"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 85,
+    "v": "2P0MWj9kOUY"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 86,
+    "v": "1M0dgjxCvDQ"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 87,
+    "v": "o7-3mLYuHes"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 88,
+    "v": "WQ1bXCFhFTM"
+   }
+  ],
+  "failed": [],
+  "notes": [
+   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم.",
+   "فيديوهات مكررة على القناة: سورة الإخلاص: 0OFdnhjctLc, Mw5_UZqoUlU; سورة الفاتحة: N__-M_ZISn4, Vqn_svG4pg8"
+  ],
+  "error": null,
+  "stopped": "limit_partial"
  },
  "previews": [],
  "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
-  "47616546412": {
-   "at": "2026-12-06T07:00:04+00:00",
-   "start": "2026-12-06T06:10:38+00:00",
-   "mode": "daily",
-   "published": 0,
-   "items": [],
-   "failed": [],
-   "notes": [
-    "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-   ],
-   "error": null,
-   "stopped": "limit"
-  },
   "47636964253": {
    "at": "2026-12-06T11:00:05+00:00",
    "start": "2026-12-06T10:10:39+00:00",
@@ -1764,6 +1801,61 @@
    ],
    "error": null,
    "stopped": "limit"
+  },
+  "48601968236": {
+   "at": "2026-12-10T17:24:00+00:00",
+   "start": "2026-12-10T17:18:13+00:00",
+   "mode": "daily",
+   "published": 8,
+   "items": [
+    {
+     "r": "yasser-aldosari",
+     "n": 81,
+     "v": "pHdOhUeC08I"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 82,
+     "v": "RG1hnKsqUyI"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 83,
+     "v": "FroQ5QwwCRw"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 84,
+     "v": "GDeGNKIiwMk"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 85,
+     "v": "2P0MWj9kOUY"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 86,
+     "v": "1M0dgjxCvDQ"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 87,
+     "v": "o7-3mLYuHes"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 88,
+     "v": "WQ1bXCFhFTM"
+    }
+   ],
+   "failed": [],
+   "notes": [
+    "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم.",
+    "فيديوهات مكررة على القناة: سورة الإخلاص: 0OFdnhjctLc, Mw5_UZqoUlU; سورة الفاتحة: N__-M_ZISn4, Vqn_svG4pg8"
+   ],
+   "error": null,
+   "stopped": "limit_partial"
   }
  },
  "prep": null

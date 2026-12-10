@@ -25,7 +25,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/shorts-auto.yml/dispatches" -f ref=main
-      - name: Wait for the next Short slot
+      - name: Wait until 50 min before the next Short slot
         id: wait
         run: |
           read secs <<< $(python3 - <<'PY'
@@ -37,13 +37,16 @@ jobs:
               h, m = map(int, t.split(":"))
               for d in (0, 1):
                   x = (now + dt.timedelta(days=d)).replace(hour=h, minute=m, second=0, microsecond=0)
-                  if x > now - dt.timedelta(minutes=2):
+                  if x > now + dt.timedelta(minutes=5):
                       cands.append(x)
-          print(max(0, int((min(cands) - now).total_seconds())))
+          print(int((min(cands) - now).total_seconds()))
           PY
           )
-          echo "next slot in ${secs}s"
-          if [ "$secs" -gt 19200 ]; then sleep 19200; echo "go=false" >> "$GITHUB_OUTPUT"; else sleep "$secs"; echo "go=true" >> "$GITHUB_OUTPUT"; fi
+          echo "slot_at=$(( $(date +%s) + secs ))" >> "$GITHUB_OUTPUT"
+          prep=$(( secs - 3000 ))
+          echo "next slot in ${secs}s; prepare in ${prep}s"
+          if [ "$prep" -gt 19200 ]; then sleep 19200; echo "go=false" >> "$GITHUB_OUTPUT"
+          else [ "$prep" -gt 0 ] && sleep "$prep"; echo "go=true" >> "$GITHUB_OUTPUT"; fi
       - name: Refresh repo
         if: steps.wait.outputs.go == 'true'
         run: git pull -q --rebase origin main || true
@@ -59,6 +62,19 @@ jobs:
           pip install -q "google-api-python-client==2.*" "google-auth==2.*" "Pillow>=10.0" "numpy>=1.26"
           git config user.name "quran-channel-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Prepare the Short (50 min before)
+        if: steps.wait.outputs.go == 'true'
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: python src/short_publish.py --auto --render-only || true
+      - name: Wait for the slot
+        if: steps.wait.outputs.go == 'true'
+        run: |
+          left=$(( ${{ steps.wait.outputs.slot_at }} - $(date +%s) ))
+          echo "publishing in ${left}s"
+          [ "$left" -gt 0 ] && sleep "$left" || true
+          git pull -q --rebase origin main || true
       - name: Publish one Short
         if: steps.wait.outputs.go == 'true'
         env:

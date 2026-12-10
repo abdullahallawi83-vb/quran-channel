@@ -2,10 +2,6 @@
  "note": "User-picked clips, used in this order, each once before repeats. Add: {\"spec\": \"pexels:<id>\", \"cat\": \"...\"}",
  "clips": [
   {
-   "spec": "assets/shorts/kaaba_night.mp4",
-   "cat": "makkah"
-  },
-  {
    "spec": "pexels:39647566",
    "cat": "makkah"
   },

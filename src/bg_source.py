@@ -131,8 +131,8 @@ def resolve(spec, used):
         try:
             vid, link, credit = pick_pixabay(cat, used)
         except SystemExit as e:
-            print(f"{e} -> fallback assets/shorts/kaaba_night.mp4", flush=True)
-            return ROOT / "assets/shorts/kaaba_night.mp4", None
+            print(f"{e} -> fallback stock:nature", flush=True)
+            vid, link, credit = pick_pixabay("nature", used)
     elif os.environ.get("PEXELS_API_KEY"):
         vid, link, credit = pick(cat, used)
     else:

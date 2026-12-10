@@ -303,7 +303,7 @@ def publish_one(item, yt_holder, render_only=False):
     else:
         used = {x.get("bg", {}).get("id") for x in st["published"] if x.get("bg")}
         try:
-            bg, info = bg_source.resolve(item.get("background", "assets/shorts/kaaba_night.mp4"), used)
+            bg, info = bg_source.resolve(item.get("background", "stock:nature"), used)
         except RuntimeError as e:
             log(f"{key}: skipped ({e})")
             return 2
@@ -370,7 +370,7 @@ def publish_one(item, yt_holder, render_only=False):
 
 def shorts_cfg():
     return {"daily": 4, "reciter": "yasser-aldosari", "max_seconds": 180,
-            "backgrounds": ["assets/shorts/kaaba_night.mp4", "stock:rain_forest", "stock:sea_sunset", "stock:clouds",
+            "backgrounds": ["stock:rain_forest", "stock:sea_sunset", "stock:clouds",
                             "stock:nature", "stock:rain_mountains", "stock:sea_sunrise", "stock:rain_plains",
                             "stock:rain_city"],
             **pipeline.load(pipeline.SETTINGS, {}).get("shorts", {})}
@@ -383,7 +383,7 @@ def published_24h(st):
                dt.datetime.fromisoformat(x["at"].replace("Z", "+00:00")).timestamp() > cut)
 
 
-def auto():
+def auto(render_only=False):
     """One Short per call (4 slots/day): manual queue first, then the next whole surah that fits max_seconds."""
     sc = shorts_cfg()
     st = pipeline.load(OUT_STATE, {"published": []})
@@ -394,7 +394,7 @@ def auto():
     q = json.loads(CFG.read_text(encoding="utf-8")).get("queue", []) if CFG.exists() else []
     write_next(q)
     for it in plan(st, q):
-        code = publish_one({"max_seconds": sc["max_seconds"], **it, "wait_hours": 0}, yt)
+        code = publish_one({"max_seconds": sc["max_seconds"], **it, "wait_hours": 0}, yt, render_only)
         if code != 4:
             return code
     rid = sc["reciter"]
@@ -404,7 +404,7 @@ def auto():
         item = {"reciter": rid, "surah": n, "rev": 1, "background": next_background(st),
                 "privacy": "public", "wait_hours": 0, "max_seconds": sc["max_seconds"]}
         item["effects"] = ["snow"] if item["background"].startswith("assets/") else []
-        code = publish_one(item, yt)
+        code = publish_one(item, yt, render_only)
         if code != 4:  # 4 = too long for a Short -> next surah
             return code
     return 0
@@ -412,8 +412,8 @@ def auto():
 
 def main():
     """config/short_publish.json = {"queue": [item, ...]}; publishes every unpublished item in order."""
-    if "--auto" in sys.argv:
-        return auto()
+    if "--auto" in sys.argv:  # with --render-only: prepare the next Short (runs 50 min before its slot)
+        return auto(render_only="--render-only" in sys.argv)
     cfg = json.loads(CFG.read_text(encoding="utf-8"))
     queue = cfg.get("queue", [cfg])
     yt = {}

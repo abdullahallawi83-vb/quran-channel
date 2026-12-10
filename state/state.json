@@ -848,7 +848,16 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-083-Al-Mutaffifin.mp4"
     },
     "84": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "GDeGNKIiwMk",
+     "at": "2026-12-10T17:20:49+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 119,
+     "meta_v": "fd3fa621",
+     "thumb_error": "<HttpError 429 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=GDeGNKIiwMk&alt=json&uploadType=media returned \"The user has uploaded too many thumbnails recentl",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-084-Al-Inshiqaq.mp4"
     },
     "85": {},
     "86": {},
@@ -1001,8 +1010,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-10T17:20:42+00:00",
-  "text": "رفع سورة الانشقاق إلى يوتيوب"
+  "at": "2026-12-10T17:20:54+00:00",
+  "text": "تنزيل تلاوة سورة البروج — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": [],

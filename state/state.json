@@ -847,7 +847,9 @@
      "thumb_error": "<HttpError 429 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=FroQ5QwwCRw&alt=json&uploadType=media returned \"The user has uploaded too many thumbnails recentl",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-083-Al-Mutaffifin.mp4"
     },
-    "84": {},
+    "84": {
+     "attempts": 1
+    },
     "85": {},
     "86": {},
     "87": {},
@@ -999,8 +1001,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-10T17:20:15+00:00",
-  "text": "صناعة فيديو سورة الانشقاق (الصورة، البسملة، الصوت، المؤثر)"
+  "at": "2026-12-10T17:20:42+00:00",
+  "text": "رفع سورة الانشقاق إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

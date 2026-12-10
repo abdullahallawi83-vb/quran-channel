@@ -1,9 +1,6 @@
 name: short-publish
 
 on:
-  push:
-    branches: [main]
-    paths: ["config/short_publish.json"]
   workflow_dispatch:
 
 permissions:

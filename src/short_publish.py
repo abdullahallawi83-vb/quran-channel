@@ -254,6 +254,10 @@ def publish_one(item, yt_holder, render_only=False):
     log(title)
     if "yt" not in yt_holder:
         yt_holder["yt"] = youtube.client()
+    pipeline._git("pull", "-q", "--rebase", "-X", "theirs")  # another run may have just published it
+    if any(x["key"] == key and x.get("video_id") for x in pipeline.load(OUT_STATE, {"published": []})["published"]):
+        log(f"{key}: published by another run")
+        return 0
     deadline = time.time() + float(item.get("wait_hours", 5)) * 3600
     while True:
         try:

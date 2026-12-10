@@ -872,7 +872,16 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-085-Al-Buruj.mp4"
     },
     "86": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "1M0dgjxCvDQ",
+     "at": "2026-12-10T17:22:03+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 71,
+     "meta_v": "fd3fa621",
+     "thumb_error": "<HttpError 429 when requesting https://youtube.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=1M0dgjxCvDQ&alt=json&uploadType=media returned \"The user has uploaded too many thumbnails recentl",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-086-At-Tariq.mp4"
     },
     "87": {},
     "88": {},
@@ -1023,8 +1032,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-10T17:22:00+00:00",
-  "text": "رفع سورة الطارق إلى يوتيوب"
+  "at": "2026-12-10T17:22:07+00:00",
+  "text": "تنزيل تلاوة سورة الأعلى — ياسر الدوسري"
  },
  "delete_queue": [],
  "replace_queue": [],

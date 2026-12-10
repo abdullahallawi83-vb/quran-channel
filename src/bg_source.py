@@ -22,10 +22,10 @@ CATEGORIES = {
     "rain_city": ["rain city night", "rainy street"],
     "rain_plains": ["rain green field", "rain meadow"],
     "rain_mountains": ["rain mountains", "misty mountains rain"],
-    "clouds": ["clouds timelapse", "sky clouds"],
+    "clouds": ["clouds timelapse", "sky timelapse", "clouds aerial"],
     "sea_sunset": ["ocean sunset", "sea horizon sunset"],
     "sea_sunrise": ["sea sunrise", "ocean sunrise"],
-    "nature": ["waterfall", "mountains aerial", "river forest", "valley aerial"],
+    "nature": ["waterfall aerial", "mountains drone", "waterfall", "valley aerial", "river drone", "mountains timelapse"],
 }
 # a clip must carry at least one of these tags (search results alone are not reliable)
 MUST = {"makkah": ("mecca", "makkah", "kaaba", "haram"), "madinah": ("medina", "madinah", "nabawi", "prophet's mosque"),
@@ -65,10 +65,27 @@ def pick(category, used, no_people=True):
     raise SystemExit(f"no suitable Pexels clip for {category}")
 
 
+MAX_MB = 400  # refuse very large originals (some 4K/8K files); the clip is then skipped
+
+
+def download(req, path):
+    with urllib.request.urlopen(req, timeout=300) as r:
+        size = int(r.headers.get("Content-Length") or 0)
+        if size > MAX_MB * 1024 * 1024:
+            raise RuntimeError(f"file too large ({size >> 20} MB)")
+        with open(path, "wb") as f:
+            got = 0
+            while chunk := r.read(1 << 20):
+                got += len(chunk)
+                if got > MAX_MB * 1024 * 1024:
+                    raise RuntimeError("file too large")
+                f.write(chunk)
+
+
 def make_loop(src, out):
     d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
                               "default=nw=1:nk=1", str(src)], capture_output=True, text=True, check=True).stdout)
-    d = min(d, 30.0)
+    d = min(d, 20.0)  # 20 s loop is plenty and keeps 4K decoding fast
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-i", str(src), "-filter_complex",
                     f"[0:v]trim=1:{d},setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase,"
                     f"crop=1080:1920,fps=30[a];[1:v]trim=0:1,setpts=PTS-STARTPTS,scale=1080:1920:"
@@ -76,6 +93,7 @@ def make_loop(src, out):
                     f"[a][b]xfade=transition=fade:duration=1:offset={d - 2:.3f}[v]",
                     "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
                     "-pix_fmt", "yuv420p", str(out)], check=True)
+    Path(src).unlink(missing_ok=True)  # raw (possibly 4K) download is not kept
 
 
 def _pixabay(query):
@@ -100,9 +118,10 @@ def pick_pixabay(category, used, no_people=True):
                 continue
             files = [f for f in v.get("videos", {}).values() if f.get("url") and f.get("width")]
             # 9:16 crop needs >= 1080 px wide crop: portrait >= 1080 wide, or landscape >= 3840 wide (4K)
-            ok = [f for f in files if (f["height"] > f["width"] and f["width"] >= 1080) or f["width"] >= 3840]
+            ok = [f for f in files if ((f["height"] > f["width"] and f["width"] >= 1080) or f["width"] >= 3840)
+                  and (f.get("size") or 0) <= 150 * 1024 * 1024]
             if ok:
-                f = min(ok, key=lambda f: f["width"])
+                f = min(ok, key=lambda f: (f["width"] > f["height"], f.get("size") or 0))  # portrait first, smallest
                 return vid, f["url"], f"{v.get('user', 'Pixabay')} – Pixabay"
     raise SystemExit(f"no suitable Pixabay clip for {category}")
 
@@ -119,8 +138,7 @@ def resolve(spec, used):
             if not loop.exists():
                 req = urllib.request.Request(f"https://www.pexels.com/download/video/{vid}/",
                                              headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) quran-channel"})
-                with urllib.request.urlopen(req, timeout=300) as r:
-                    raw.write_bytes(r.read())
+                download(req, raw)
                 make_loop(raw, loop)
             return loop, {"source": "pexels", "id": f"pexels-{vid}", "credit": "Pexels"}
         except Exception as e:  # noqa: BLE001
@@ -138,10 +156,8 @@ def resolve(spec, used):
     else:
         raise RuntimeError("no stock video API key (PIXABAY_API_KEY)")
     CACHE.mkdir(exist_ok=True)
-    raw, loop = CACHE / f"{vid}.mp4", CACHE / f"{vid}_loop.mp4"
+    raw, loop = CACHE / f"{vid}.mp4", CACHE / f"{vid}_loop.mp4"  # bg_cache/ is never committed
     if not loop.exists():
-        req = urllib.request.Request(link, headers={"User-Agent": "Mozilla/5.0 (quran-channel)"})
-        with urllib.request.urlopen(req, timeout=300) as r:
-            raw.write_bytes(r.read())
+        download(urllib.request.Request(link, headers={"User-Agent": "Mozilla/5.0 (quran-channel)"}), raw)
         make_loop(raw, loop)
     return loop, {"source": credit.rsplit(" ", 1)[-1].lower(), "category": cat, "id": vid, "credit": credit}

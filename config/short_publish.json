@@ -1,162 +1,6 @@
 {
  "queue": [
   {
-   "reciter": "yasser-aldosari",
-   "surah": 103,
-   "rev": 1,
-   "background": "stock:sea_sunset",
-   "effects": [],
-   "privacy": "public",
-   "names": {
-    "es": "Al-Asr (El Tiempo)",
-    "fr": "Al-Asr (Le Temps)"
-   }
-  },
-  {
-   "reciter": "abdulbasit",
-   "surah": 2,
-   "first": 255,
-   "last": 255,
-   "rev": 1,
-   "name": {
-    "ar": "آية الكرسي",
-    "en": "Ayat al-Kursi"
-   },
-   "privacy": "public"
-  },
-  {
-   "reciter": "minshawi",
-   "surah": 2,
-   "first": 285,
-   "last": 286,
-   "rev": 1,
-   "name": {
-    "ar": "خواتيم سورة البقرة",
-    "en": "Last Verses of Al-Baqarah"
-   },
-   "privacy": "public"
-  },
-  {
-   "reciter": "husary",
-   "surah": 59,
-   "first": 21,
-   "last": 24,
-   "rev": 1,
-   "name": {
-    "ar": "أواخر سورة الحشر",
-    "en": "Last Verses of Al-Hashr"
-   },
-   "privacy": "public"
-  },
-  {
-   "reciter": "abdulbasit",
-   "surah": 55,
-   "first": 1,
-   "last": 13,
-   "rev": 1,
-   "name": {
-    "ar": "مطلع سورة الرحمن",
-    "en": "Opening of Surah Ar-Rahman"
-   },
-   "privacy": "public"
-  },
-  {
-   "reciter": "minshawi",
-   "surah": 39,
-   "first": 53,
-   "last": 54,
-   "rev": 1,
-   "name": {
-    "ar": "قل يا عبادي الذين أسرفوا",
-    "en": "O My Servants Who Have Transgressed"
-   },
-   "privacy": "public"
-  },
-  {
-   "reciter": "yasser-aldosari",
-   "surah": 2,
-   "first": 186,
-   "last": 186,
-   "rev": 1,
-   "name": {
-    "ar": "وإذا سألك عبادي عني فإني قريب",
-    "en": "I Am Near – Al-Baqarah 186"
-   },
-   "privacy": "public"
-  },
-  {
-   "reciter": "husary",
-   "surah": 20,
-   "first": 25,
-   "last": 28,
-   "rev": 1,
-   "name": {
-    "ar": "رب اشرح لي صدري",
-    "en": "My Lord, Expand My Chest"
-   },
-   "privacy": "public"
-  },
-  {
-   "reciter": "minshawi",
-   "surah": 21,
-   "first": 87,
-   "last": 88,
-   "rev": 1,
-   "name": {
-    "ar": "دعاء ذي النون",
-    "en": "The Supplication of Yunus"
-   },
-   "privacy": "public"
-  },
-  {
-   "reciter": "abdulbasit",
-   "surah": 3,
-   "first": 190,
-   "last": 194,
-   "rev": 1,
-   "name": {
-    "ar": "إن في خلق السماوات والأرض",
-    "en": "In the Creation of the Heavens and Earth"
-   },
-   "privacy": "public"
-  },
-  {
-   "reciter": "minshawi",
-   "surah": 17,
-   "first": 23,
-   "last": 24,
-   "rev": 1,
-   "name": {
-    "ar": "وبالوالدين إحساناً",
-    "en": "Kindness to Parents"
-   },
-   "privacy": "public"
-  },
-  {
-   "reciter": "husary",
-   "surah": 67,
-   "first": 1,
-   "last": 5,
-   "rev": 1,
-   "name": {
-    "ar": "مطلع سورة الملك",
-    "en": "Opening of Surah Al-Mulk"
-   },
-   "privacy": "public"
-  },
-  {
-   "reciter": "abdulbasit",
-   "surah": 50,
-   "first": 16,
-   "last": 19,
-   "rev": 1,
-   "name": {
-    "ar": "ونحن أقرب إليه من حبل الوريد",
-    "en": "Closer Than the Jugular Vein"
-   },
-   "privacy": "public"
-  },
-  {
    "reciter": "husary",
    "surah": 13,
    "first": 28,
@@ -181,13 +25,169 @@
    "privacy": "public"
   },
   {
+   "reciter": "yasser-aldosari",
+   "surah": 103,
+   "rev": 1,
+   "background": "stock:sea_sunset",
+   "effects": [],
+   "privacy": "public",
+   "names": {
+    "es": "Al-Asr (El Tiempo)",
+    "fr": "Al-Asr (Le Temps)"
+   }
+  },
+  {
+   "reciter": "husary",
+   "surah": 20,
+   "first": 25,
+   "last": 28,
+   "rev": 1,
+   "name": {
+    "ar": "رب اشرح لي صدري",
+    "en": "My Lord, Expand My Chest"
+   },
+   "privacy": "public"
+  },
+  {
+   "reciter": "yasser-aldosari",
+   "surah": 2,
+   "first": 186,
+   "last": 186,
+   "rev": 1,
+   "name": {
+    "ar": "وإذا سألك عبادي عني فإني قريب",
+    "en": "I Am Near – Al-Baqarah 186"
+   },
+   "privacy": "public"
+  },
+  {
    "reciter": "abdulbasit",
    "surah": 94,
    "rev": 1,
    "privacy": "public"
+  },
+  {
+   "reciter": "minshawi",
+   "surah": 21,
+   "first": 87,
+   "last": 88,
+   "rev": 1,
+   "name": {
+    "ar": "دعاء ذي النون",
+    "en": "The Supplication of Yunus"
+   },
+   "privacy": "public"
+  },
+  {
+   "reciter": "minshawi",
+   "surah": 39,
+   "first": 53,
+   "last": 54,
+   "rev": 1,
+   "name": {
+    "ar": "قل يا عبادي الذين أسرفوا",
+    "en": "O My Servants Who Have Transgressed"
+   },
+   "privacy": "public"
+  },
+  {
+   "reciter": "minshawi",
+   "surah": 17,
+   "first": 23,
+   "last": 24,
+   "rev": 1,
+   "name": {
+    "ar": "وبالوالدين إحساناً",
+    "en": "Kindness to Parents"
+   },
+   "privacy": "public"
+  },
+  {
+   "reciter": "abdulbasit",
+   "surah": 50,
+   "first": 16,
+   "last": 19,
+   "rev": 1,
+   "name": {
+    "ar": "ونحن أقرب إليه من حبل الوريد",
+    "en": "Closer Than the Jugular Vein"
+   },
+   "privacy": "public"
+  },
+  {
+   "reciter": "abdulbasit",
+   "surah": 55,
+   "first": 1,
+   "last": 13,
+   "rev": 1,
+   "name": {
+    "ar": "مطلع سورة الرحمن",
+    "en": "Opening of Surah Ar-Rahman"
+   },
+   "privacy": "public"
+  },
+  {
+   "reciter": "abdulbasit",
+   "surah": 2,
+   "first": 255,
+   "last": 255,
+   "rev": 1,
+   "name": {
+    "ar": "آية الكرسي",
+    "en": "Ayat al-Kursi"
+   },
+   "privacy": "public"
+  },
+  {
+   "reciter": "husary",
+   "surah": 67,
+   "first": 1,
+   "last": 5,
+   "rev": 1,
+   "name": {
+    "ar": "مطلع سورة الملك",
+    "en": "Opening of Surah Al-Mulk"
+   },
+   "privacy": "public"
+  },
+  {
+   "reciter": "husary",
+   "surah": 59,
+   "first": 21,
+   "last": 24,
+   "rev": 1,
+   "name": {
+    "ar": "أواخر سورة الحشر",
+    "en": "Last Verses of Al-Hashr"
+   },
+   "privacy": "public"
+  },
+  {
+   "reciter": "minshawi",
+   "surah": 2,
+   "first": 285,
+   "last": 286,
+   "rev": 1,
+   "name": {
+    "ar": "خواتيم سورة البقرة",
+    "en": "Last Verses of Al-Baqarah"
+   },
+   "privacy": "public"
+  },
+  {
+   "reciter": "abdulbasit",
+   "surah": 3,
+   "first": 190,
+   "last": 194,
+   "rev": 1,
+   "name": {
+    "ar": "إن في خلق السماوات والأرض",
+    "en": "In the Creation of the Heavens and Earth"
+   },
+   "privacy": "public"
   }
  ],
- "updated": "2026-12-10T21:40Z",
+ "updated": "2026-12-11T00:00Z",
  "reciters": {
   "abdulbasit": {
    "name_ar": "عبد الباسط عبد الصمد",
@@ -218,5 +218,6 @@
     "husary"
    ]
   }
- }
+ },
+ "note": "Queue is ordered shortest-first by word count; long passages (e.g. Ayat al-Kursi) come later for comparison."
 }

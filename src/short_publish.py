@@ -32,6 +32,7 @@ CHANNEL = _CH.get("handle", "@AlQuranKamel")             # change in config/sett
 CHANNEL_AR = _CH.get("name_ar", "قناة القرآن الكريم كاملاً")
 WM_FONT = ROOT / "assets" / "wm.ttf"
 SUB_TEXT = "اشترك في القناة واستمع إلى القرآن كاملاً لجميع القرّاء"
+ZOOM = 0.08  # slow push-in over the whole Short (motion from the first frame)
 SUB_SECONDS, SUB_Y = 4.5, 1470  # shown at the bottom during the last seconds of the recitation (video loops cleanly)
 CH_Y = 1330  # channel name: bottom third, centred
 log = shorts.log
@@ -119,7 +120,7 @@ def mask_mult():
     y = np.arange(H, dtype=np.float32)[:, None, None] / H
     extra = np.clip((0.50 - y) / 0.20, 0, 1) * 0.22          # top ~40% darker, fades by 50%
     band = np.exp(-((y - 0.735) / 0.075) ** 2) * 0.30          # soft band behind channel name + subscribe line
-    return 1.0 - np.clip(0.18 + extra + band, 0, 0.7)
+    return 1.0 - np.clip(0.08 + extra + band, 0, 0.7)
 
 
 QDC = "https://api.quran.com/api/v4"
@@ -170,6 +171,17 @@ def wrap_waqf(d, words, font, maxw, rtl):
     return lines
 
 
+def leading_silence(wav, keep=0.12):
+    """Seconds of silence at the start (ffmpeg silencedetect), minus a small natural lead-in."""
+    r = subprocess.run(["ffmpeg", "-v", "info", "-i", str(wav), "-af", "silencedetect=noise=-40dB:d=0.15",
+                        "-f", "null", "-"], capture_output=True, text=True).stderr
+    import re
+    m = re.search(r"silence_start: (-?[\d.]+)\s*\n.*?silence_end: ([\d.]+)", r, re.S)
+    if not m or float(m.group(1)) > 0.05:
+        return 0.0
+    return max(0.0, min(float(m.group(2)) - keep, 3.0))
+
+
 def pages_for(text, segs, offset):
     """Split a long ayah into one-line pages; each page starts exactly when its first word starts.
     Returns [(time, text)] or None when the text does not fit in 2 lines or timings don't match the words."""
@@ -192,7 +204,7 @@ def pages_for(text, segs, offset):
     lines = wrap_waqf(d, words, font, W * 0.88, rtl)
     out, wi = [], 1
     for k, ln in enumerate(lines):
-        t = offset if k == 0 else offset + start[wi]
+        t = max(0.0, offset) if k == 0 else max(0.0, offset + start[wi])
         out.append((max(t, out[-1][0] + 0.2) if out else t, ln))
         wi += len(ln.split(" "))
     return out
@@ -225,7 +237,15 @@ def build(r, n, bg_video, effects, work, first=1, last=None):
     for i, (p, text, segs) in enumerate(items):
         w = work / f"a{i:03d}.wav"
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(p), "-ar", "44100", "-ac", "2", str(w)], check=True)
-        pg = pages_for(text, segs, t) if segs else None
+        lead = 0.0
+        if i == 0:  # hook: no silent first second -> cut leading silence, shift this ayah's word timings equally
+            lead = leading_silence(w)
+            if lead > 0:
+                w2 = work / "a000_trim.wav"
+                subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{lead:.3f}", "-i", str(w), str(w2)], check=True)
+                w = w2
+                log(f"leading silence cut: {lead:.2f}s")
+        pg = pages_for(text, segs, t - lead) if segs else None
         pages += pg or [(t, text)]
         t += shorts.duration(w)
         wavs.append(w)
@@ -248,7 +268,9 @@ def build(r, n, bg_video, effects, work, first=1, last=None):
 
     n_frames = int(total * FPS) + 1
     src = subprocess.Popen(["ffmpeg", "-v", "error", "-stream_loop", "-1", "-i", str(bg_video), "-t", f"{total + 1:.3f}",
-                            "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS}",
+                            "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},"
+                                   f"scale=w='trunc({W}*(1+{ZOOM}*t/{total + 1:.3f})/2)*2':h=-2:eval=frame,"
+                                   f"crop={W}:{H},eq=contrast=1.06:saturation=1.15",
                             "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     out = work / f"short_{n:03d}.mp4"
     enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
@@ -397,12 +419,18 @@ def plan(st, q):
             counts[x["bg_spec"]] += 1
     skip = {x["key"] for x in st.get("published", []) if x.get("video_id")} | set(st.get("too_long_keys", []))
     out = []
+    cat_of = {c["spec"]: c.get("cat", "") for c in pipeline.load(ROOT / "config" / "bg_library.json", {}).get("clips", [])}
+    perf = {}
+    for x in st.get("published", []):
+        if x.get("video_id") and x.get("bg_spec") in cat_of and x.get("views") is not None:
+            perf.setdefault(cat_of[x["bg_spec"]], []).append(x["views"])
+    avg = {k: sum(v) / len(v) for k, v in perf.items()}
     for item in q:
         if item.get("publish") is False or item_key(item) in skip:
             continue
         it = dict(item)
         if "background" not in it:
-            it["background"] = min(lib, key=lambda c: (counts[c], lib.index(c)))
+            it["background"] = min(lib, key=lambda c: (counts[c], -avg.get(cat_of.get(c), 0), lib.index(c)))
             counts[it["background"]] += 1
         it.setdefault("effects", ["snow"] if it["background"].startswith("assets/") else [])
         out.append(it)
@@ -468,8 +496,9 @@ def publish_one(item, yt_holder, render_only=False):
             info_p.write_text(json.dumps(info, ensure_ascii=False))
         if (work / "thumb.jpg").exists():
             keep.with_suffix(".jpg").write_bytes((work / "thumb.jpg").read_bytes())
-        subprocess.run(["git", "add", "-f", "previews"], cwd=ROOT)
-        pipeline.commit(f"short render {key}")  # commits staged previews + state, then pushes
+        if "--render-only" in sys.argv and "--auto" not in sys.argv:  # manual preview (short-render) only
+            subprocess.run(["git", "add", "-f", str(keep), str(keep.with_suffix(".jpg"))], cwd=ROOT)
+            pipeline.commit(f"short preview {key}")
     if render_only or item.get("publish") is False:
         return 0
     title, desc, tags = metadata(r, n, item.get("names", {}), first, last, item.get("name"))
@@ -503,6 +532,9 @@ def publish_one(item, yt_holder, render_only=False):
                                "seconds": round(total, 2) if total else None,
                                "cues": [round(c, 2) for c in cues] if cues else None})
     pipeline.save(OUT_STATE, st)
+    for f in (keep, keep.with_suffix(".jpg"), keep.with_suffix(".json")):  # free repo space once published
+        if f.exists():
+            subprocess.run(["git", "rm", "-q", "--cached", "--ignore-unmatch", str(f)], cwd=ROOT)
     pipeline.commit(f"short published {key}")
     log(f"SHORT PUBLISHED https://youtube.com/shorts/{resp['id']}")
     try:

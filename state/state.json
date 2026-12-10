@@ -908,7 +908,7 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-088-Al-Ghashiyah.mp4"
     },
     "89": {
-     "attempts": 1
+     "attempts": 0
     },
     "90": {},
     "91": {},
@@ -924,6 +924,10 @@
   }
  },
  "alerts": [
+  {
+   "at": "2026-12-10T19:00:16+00:00",
+   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  },
   {
    "at": "2026-12-10T18:12:40+00:00",
    "msg": "فيديوهات مكررة على القناة: سورة الإخلاص: 0OFdnhjctLc, Mw5_UZqoUlU; سورة الفاتحة: N__-M_ZISn4, Vqn_svG4pg8"
@@ -1039,72 +1043,15 @@
   {
    "at": "2026-12-07T07:00:03+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  },
-  {
-   "at": "2026-12-07T03:00:03+00:00",
-   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
   }
  ],
  "last_run": {
-  "at": "2026-12-10T17:24:00+00:00",
-  "start": "2026-12-10T17:18:13+00:00",
+  "at": "2026-12-10T19:00:16+00:00",
   "mode": "daily",
-  "published": 8,
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 81,
-    "v": "pHdOhUeC08I"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 82,
-    "v": "RG1hnKsqUyI"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 83,
-    "v": "FroQ5QwwCRw"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 84,
-    "v": "GDeGNKIiwMk"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 85,
-    "v": "2P0MWj9kOUY"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 86,
-    "v": "1M0dgjxCvDQ"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 87,
-    "v": "o7-3mLYuHes"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 88,
-    "v": "WQ1bXCFhFTM"
-   }
-  ],
-  "failed": [],
-  "notes": [
-   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم.",
-   "فيديوهات مكررة على القناة: سورة الإخلاص: 0OFdnhjctLc, Mw5_UZqoUlU; سورة الفاتحة: N__-M_ZISn4, Vqn_svG4pg8"
-  ],
-  "error": null,
-  "stopped": "limit_partial"
+  "published": 0
  },
  "previews": [],
- "now": {
-  "at": "2026-12-10T19:00:01+00:00",
-  "text": "رفع سورة الفجر إلى يوتيوب"
- },
+ "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
@@ -1865,49 +1812,5 @@
    "stopped": "limit_partial"
   }
  },
- "prep": {
-  "publish_at": "2026-12-10T19:00:00+00:00",
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 89,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 90,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 91,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 92,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 93,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 94,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 95,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 96,
-    "st": "ready"
-   }
-  ]
- }
+ "prep": null
 }

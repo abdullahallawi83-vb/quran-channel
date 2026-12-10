@@ -187,36 +187,48 @@ def metadata(r, n, names):
     return title, desc, tags
 
 
-def main():
+def publish_one(item, yt_holder):
+    import bg_source
     import youtube
-    cfg = json.loads(CFG.read_text(encoding="utf-8"))
-    rid, n, rev = cfg["reciter"], int(cfg["surah"]), cfg.get("rev", 1)
+    rid, n, rev = item["reciter"], int(item["surah"]), item.get("rev", 1)
     key = f"{rid}:{n}:{rev}"
     st = pipeline.load(OUT_STATE, {"published": []})
     if any(x["key"] == key and x.get("video_id") for x in st["published"]):
-        log(f"already published: {key}")
         return 0
     r = next(x for x in pipeline.load(pipeline.CONFIG, []) if x["id"] == rid)
     keep = ROOT / "previews" / f"short_pub_{rid}_{n:03d}_r{rev}.mp4"
+    info_p = keep.with_suffix(".json")
     work = Path(tempfile.mkdtemp())
     if keep.exists():
         out, total, cues = keep, None, None
-        log("reusing rendered file")
+        info = json.loads(info_p.read_text()) if info_p.exists() else None
+        log(f"{key}: reusing rendered file")
     else:
-        out, total, cues = build(r, n, ROOT / cfg["background"], cfg.get("effects", ["snow"]), work)
+        used = {x.get("bg", {}).get("id") for x in st["published"] if x.get("bg")}
+        try:
+            bg, info = bg_source.resolve(item.get("background", "assets/shorts/kaaba_night.mp4"), used)
+        except RuntimeError as e:
+            log(f"{key}: skipped ({e})")
+            return 2
+        out, total, cues = build(r, n, bg, item.get("effects", []), work)
         keep.parent.mkdir(exist_ok=True)
         keep.write_bytes(out.read_bytes())
+        if info:
+            info_p.write_text(json.dumps(info, ensure_ascii=False))
         if (work / "thumb.jpg").exists():
-            (ROOT / "previews" / f"short_pub_{rid}_{n:03d}_r{rev}.jpg").write_bytes((work / "thumb.jpg").read_bytes())
+            keep.with_suffix(".jpg").write_bytes((work / "thumb.jpg").read_bytes())
         subprocess.run(["git", "add", "-f", "previews"], cwd=ROOT)
         pipeline.commit(f"short render {key}")  # commits staged previews + state, then pushes
-    title, desc, tags = metadata(r, n, cfg.get("names", {}))
+    title, desc, tags = metadata(r, n, item.get("names", {}))
+    if info and info.get("credit"):
+        desc += f"\n\nVideo: {info['credit']}"
     log(title)
-    yt = youtube.client()
-    deadline = time.time() + float(cfg.get("wait_hours", 5)) * 3600
+    if "yt" not in yt_holder:
+        yt_holder["yt"] = youtube.client()
+    deadline = time.time() + float(item.get("wait_hours", 5)) * 3600
     while True:
         try:
-            resp = youtube.upload(yt, out, title, desc, tags, cfg.get("privacy", "public"))
+            resp = youtube.upload(yt_holder["yt"], out, title, desc, tags, item.get("privacy", "public"))
             break
         except youtube.QuotaExceeded:
             if time.time() > deadline:
@@ -226,12 +238,23 @@ def main():
             time.sleep(1200)
     st = pipeline.load(OUT_STATE, {"published": []})
     st["published"].insert(0, {"key": key, "reciter": rid, "surah": n, "video_id": resp["id"],
-                               "privacy": cfg.get("privacy", "public"), "at": pipeline.now(),
+                               "privacy": item.get("privacy", "public"), "at": pipeline.now(), "bg": info,
                                "seconds": round(total, 2) if total else None,
                                "cues": [round(c, 2) for c in cues] if cues else None})
     pipeline.save(OUT_STATE, st)
     pipeline.commit(f"short published {key}")
     log(f"SHORT PUBLISHED https://youtube.com/shorts/{resp['id']}")
+    return 0
+
+
+def main():
+    """config/short_publish.json = {"queue": [item, ...]}; publishes every unpublished item in order."""
+    cfg = json.loads(CFG.read_text(encoding="utf-8"))
+    queue = cfg.get("queue", [cfg])
+    yt = {}
+    for item in queue:
+        if publish_one(item, yt) == 3:
+            return 3
     return 0
 
 

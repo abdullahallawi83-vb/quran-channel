@@ -1089,6 +1089,18 @@ def _main(a):
                             recent += 1
                     except Exception:  # noqa: BLE001
                         pass
+            # public Shorts take long-video slots: published in last 24h + pending in the Shorts queue
+            pend = 0
+            try:
+                sh = load(ROOT / "state" / "shorts.json", {"published": []})
+                done = {x.get("key") for x in sh.get("published", []) if x.get("video_id")}
+                recent += sum(1 for x in sh.get("published", []) if x.get("video_id") and
+                              dt.datetime.fromisoformat(x["at"].replace("Z", "+00:00")).timestamp() > cut)
+                q = load(ROOT / "config" / "short_publish.json", {})
+                q = q.get("queue", [q] if q.get("surah") else [])
+                pend = sum(1 for x in q if f"{x['reciter']}:{x['surah']}:{x.get('rev', 1)}" not in done)
+            except Exception as e:  # noqa: BLE001
+                log(f"shorts count skipped: {e}")
             daily = int(settings.get("daily_count", 5))
             # auto-raise: full quota reached in 24h with no YouTube limit stop -> YouTube allows more
             hit_limit = any(r.get("stopped") and r.get("at", "") > dt.datetime.fromtimestamp(cut, dt.timezone.utc).isoformat()
@@ -1099,7 +1111,7 @@ def _main(a):
                 save(SETTINGS, settings)
                 note(f"رُفع العدد اليومي تلقائياً إلى {daily} (يوتيوب سمح بالعدد السابق كاملاً)")
                 commit(f"auto-raise daily_count to {daily}")
-            left = daily - recent
+            left = daily - recent - pend
             log(f"published in last 24h: {recent}; remaining today: {max(left, 0)}")
             if left <= 0:
                 note(f"اكتمل العدد اليومي ({recent} خلال آخر 24 ساعة) — لا نشر في هذا التشغيل")

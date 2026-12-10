@@ -4,3 +4,4 @@ __pycache__/
 *.m4a
 out/
 live/work/
+bg_cache/

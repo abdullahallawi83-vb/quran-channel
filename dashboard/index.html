@@ -166,12 +166,8 @@ function renderShorts() {
   const daily = cfg.daily || 4, d24 = pub.filter(x => Date.now() - Date.parse(x.at) < DAY).length;
   const views = pub.reduce((a, x) => a + (x.views || 0), 0), likes = pub.reduce((a, x) => a + (x.likes || 0), 0);
   $("shKpi").textContent = `${pub.length} منشور · ${d24}/${daily} خلال 24 ساعة · ${views.toLocaleString("en")} مشاهدة · ${likes.toLocaleString("en")} إعجاب`;
-  const now = new Date(), slots = [];
-  for (const t of (cfg.slots_utc || ["05:30", "11:30", "17:30", "23:30"])) for (const d of [0, 1]) {
-    const [h, m] = t.split(":").map(Number), x = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d, h, m);
-    if (x > Date.now()) slots.push(x); }
-  slots.sort((a, b) => a - b);
-  $("shSub").textContent = `المواعيد القادمة: ${slots.slice(0, 4).map(tHour).join(" · ")} (بتوقيت مكة)`;
+  const slots = shortSlots(Date.now(), Date.now() + 4 * DAY).map(x => x.t);
+  $("shSub").textContent = `تُنشر بعد وجبة الختمة · المتوقع: ${slots.slice(0, 4).map(t => tDay(t) + " " + tHour(t)).join(" · ") || "بعد اكتمال الختمة اليومية"} (بتوقيت مكة)`;
   $("shNext").innerHTML = (sh.next || []).map((x, i) => `<li><b>${esc(x.label)}</b> — ${esc(x.reciter)}${x.range ? ` <span class="muted">(${esc(x.range)})</span>` : ""} <span class="pill">${esc(x.bg)}</span>${slots[i] ? ` <span class="muted">${until(slots[i])}</span>` : ""}</li>`).join("") || "<li class='muted'>لا شيء في الطابور</li>";
   $("shAfter").textContent = sh.next_after || "";
   $("shDone").innerHTML = (pub.length ? `<div class="muted" style="font-size:12px">الإحصاءات: ${sh.stats_at ? ago(sh.stats_at) : "—"}</div>` : "") + pub.slice(0, 15).map(x => `<div><a href="https://youtube.com/shorts/${esc(x.video_id)}" target="_blank">${x.first ? "" : "سورة "}${esc(sname(x.surah))}${x.first ? ` ${x.first}${x.last != x.first ? "-" + x.last : ""}` : ""}</a> <span class="muted">${esc((x.key || "").split(":")[0])}</span>${x.bg && x.bg.id ? ` <span class="pill">${esc((x.bg_spec || "").startsWith("pexels:") ? "pexels" : (x.bg.source || ""))}</span>` : ""} — <b>${(x.views || 0).toLocaleString("en")}</b> مشاهدة · ${(x.likes || 0).toLocaleString("en")} 👍 <span class="muted">${ago(x.at)}</span></div>`).join("") || "<span class='muted'>لا يوجد بعد</span>";
@@ -274,12 +270,13 @@ function chip(x) {
   const multi = S.cfg.filter(r => r.status === "approved").length > 1;
   return `<span class="chip ${x.maybe ? "maybe" : ""}" title="${x.maybe ? "سيحاول رفعها؛ قد يؤجلها حد يوتيوب" : ""}">${multi && x.r ? esc(rname(x.r)) + ": " : ""}${esc(sname(x.n))}${x.re ? " ↻" : ""}</span>`;
 }
-function shortSlots(t0, t1) {  // public Shorts: own fixed slots, 1 per slot, separate from the khatma videos
-  const cfg = S.settings.shorts || {}, nx = ((S.shorts || {}).next || []), o = []; let i = 0;
-  for (let d = 0; d <= 9; d++) for (const t of (cfg.slots_utc || ["05:30", "11:30", "17:30", "23:30"])) {
-    const [h, m] = t.split(":").map(Number), now = new Date(), x = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d, h, m);
-    if (x > t0 && x < t1) o.push({ t: x, sh: nx[i++] || null }); }
-  return o.sort((a, b) => a.t - b.t);
+function shortSlots(t0, t1) {  // unified: Shorts go right after the khatma batch of a slot, up to shorts.daily per 24h
+  const daily = (S.settings.shorts || {}).daily || 2, nx = ((S.shorts || {}).next || []), o = []; let i = 0;
+  const sim = ((S.shorts || {}).published || []).filter(x => x.video_id).map(x => Date.parse(x.at));
+  for (const p of S.plan) { if (p.t <= t0 || p.t >= t1) continue;
+    let k = daily - sim.filter(x => x > p.t - DAY && x <= p.t).length;
+    while (k-- > 0) { const t = p.t + (20 + 3 * (o.length - o.filter(y => y.t < p.t).length)) * 60e3; sim.push(t); o.push({ t, sh: nx[i++] || null }); } }
+  return o;
 }
 function renderPlan() {
   const days = new Map(), add = (t, row) => { const k = tDay(t); if (!days.has(k)) days.set(k, []); days.get(k).push(row); };
@@ -294,12 +291,12 @@ function renderPlan() {
     return `<details class="dd" ${open ? "open" : ""}><summary><b style="font-weight:500">${k}</b><span>${n ? `<span class="badge">📖 ${n} سورة</span>` : `<span class="muted">لا سور</span>`}${m ? ` <span class="badge sh">🎬 ${m} شورت</span>` : ""}</span></summary><div class="sl">` +
       rows.map(r => r.kind === "long"
         ? `<div class="slot"><time>${tHour(r.t)}</time><div><span class="tag long">📖 الختمة</span>${r.p.items.map(chip).join("")}${r.p.reason ? ` <span class="muted" style="font-size:12px">${r.p.items.length ? "· " : "لا نشر — "}${esc(r.p.reason)}</span>` : ""}</div></div>`
-        : `<div class="slot"><time>${tHour(r.t)}</time><div><span class="tag sh">🎬 شورت</span><span class="chip shc">${r.x.sh ? esc(r.x.sh.label) + " — " + esc(r.x.sh.reciter) : "شورت تلقائي (سورة قصيرة)"}</span></div></div>`).join("") + `</div></details>`;
+        : `<div class="slot"><time>${tHour(r.t)}</time><div><span class="tag sh">🎬 شورت · بعد وجبة الختمة</span><span class="chip shc">${r.x.sh ? esc(r.x.sh.label) + " — " + esc(r.x.sh.reciter) : "شورت تلقائي (سورة قصيرة)"}</span></div></div>`).join("") + `</div></details>`;
   }).join("");
   const cap = ytCap(uploads());
   $("planNote").textContent = `📖 الختمة: يعمل كل 4 ساعات (2 و6 و10 صباحاً، 2 و6 و10 مساءً) ويحضّر الفيديوهات قبل الموعد بـ${PREP_MIN} دقيقة، حتى ${S.settings.daily_count} سورة كاملة كل 24 ساعة` +
     (cap != null ? `؛ يوتيوب سمح مؤخراً بنحو ${cap}، والسور المنقطة يحاول رفعها إن سمح.` : ".") +
-    ` 🎬 الشورتس منفصلة تماماً: لا تُحسب سورةً في الختمة، ولا تُنشر قبل اكتمال سور اليوم (حتى ${(S.settings.shorts || {}).daily || 4} يومياً).`;
+    ` 🎬 الشورتس: تشغيل واحد ينشر وجبة الختمة أولاً ثم يحاول الشورتس مباشرة بعدها (حتى ${(S.settings.shorts || {}).daily || 2} كل 24 ساعة)، وإن أوقف حدُّ يوتيوب الختمة تؤجَّل الشورتس للوجبة التالية. الشورت لا يُحسب سورةً في الختمة.`;
 }
 
 function runInfo(r) {

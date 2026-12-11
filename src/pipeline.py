@@ -742,6 +742,7 @@ def run_daily(count, only=None, publish_at=None):
                     alert(state, "3 إخفاقات متتالية؛ توقف هذا التشغيل. الأسباب في سجل التشغيلات.")
                     break
     except youtube.QuotaExceeded as e:
+        run_daily.limit_hit = True
         alert(state, f"وصلت القناة لحد الرفع اليومي في يوتيوب ({e})؛ يكمل النظام تلقائياً في التشغيل القادم.")
     shutil.rmtree(root, ignore_errors=True)
     state["now"] = None
@@ -749,6 +750,35 @@ def run_daily(count, only=None, publish_at=None):
     state["last_run"] = {"at": now(), "mode": "daily", "published": done}
     save(STATE, state)
     commit(f"daily run: {done} published")
+
+
+def publish_shorts(settings):
+    """Unified schedule: right after the khatma batch of this run, publish Shorts up to settings.shorts.daily
+    (rolling 24h). Skipped when this run stopped on YouTube's limit with khatma videos still waiting."""
+    if getattr(run_daily, "limit_hit", False):
+        note("الشورتس مؤجلة: حد يوتيوب أوقف سور الختمة في هذا التشغيل")
+        return
+    os.environ["SHORTS_FROM_PIPELINE"] = "1"
+    try:
+        import short_publish
+        daily = int(settings.get("shorts", {}).get("daily", 2))
+        for _ in range(daily):
+            st = load(ROOT / "state" / "shorts.json", {"published": []})
+            if short_publish.published_24h(st) >= daily:
+                break
+            before = len([x for x in st.get("published", []) if x.get("video_id")])
+            code = short_publish.auto()
+            after = len([x for x in load(ROOT / "state" / "shorts.json", {"published": []}).get("published", []) if x.get("video_id")])
+            if code == 3:
+                note("الشورتس: يوتيوب لم يسمح الآن؛ تُعاد المحاولة بعد وجبة الختمة القادمة")
+                break
+            if after <= before:
+                break
+            note("نُشر شورت بعد وجبة الختمة")
+    except Exception as e:  # noqa: BLE001  (Shorts must never break the khatma run)
+        log(f"shorts after batch failed: {e}")
+    finally:
+        os.environ.pop("SHORTS_FROM_PIPELINE", None)
 
 
 def run_single(rid, n, replace=False):
@@ -1126,6 +1156,7 @@ def _main(a):
             commit(f"replace queue done {rid} {n}")
         if a.count:
             run_daily(a.count, a.reciter or None, _pub_at(a))
+            publish_shorts(load(SETTINGS, {}))
         else:  # scheduled: top up to daily_count within a rolling 24h window
             st = load(STATE, {"reciters": {}})
             cut = dt.datetime.now(dt.timezone.utc).timestamp() - 86400
@@ -1164,6 +1195,7 @@ def _main(a):
                 note(f"اكتمل العدد اليومي ({recent} خلال آخر 24 ساعة) — لا نشر في هذا التشغيل")
             if left > 0:
                 run_daily(left, a.reciter or None, _pub_at(a))
+            publish_shorts(settings)  # after the khatma batch (or when today's khatma quota is already full)
     elif a.mode == "single":
         for n in [int(x) for x in str(a.surah).split(",") if x.strip()]:
             run_single(a.reciter, n, a.replace.lower() == "true")

@@ -8,6 +8,7 @@ Driven by config/short_publish.json; result recorded in state/shorts.json (no du
 Exit code 3 = YouTube daily limit still reached after waiting -> the workflow re-dispatches itself.
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -608,8 +609,9 @@ def auto(render_only=False):
     if published_24h(st) >= int(sc["daily"]):
         log(f"daily Shorts quota reached ({sc['daily']})")
         return 0
-    if long_videos_owed():
-        log("reciters' long videos for today are not all published yet: Shorts wait (recitations first)")
+    if not render_only and not os.environ.get("SHORTS_FROM_PIPELINE"):
+        # one publisher: the pipeline run publishes Shorts right after the khatma batch (see pipeline.publish_shorts)
+        log("Shorts are published by the pipeline run after the khatma batch; this run only prepares")
         return 0
     yt = {}
     q = json.loads(CFG.read_text(encoding="utf-8")).get("queue", []) if CFG.exists() else []
@@ -643,25 +645,12 @@ def main():
             publish_one(it, yt, render_only=True)
         write_next(queue)
         return 0
-    if not wait_for_khatma():
-        return 3  # workflow re-dispatches itself later
-    for item in queue:
-        if publish_one(item, yt) == 3:
-            return 3
+    # queued Shorts are published in order by the pipeline run after each khatma batch (auto(): manual queue
+    # first); here they are only rendered ahead so the upload is instant
+    for it in plan(pipeline.load(OUT_STATE, {"published": []}), queue)[:2]:
+        publish_one(it, yt, render_only=True)
+    write_next(queue)
     return 0
-
-
-def wait_for_khatma(hours=5):
-    """Queued Shorts wait while today's full-surah videos of the khatma are still owed (they share YouTube's limit)."""
-    end = time.time() + hours * 3600
-    while long_videos_owed():
-        if time.time() > end:
-            log("khatma videos still pending: Shorts postponed")
-            return False
-        log("khatma videos for today not published yet: Shorts wait 20 min")
-        time.sleep(1200)
-        pipeline._git("pull", "-q", "--rebase", "-X", "theirs")
-    return True
 
 
 if __name__ == "__main__":

@@ -43,23 +43,24 @@ def _sky(img):
 def window_mask(img, erode=9):
     """Outside view through the glass: cool (blue-grey) regions; each pane filled column-wise from its top
     down to the first foreground object, then eroded so frames, curtains and furniture edges stay untouched."""
-    import cv2
+    from scipy import ndimage
     a = np.asarray(img.convert("RGB")).astype(np.int16)
-    cool = ((a[..., 2] - a[..., 0]) > 18).astype(np.uint8)
-    cool = cv2.morphologyEx(cool, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
-    cool = cv2.morphologyEx(cool, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
-    n, lab, st, _ = cv2.connectedComponentsWithStats(cool)
-    out = np.zeros_like(cool)
-    for i in range(1, n):
-        if st[i, cv2.CC_STAT_AREA] < 20000:
+    cool = (a[..., 2] - a[..., 0]) > 18
+    cool = ndimage.binary_opening(cool, np.ones((5, 5), bool))
+    cool = ndimage.binary_closing(cool, np.ones((9, 9), bool))
+    lab, n = ndimage.label(cool)
+    sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+    out = np.zeros(cool.shape, bool)
+    for i, sz in enumerate(sizes, 1):
+        if sz < 20000:
             continue
         comp = lab == i
-        for x in range(st[i, 0], st[i, 0] + st[i, 2]):
+        cols = np.flatnonzero(comp.any(0))
+        for x in cols:
             ys = np.flatnonzero(comp[:, x])
-            if len(ys):
-                out[ys[0]:ys[-1] + 1, x] = 1
-    out = cv2.erode(out, np.ones((erode, erode), np.uint8))
-    return cv2.GaussianBlur(out.astype(np.float32), (5, 5), 0)
+            out[ys[0]:ys[-1] + 1, x] = True
+    out = ndimage.binary_erosion(out, np.ones((erode, erode), bool))
+    return ndimage.gaussian_filter(out.astype(np.float32), 1.0)
 
 
 def _fbm(h, w, rng, octaves=6):

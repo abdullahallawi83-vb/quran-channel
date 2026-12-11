@@ -1,6 +1,29 @@
 {
  "published": [
   {
+   "key": "yasser-aldosari:103:1",
+   "reciter": "yasser-aldosari",
+   "surah": 103,
+   "video_id": "z4TOg5aETyc",
+   "privacy": "public",
+   "at": "2026-12-11T16:42:48+00:00",
+   "bg": {
+    "source": "pixabay",
+    "category": "sea_sunset",
+    "id": "pixabay-140111",
+    "credit": "Natures_Embrace – Pixabay"
+   },
+   "bg_spec": "stock:sea_sunset",
+   "first": 1,
+   "last": null,
+   "seconds": 17.24,
+   "cues": [
+    0.0,
+    1.15,
+    5.28
+   ]
+  },
+  {
    "key": "minshawi:33:56-56:1",
    "reciter": "minshawi",
    "surah": 33,

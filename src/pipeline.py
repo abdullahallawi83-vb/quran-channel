@@ -534,7 +534,7 @@ def prepare_one(r, n, state, files, work):
         progress(state, f"تنزيل تلاوة سورة {s['ar']} — {r['name_ar']}")
         raw = download(files[n], work / f"{n:03d}.mp3")
         progress(state, f"صناعة فيديو سورة {s['ar']} (الصورة، البسملة، الصوت، المؤثر)")
-        out, card, audio = build_video(r, s, raw, work, basmala_clip(r, files, BASMALA_DIR, state))
+        out, card, audio = build_video(r, s, raw, work, basmala_clip(r, files, BASMALA_DIR, state) if r.get("add_basmala", True) else None)
         return out, card, audio, getattr(build_video, "basmala_added", None)
     except Exception as e:  # noqa: BLE001
         entry["attempts"] = entry.get("attempts", 0) + 1
@@ -889,7 +889,7 @@ def run_preview(rid, n):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         raw = download(files[n], work / f"{n:03d}.mp3")
-        out, card, audio = build_video(r, s, raw, work, basmala_clip(r, files, BASMALA_DIR, state))
+        out, card, audio = build_video(r, s, raw, work, basmala_clip(r, files, BASMALA_DIR, state) if r.get("add_basmala", True) else None)
         resp = youtube.upload(yt, out, "[معاينة] " + video_title(r, s, settings),
                               video_description(r, s, None, settings), video_tags(r, s), "unlisted")
         try:

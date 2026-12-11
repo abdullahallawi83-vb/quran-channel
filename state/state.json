@@ -908,7 +908,7 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-088-Al-Ghashiyah.mp4"
     },
     "89": {
-     "attempts": 1
+     "attempts": 0
     },
     "90": {},
     "91": {},
@@ -928,6 +928,10 @@
   }
  },
  "alerts": [
+  {
+   "at": "2026-12-11T07:19:46+00:00",
+   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  },
   {
    "at": "2026-12-11T07:19:19+00:00",
    "msg": "فيديوهات مكررة على القناة: سورة الإخلاص: 0OFdnhjctLc, Mw5_UZqoUlU; سورة الفاتحة: N__-M_ZISn4, Vqn_svG4pg8"
@@ -1043,31 +1047,15 @@
   {
    "at": "2026-12-08T03:00:03+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  },
-  {
-   "at": "2026-12-07T23:00:03+00:00",
-   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
   }
  ],
  "last_run": {
-  "at": "2026-12-11T07:00:05+00:00",
-  "start": "2026-12-11T06:10:44+00:00",
+  "at": "2026-12-11T07:19:46+00:00",
   "mode": "daily",
-  "published": 0,
-  "items": [],
-  "failed": [],
-  "notes": [
-   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم.",
-   "فيديوهات مكررة على القناة: سورة الإخلاص: 0OFdnhjctLc, Mw5_UZqoUlU; سورة الفاتحة: N__-M_ZISn4, Vqn_svG4pg8"
-  ],
-  "error": null,
-  "stopped": "limit"
+  "published": 0
  },
  "previews": [],
- "now": {
-  "at": "2026-12-11T07:19:45+00:00",
-  "text": "رفع سورة الفجر إلى يوتيوب"
- },
+ "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {

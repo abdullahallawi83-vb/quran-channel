@@ -54,6 +54,7 @@
   .rq .r { position:relative; border-radius:12px; background:#efedea; padding:9px 12px; overflow:hidden; display:flex; justify-content:space-between; font-size:13px; }
   .rq .r i { position:absolute; inset:0 0 0 auto; background:linear-gradient(90deg,var(--or2),var(--or)); opacity:.85; }
   .rq .r span { position:relative; } .rq .r.cur { font-weight:600; }
+  .rq .r.click { cursor:pointer; } .rq .r.click:hover { filter:brightness(.96); } .rq .r.sel { outline:2px solid var(--or); outline-offset:1px; }
   details.dd { border-top:1px solid var(--line); } details.dd:first-of-type { border-top:0; }
   details.dd > summary { cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 2px; }
   details.dd > summary::-webkit-details-marker { display:none; }
@@ -175,6 +176,11 @@ function renderShorts() {
 
 /* ---------- plan: replays the pipeline's rules (fixed slots, daily_count in rolling 24h, YouTube cap estimate) ---------- */
 const cur = () => S.cfg.find(r => r.status === "approved");
+let SEL = null;  // reciter picked in "القرّاء بالترتيب" (null = the active one)
+const view = () => S.cfg.find(r => r.id === SEL) || cur();
+function pick(id) { SEL = cur() && cur().id === id ? null : id;
+  [renderTop, renderCells, renderQueue].forEach(f => { try { f(); } catch (e) { console.error(e); } });
+  $("cells").scrollIntoView({ behavior: "smooth", block: "center" }); }
 function uploads() { const o = []; for (const rs of Object.values(S.state.reciters || {})) for (const e of Object.values(rs.surahs || {})) if (e.video_id && e.at && !e.note) o.push(Date.parse(e.at)); return o.sort((a, b) => a - b); }
 function ytCap(ups) {
   if (S.settings.youtube_cap) return +S.settings.youtube_cap;
@@ -194,7 +200,7 @@ function pending(rid) {
 }
 function slots(t0, n) { const o = [], d = new Date(t0); d.setUTCMinutes(0, 0, 0);
   for (let t = d.getTime(); o.length < n; t += H) if (SLOTS_UTC.includes(new Date(t).getUTCHours()) && t > t0 - 15 * 60e3) o.push(t); return o; }
-function nextNames() { const done = S.cfg.filter(r => !r.only_surahs).map(r => r.name_ar);  // one-off picks (only_surahs) still get their full campaign later return QUEUE.filter(q => !done.some(d => d.includes(q) || q.includes(d))); }
+function nextNames() { /* one-off picks (only_surahs) still get their full campaign later */ const done = S.cfg.filter(r => !r.only_surahs).map(r => r.name_ar); return QUEUE.filter(q => !done.some(d => d.includes(q) || q.includes(d))); }
 function makePlan() {
   const ups = uploads(), cap = ytCap(ups), daily = +(S.settings.daily_count || 10), names = nextNames();
   const queue = [...(S.state.replace_queue || []).map(([r, n]) => ({ r, n: +n, re: true }))];
@@ -222,7 +228,7 @@ function renderTop() {
   $("today").textContent = tDay(Date.now());
   const run = S.runs[0], alive = !!S.relay || (run && run.status !== "completed");
   $("health").innerHTML = `<span class="dot ${alive ? "" : "bad"}"></span>${alive ? "النشر التلقائي يعمل" : "النشر التلقائي متوقف"}`;
-  const r = cur(), su = r ? ((S.state.reciters || {})[r.id] || {}).surahs || {} : {};
+  const r = view(), su = r ? ((S.state.reciters || {})[r.id] || {}).surahs || {} : {};
   const done = Object.values(su).filter(e => e.status === "uploaded").length, day = uploads().filter(x => x > Date.now() - DAY).length;
   const next = S.plan.find(p => p.ok > 0);
   let fin = null; if (r) for (const p of S.plan) if (p.items.some(x => !x.maybe && x.r === r.id)) fin = p.t;
@@ -242,7 +248,7 @@ function renderTop() {
 }
 
 function renderCells() {
-  const r = cur(); if (!r) return;
+  const r = view(); if (!r) return;
   const su = ((S.state.reciters || {})[r.id] || {}).surahs || {}, planned = new Map();
   S.plan.filter(p => p.t < Date.now() + 2 * DAY).forEach(p => p.items.forEach(x => !x.maybe && x.r === r.id && planned.set(x.n, p.t)));
   const prep = S.state.prep; (prep && prep.items || []).forEach(x => x.r === r.id && planned.set(x.n, Date.parse(prep.publish_at)));
@@ -324,16 +330,21 @@ function renderBatch() {
 }
 
 function renderQueue() {
-  const r = cur(), ups = uploads(), rate = Math.max(1, ups.filter(x => x > Date.now() - 3 * DAY).length / 3);
-  const rows = []; let left = 0;
-  if (r) { const d = Object.values(((S.state.reciters || {})[r.id] || {}).surahs || {}).filter(e => e.status === "uploaded").length;
-    left = 114 - d; rows.push({ name: r.name_ar, p: d / 114, cur: true, sub: `${d}/114` }); }
-  nextNames().slice(0, 5).forEach((n, i) => {
-    let st = null; for (const p of S.plan) if (p.items.some(x => !x.maybe && x.next === n)) { st = p.t; break; }
-    const t = st || Date.now() + (left + i * 114) / rate * DAY;
+  const r = cur(), ups = uploads(), rate = Math.max(1, ups.filter(x => x > Date.now() - 3 * DAY).length / 3), sel = view();
+  const nUp = id => Object.values(((S.state.reciters || {})[id] || {}).surahs || {}).filter(e => e.status === "uploaded").length;
+  const rows = []; let left = r ? 114 - nUp(r.id) : 0;
+  const startOf = (n, i) => { for (const p of S.plan) if (p.items.some(x => !x.maybe && x.next === n)) return p.t;
+    return Date.now() + (left + i * 114) / rate * DAY; };
+  const upNames = nextNames(), cfgNames = S.cfg.map(c => c.name_ar);
+  S.cfg.forEach(c => { const d = nUp(c.id);  // every reciter stays listed (finished ones too); click = his surahs
+    const sub = c.status === "complete" ? `مكتمل ✓ ${d}/114` : c.only_surahs ? `${d}/114 · الحملة الكاملة ~ ${T(startOf(c.name_ar, upNames.indexOf(c.name_ar)), { day: "numeric", month: "short" })}`
+      : c.status === "approved" && r && c.id === r.id ? `${d}/114` : c.status === "approved" ? `${d}/114` : `${d}/114 · في الانتظار`;
+    rows.push({ id: c.id, name: c.name_ar, p: d / 114, cur: r && c.id === r.id, sel: sel && c.id === sel.id, sub }); });
+  upNames.map((n, i) => [n, i]).filter(([n]) => !cfgNames.some(c => c.includes(n) || n.includes(c))).slice(0, 5).forEach(([n, i]) => {
+    const t = startOf(n, i);
     rows.push({ name: n, p: 0, sub: `يبدأ ~ ${T(t, { day: "numeric", month: "short" })}` }); });
-  $("rq").innerHTML = rows.map(x => `<div class="r ${x.cur ? "cur" : ""}"><i style="width:${(x.p * 100).toFixed(1)}%"></i><span>${esc(x.name)}</span><span class="${x.cur ? "" : "muted"}" style="font-size:12px">${x.sub}</span></div>`).join("") +
-    `<div class="muted" style="font-size:11px">معدل الإنتاج ≈ ${rate.toFixed(1)} سورة يومياً (متوسط 3 أيام). لكل قارئ قائمة تشغيل مستقلة.</div>`;
+  $("rq").innerHTML = rows.map(x => `<div class="r ${x.cur ? "cur" : ""} ${x.sel ? "sel" : ""} ${x.id ? "click" : ""}" ${x.id ? `onclick="pick('${x.id}')" title="اضغط لعرض سور ${esc(x.name)}"` : ""}><i style="width:${(x.p * 100).toFixed(1)}%"></i><span>${esc(x.name)}</span><span class="${x.cur ? "" : "muted"}" style="font-size:12px">${x.sub}</span></div>`).join("") +
+    `<div class="muted" style="font-size:11px">اضغط على اسم القارئ لعرض سوره وتفاصيل نشرها. معدل الإنتاج ≈ ${rate.toFixed(1)} سورة يومياً (متوسط 3 أيام). لكل قارئ قائمة تشغيل مستقلة.</div>`;
 }
 
 function renderNow() {

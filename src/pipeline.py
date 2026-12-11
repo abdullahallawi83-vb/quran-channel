@@ -1127,8 +1127,7 @@ def _main(a):
                 sh = load(ROOT / "state" / "shorts.json", {"published": []})
                 s24 = sum(1 for x in sh.get("published", []) if x.get("video_id") and
                           dt.datetime.fromisoformat(x["at"].replace("Z", "+00:00")).timestamp() > cut)
-                recent += s24
-                pend = max(0, int(settings.get("shorts", {}).get("daily", 0)) - s24)
+                log(f"Shorts in last 24h: {s24} (not counted against the reciters' daily quota)")
             except Exception as e:  # noqa: BLE001
                 log(f"shorts count skipped: {e}")
             daily = int(settings.get("daily_count", 5))
@@ -1141,7 +1140,7 @@ def _main(a):
                 save(SETTINGS, settings)
                 note(f"رُفع العدد اليومي تلقائياً إلى {daily} (يوتيوب سمح بالعدد السابق كاملاً)")
                 commit(f"auto-raise daily_count to {daily}")
-            left = daily - recent - pend
+            left = daily - recent  # reciters first: Shorts never take the long videos' share
             log(f"published in last 24h: {recent}; remaining today: {max(left, 0)}")
             if left <= 0:
                 note(f"اكتمل العدد اليومي ({recent} خلال آخر 24 ساعة) — لا نشر في هذا التشغيل")

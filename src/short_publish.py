@@ -574,6 +574,25 @@ def published_24h(st):
                dt.datetime.fromisoformat(x["at"].replace("Z", "+00:00")).timestamp() > cut)
 
 
+def long_videos_owed():
+    """True while today's long-video quota (settings.daily_count, rolling 24h) is not yet published and surahs
+    remain: the channel's upload limit is shared, so Shorts must not use it first."""
+    import datetime as dt
+    try:
+        st = pipeline.load(pipeline.STATE, {"reciters": {}})
+        daily = int(pipeline.load(pipeline.SETTINGS, {}).get("daily_count", 0))
+        cut = time.time() - 86400
+        done = sum(1 for rs in st.get("reciters", {}).values() for e in rs.get("surahs", {}).values()
+                   if e.get("video_id") and e.get("at") and
+                   dt.datetime.fromisoformat(e["at"].replace("Z", "+00:00")).timestamp() > cut)
+        cfg = pipeline.load(pipeline.CONFIG, [])
+        left = any(r.get("status") == "approved" and pipeline.remaining(r, st) for r in cfg)
+        return left and done < daily
+    except Exception as e:  # noqa: BLE001  (never block Shorts over a read error)
+        log(f"long-video check skipped: {e}")
+        return False
+
+
 def auto(render_only=False):
     """One Short per call (4 slots/day): manual queue first, then the next whole surah that fits max_seconds."""
     if not render_only:
@@ -586,6 +605,9 @@ def auto(render_only=False):
     st = pipeline.load(OUT_STATE, {"published": []})
     if published_24h(st) >= int(sc["daily"]):
         log(f"daily Shorts quota reached ({sc['daily']})")
+        return 0
+    if long_videos_owed():
+        log("reciters' long videos for today are not all published yet: Shorts wait (recitations first)")
         return 0
     yt = {}
     q = json.loads(CFG.read_text(encoding="utf-8")).get("queue", []) if CFG.exists() else []

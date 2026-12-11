@@ -964,15 +964,32 @@ def run_audit(rid):
         run_single(rid, n, replace=True)
 
 
+def shorts_ids():
+    """Video ids of published Shorts. Shorts are a separate stream: they never count as a surah of the khatma."""
+    try:
+        return {x["video_id"] for x in load(ROOT / "state" / "shorts.json", {"published": []}).get("published", [])
+                if x.get("video_id")}
+    except Exception:  # noqa: BLE001
+        return set()
+
+
 def run_sync():
     """Reconcile state with what is actually on the channel (fixes runs that stopped before saving)."""
     cfg, state = load(CONFIG, []), load(STATE, {"reciters": {}})
     yt = youtube.client()
     vids = youtube.list_uploads(yt)
     names = sorted(SURAHS.values(), key=lambda x: -len(x["ar"]))
-    found = {}
+    found, shorts = {}, shorts_ids()
+    # repair: a surah of the khatma that points at a Short was never published as a full video -> pending again
+    for rid, rs in state.get("reciters", {}).items():
+        for n, e in list(rs.get("surahs", {}).items()):
+            if e.get("video_id") in shorts:
+                log(f"SYNC repair {rid} {n}: {e['video_id']} is a Short, not the full surah -> pending")
+                rs["surahs"][n] = {}
     for v in vids:
         if v["privacy"] == "private" or "اختبار" in v["title"] or "معاينة" in v["title"]:
+            continue
+        if v["id"] in shorts or "#shorts" in v["title"].lower():  # Shorts are a separate stream
             continue
         r = next((x for x in cfg if x["name_ar"] in v["title"]), None)
         s = next((x for x in names if f"سورة {x['ar']} " in v["title"] + " "), None)
@@ -1112,11 +1129,12 @@ def _main(a):
         else:  # scheduled: top up to daily_count within a rolling 24h window
             st = load(STATE, {"reciters": {}})
             cut = dt.datetime.now(dt.timezone.utc).timestamp() - 86400
-            recent = 0
+            recent, sids = 0, shorts_ids()
             for rs in st.get("reciters", {}).values():
                 for e in rs.get("surahs", {}).values():
                     try:
-                        if e.get("video_id") and dt.datetime.fromisoformat(e["at"].replace("Z", "+00:00")).timestamp() > cut:
+                        if e.get("video_id") and e["video_id"] not in sids and \
+                                dt.datetime.fromisoformat(e["at"].replace("Z", "+00:00")).timestamp() > cut:
                             recent += 1
                     except Exception:  # noqa: BLE001
                         pass

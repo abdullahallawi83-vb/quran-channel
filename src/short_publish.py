@@ -337,7 +337,8 @@ def long_links(r, n):
         pub = v.get("publish_at") or v.get("at") or ""
         s_ = pipeline.SURAHS[n]
         out = ""
-        if v.get("video_id") and v.get("status") == "uploaded" and pub <= pipeline.now():
+        if v.get("video_id") and v.get("status") == "uploaded" and pub <= pipeline.now() and \
+                v["video_id"] not in pipeline.shorts_ids():
             out += f"🎧 سورة {s_['ar']} كاملة بصوت الشيخ {r['name_ar']}:\nhttps://youtu.be/{v['video_id']}\n\n"
         if rs.get("playlist_id"):
             out += f"📖 تلاوات الشيخ {r['name_ar']} للقرآن الكريم:\nhttps://www.youtube.com/playlist?list={rs['playlist_id']}\n\n"
@@ -582,8 +583,9 @@ def long_videos_owed():
         st = pipeline.load(pipeline.STATE, {"reciters": {}})
         daily = int(pipeline.load(pipeline.SETTINGS, {}).get("daily_count", 0))
         cut = time.time() - 86400
+        sids = pipeline.shorts_ids()
         done = sum(1 for rs in st.get("reciters", {}).values() for e in rs.get("surahs", {}).values()
-                   if e.get("video_id") and e.get("at") and
+                   if e.get("video_id") and e.get("at") and e["video_id"] not in sids and
                    dt.datetime.fromisoformat(e["at"].replace("Z", "+00:00")).timestamp() > cut)
         cfg = pipeline.load(pipeline.CONFIG, [])
         left = any(r.get("status") == "approved" and pipeline.remaining(r, st) for r in cfg)
@@ -641,10 +643,25 @@ def main():
             publish_one(it, yt, render_only=True)
         write_next(queue)
         return 0
+    if not wait_for_khatma():
+        return 3  # workflow re-dispatches itself later
     for item in queue:
         if publish_one(item, yt) == 3:
             return 3
     return 0
+
+
+def wait_for_khatma(hours=5):
+    """Queued Shorts wait while today's full-surah videos of the khatma are still owed (they share YouTube's limit)."""
+    end = time.time() + hours * 3600
+    while long_videos_owed():
+        if time.time() > end:
+            log("khatma videos still pending: Shorts postponed")
+            return False
+        log("khatma videos for today not published yet: Shorts wait 20 min")
+        time.sleep(1200)
+        pipeline._git("pull", "-q", "--rebase", "-X", "theirs")
+    return True
 
 
 if __name__ == "__main__":

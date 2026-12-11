@@ -50,6 +50,9 @@
   .ck.wait { background:#444; color:#999; } .ck.fail { background:#d63c2f; color:#fff; }
   @keyframes sp { to { transform:rotate(360deg); } }
   .badge { font-size:11px; padding:2px 9px; border-radius:20px; background:var(--or); color:#fff; font-weight:400; }
+  .tag { font-size:11px; border-radius:6px; padding:1px 6px; margin-inline-end:6px; white-space:nowrap; }
+  .tag.long { background:#fde7d6; color:#9a4a12; } .tag.sh, .badge.sh { background:#e3ecfb; color:#2a4f8f; }
+  .chip.shc { background:#eef3fc; }
   .rq { display:grid; gap:8px; }
   .rq .r { position:relative; border-radius:12px; background:#efedea; padding:9px 12px; overflow:hidden; display:flex; justify-content:space-between; font-size:13px; }
   .rq .r i { position:absolute; inset:0 0 0 auto; background:linear-gradient(90deg,var(--or2),var(--or)); opacity:.85; }
@@ -147,10 +150,10 @@ async function readJSON(path, fb) { try { const r = await fetch(`${RAW}/${path}?
 async function gh(path) { try { const r = await fetch(`${API}/${path}`); return r.ok ? await r.json() : null; } catch { return null; } }
 
 async function loadAll() {
-  readJSON("state/shorts.json", {}).then(x => { S.shorts = x; try { renderShorts(); } catch (e) { console.error(e); } });
-  const [cfg, settings, state, surahs, runs, relay] = await Promise.all([readJSON("config/reciters.json", []), readJSON("config/settings.json", {}),
+  const [shorts, cfg, settings, state, surahs, runs, relay] = await Promise.all([readJSON("state/shorts.json", {}), readJSON("config/reciters.json", []), readJSON("config/settings.json", {}),
     readJSON("state/state.json", {}), readJSON("data/surahs.json", []), gh(`actions/workflows/${WF}/runs?per_page=15`), gh("actions/workflows/relay.yml/runs?per_page=3")]);
-  Object.assign(S, { cfg, settings, state, surahs });
+  Object.assign(S, { shorts, cfg, settings, state, surahs });
+  S.sids = new Set(((shorts || {}).published || []).map(x => x.video_id).filter(Boolean));
   if (runs) S.runs = runs.workflow_runs || [];
   if (relay) S.relay = (relay.workflow_runs || []).find(r => r.status !== "completed") || null;
   S.plan = makePlan();
@@ -176,12 +179,14 @@ function renderShorts() {
 
 /* ---------- plan: replays the pipeline's rules (fixed slots, daily_count in rolling 24h, YouTube cap estimate) ---------- */
 const cur = () => S.cfg.find(r => r.status === "approved");
+// a surah of the khatma counts only as a FULL video; a Short of the same surah is a separate stream
+const isUp = e => e.status === "uploaded" && !(S.sids || new Set()).has(e.video_id);
 let SEL = null;  // reciter picked in "القرّاء بالترتيب" (null = the active one)
 const view = () => S.cfg.find(r => r.id === SEL) || cur();
 function pick(id) { SEL = cur() && cur().id === id ? null : id;
   [renderTop, renderCells, renderQueue].forEach(f => { try { f(); } catch (e) { console.error(e); } });
   $("cells").scrollIntoView({ behavior: "smooth", block: "center" }); }
-function uploads() { const o = []; for (const rs of Object.values(S.state.reciters || {})) for (const e of Object.values(rs.surahs || {})) if (e.video_id && e.at && !e.note) o.push(Date.parse(e.at)); return o.sort((a, b) => a - b); }
+function uploads() { const o = []; for (const rs of Object.values(S.state.reciters || {})) for (const e of Object.values(rs.surahs || {})) if (e.video_id && e.at && !e.note && !(S.sids || new Set()).has(e.video_id)) o.push(Date.parse(e.at)); return o.sort((a, b) => a - b); }
 function ytCap(ups) {
   if (S.settings.youtube_cap) return +S.settings.youtube_cap;
   const a = (S.state.alerts || []).find(x => /حد الرفع/.test(x.msg));
@@ -195,7 +200,7 @@ function pending(rid) {
   const only = (S.cfg.find(r => r.id === rid) || {}).only_surahs;
   for (let n = 1; n <= 114; n++) { const e = su[n] || {};
     if (only && !only.includes(n)) continue;
-    if (e.status === "uploaded" || e.status === "missing" || (e.status === "error" && (e.attempts || 0) >= MAX_ATTEMPTS)) continue; o.push({ r: rid, n }); }
+    if (isUp(e) || e.status === "missing" || (e.status === "error" && (e.attempts || 0) >= MAX_ATTEMPTS)) continue; o.push({ r: rid, n }); }
   return o;
 }
 function slots(t0, n) { const o = [], d = new Date(t0); d.setUTCMinutes(0, 0, 0);
@@ -229,7 +234,7 @@ function renderTop() {
   const run = S.runs[0], alive = !!S.relay || (run && run.status !== "completed");
   $("health").innerHTML = `<span class="dot ${alive ? "" : "bad"}"></span>${alive ? "النشر التلقائي يعمل" : "النشر التلقائي متوقف"}`;
   const r = view(), su = r ? ((S.state.reciters || {})[r.id] || {}).surahs || {} : {};
-  const done = Object.values(su).filter(e => e.status === "uploaded").length, day = uploads().filter(x => x > Date.now() - DAY).length;
+  const done = Object.values(su).filter(e => isUp(e)).length, day = uploads().filter(x => x > Date.now() - DAY).length;
   const next = S.plan.find(p => p.ok > 0);
   let fin = null; if (r) for (const p of S.plan) if (p.items.some(x => !x.maybe && x.r === r.id)) fin = p.t;
   $("kpis").innerHTML = [
@@ -256,29 +261,45 @@ function renderCells() {
   const pid = ((S.state.reciters || {})[r.id] || {}).playlist_id;
   $("recSub").innerHTML = pid ? `<a href="https://www.youtube.com/playlist?list=${pid}" target="_blank" style="color:var(--or);text-decoration:none">قائمة التشغيل ↗</a>` : "";
   $("cells").innerHTML = S.surahs.map(s => { const e = su[s.n] || {}, pt = planned.get(s.n);
-    const c = e.status === "uploaded" ? "up" : e.status === "error" ? "err" : e.status === "missing" ? "miss" : pt ? "pl" : "";
-    const tip = `${s.n}. ${s.ar}` + (e.status === "uploaded" ? ` — نُشرت ${tFull(e.at)}` : e.error ? ` — ${why(e.error)}` : pt ? ` — مخطط ${tFull(pt)}` : "");
+    const c = isUp(e) ? "up" : e.status === "error" ? "err" : e.status === "missing" ? "miss" : pt ? "pl" : "";
+    const tip = `${s.n}. ${s.ar}` + (isUp(e) ? ` — نُشرت ${tFull(e.at)}` : e.error ? ` — ${why(e.error)}` : pt ? ` — مخطط ${tFull(pt)}` : "");
     return `<a class="${c}" title="${esc(tip)}" ${e.video_id ? `href="https://youtu.be/${e.video_id}" target="_blank"` : ""}>${s.n}</a>`; }).join("");
   const errs = Object.entries(su).filter(([, e]) => e.status === "error" || e.status === "missing");
   $("errs").innerHTML = errs.length ? `<div class="alert">${errs.map(([n, e]) => `${esc(sname(n))}: ${esc(why(e.error || e.status))}` + (e.status === "error" ? ` (محاولة ${e.attempts || 0}/${MAX_ATTEMPTS})` : "")).join(" • ")}</div>` : "";
 }
 
+function rname(id) { const r = S.cfg.find(c => c.id === id); return r ? r.name_ar : ""; }
 function chip(x) {
   if (x.next) return `<span class="chip nx">${esc(x.next)}: ${esc(sname(x.n))}</span>`;
-  return `<span class="chip ${x.maybe ? "maybe" : ""}" title="${x.maybe ? "سيحاول رفعها؛ قد يؤجلها حد يوتيوب" : ""}">${esc(sname(x.n))}${x.re ? " ↻" : ""}</span>`;
+  const multi = S.cfg.filter(r => r.status === "approved").length > 1;
+  return `<span class="chip ${x.maybe ? "maybe" : ""}" title="${x.maybe ? "سيحاول رفعها؛ قد يؤجلها حد يوتيوب" : ""}">${multi && x.r ? esc(rname(x.r)) + ": " : ""}${esc(sname(x.n))}${x.re ? " ↻" : ""}</span>`;
+}
+function shortSlots(t0, t1) {  // public Shorts: own fixed slots, 1 per slot, separate from the khatma videos
+  const cfg = S.settings.shorts || {}, nx = ((S.shorts || {}).next || []), o = []; let i = 0;
+  for (let d = 0; d <= 9; d++) for (const t of (cfg.slots_utc || ["05:30", "11:30", "17:30", "23:30"])) {
+    const [h, m] = t.split(":").map(Number), now = new Date(), x = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d, h, m);
+    if (x > t0 && x < t1) o.push({ t: x, sh: nx[i++] || null }); }
+  return o.sort((a, b) => a.t - b.t);
 }
 function renderPlan() {
-  const days = new Map();
-  for (const p of S.plan) { const k = tDay(p.t); if (!days.has(k)) { if (days.size >= 8) break; days.set(k, []); } days.get(k).push(p); }
+  const days = new Map(), add = (t, row) => { const k = tDay(t); if (!days.has(k)) days.set(k, []); days.get(k).push(row); };
+  const longs = S.plan.filter(p => p.t < Date.now() + 8 * DAY);
+  longs.forEach(p => add(p.t, { t: p.t, kind: "long", p }));
+  shortSlots(Date.now(), Date.now() + 8 * DAY).forEach(x => add(x.t, { t: x.t, kind: "short", x }));
   let opened = false;
-  $("planList").innerHTML = [...days].map(([k, ps]) => {
-    const n = ps.reduce((a, p) => a + p.items.filter(x => !x.maybe).length, 0), open = !opened && n > 0; if (open) opened = true;
-    return `<details class="dd" ${open ? "open" : ""}><summary><b style="font-weight:500">${k}</b><span>${n ? `<span class="badge">${n} سورة</span>` : `<span class="muted">لا نشر</span>`}</span></summary><div class="sl">` +
-      ps.map(p => `<div class="slot"><time>${tHour(p.t)}</time><div>${p.items.map(chip).join("")}${p.reason ? ` <span class="muted" style="font-size:12px">${p.items.length ? "· " : "لا نشر — "}${esc(p.reason)}</span>` : ""}</div></div>`).join("") + `</div></details>`;
+  $("planList").innerHTML = [...days].slice(0, 8).map(([k, rows]) => {
+    rows.sort((a, b) => a.t - b.t);
+    const n = rows.reduce((a, r) => a + (r.kind === "long" ? r.p.items.filter(x => !x.maybe).length : 0), 0);
+    const m = rows.filter(r => r.kind === "short").length, open = !opened && n > 0; if (open) opened = true;
+    return `<details class="dd" ${open ? "open" : ""}><summary><b style="font-weight:500">${k}</b><span>${n ? `<span class="badge">📖 ${n} سورة</span>` : `<span class="muted">لا سور</span>`}${m ? ` <span class="badge sh">🎬 ${m} شورت</span>` : ""}</span></summary><div class="sl">` +
+      rows.map(r => r.kind === "long"
+        ? `<div class="slot"><time>${tHour(r.t)}</time><div><span class="tag long">📖 الختمة</span>${r.p.items.map(chip).join("")}${r.p.reason ? ` <span class="muted" style="font-size:12px">${r.p.items.length ? "· " : "لا نشر — "}${esc(r.p.reason)}</span>` : ""}</div></div>`
+        : `<div class="slot"><time>${tHour(r.t)}</time><div><span class="tag sh">🎬 شورت</span><span class="chip shc">${r.x.sh ? esc(r.x.sh.label) + " — " + esc(r.x.sh.reciter) : "شورت تلقائي (سورة قصيرة)"}</span></div></div>`).join("") + `</div></details>`;
   }).join("");
   const cap = ytCap(uploads());
-  $("planNote").textContent = `يعمل كل 4 ساعات (2 و6 و10 صباحاً، 2 و6 و10 مساءً) ويحضّر الفيديوهات قبل الموعد بـ${PREP_MIN} دقيقة. يحاول حتى ${S.settings.daily_count} سورة كل 24 ساعة` +
-    (cap != null ? `؛ يوتيوب سمح مؤخراً بنحو ${cap}، والسور المنقطة يحاول رفعها إن سمح.` : ".");
+  $("planNote").textContent = `📖 الختمة: يعمل كل 4 ساعات (2 و6 و10 صباحاً، 2 و6 و10 مساءً) ويحضّر الفيديوهات قبل الموعد بـ${PREP_MIN} دقيقة، حتى ${S.settings.daily_count} سورة كاملة كل 24 ساعة` +
+    (cap != null ? `؛ يوتيوب سمح مؤخراً بنحو ${cap}، والسور المنقطة يحاول رفعها إن سمح.` : ".") +
+    ` 🎬 الشورتس منفصلة تماماً: لا تُحسب سورةً في الختمة، ولا تُنشر قبل اكتمال سور اليوم (حتى ${(S.settings.shorts || {}).daily || 4} يومياً).`;
 }
 
 function runInfo(r) {
@@ -318,20 +339,20 @@ function renderBatch() {
   const prep = S.state.prep, ICON = { uploaded: ["done", "✓"], ready: ["ready", "✓"], rendering: ["run", ""], queued: ["wait", "•"], failed: ["fail", "✕"] };
   const LBL = { uploaded: "نُشرت", ready: "جاهزة للرفع", rendering: "قيد التحضير", queued: "في الانتظار", failed: "فشلت" };
   let items, t;
-  if (prep && prep.items) { t = Date.parse(prep.publish_at); items = prep.items.map(x => ({ n: x.n, st: x.st })); }
+  if (prep && prep.items) { t = Date.parse(prep.publish_at); items = prep.items.map(x => ({ n: x.n, st: x.st, r: x.r })); }
   else { const p = S.plan.find(p => p.ok > 0); if (!p) { $("batch").innerHTML = `<li>لا توجد دفعة مخططة</li>`; return; }
-    t = p.t; items = p.items.map(x => ({ n: x.n, st: "queued", nx: x.next, maybe: x.maybe })); }
+    t = p.t; items = p.items.map(x => ({ n: x.n, st: "queued", nx: x.next, maybe: x.maybe, r: x.r })); }
   const ready = items.filter(x => x.st === "ready" || x.st === "uploaded").length;
-  $("batchTitle").textContent = `دفعة ${tHour(t)}`;
+  $("batchTitle").textContent = `📖 دفعة الختمة ${tHour(t)}`;
   $("batchBadge").textContent = `${ready}/${items.length} جاهز`;
   $("batchSub").textContent = prep ? (Date.now() < t ? `التحضير جارٍ · الرفع ${until(t)}` : "الرفع جارٍ") : `${tDay(t)} · يبدأ التحضير ${tHour(t - PREP_MIN * 60e3)}`;
   $("batch").innerHTML = items.slice(0, 14).map(x => { const [c, i] = ICON[x.st] || ICON.queued;
-    return `<li><span>${esc(sname(x.n))}<small>${x.nx ? esc(x.nx) + " · " : ""}${LBL[x.st] || ""}${x.maybe ? " · إن سمح يوتيوب" : ""}</small></span><span class="ck ${c}">${i}</span></li>`; }).join("");
+    return `<li><span>${esc(sname(x.n))}<small>${x.nx ? esc(x.nx) + " · " : x.r ? esc(rname(x.r)) + " · " : ""}${LBL[x.st] || ""}${x.maybe ? " · إن سمح يوتيوب" : ""}</small></span><span class="ck ${c}">${i}</span></li>`; }).join("");
 }
 
 function renderQueue() {
   const r = cur(), ups = uploads(), rate = Math.max(1, ups.filter(x => x > Date.now() - 3 * DAY).length / 3), sel = view();
-  const nUp = id => Object.values(((S.state.reciters || {})[id] || {}).surahs || {}).filter(e => e.status === "uploaded").length;
+  const nUp = id => Object.values(((S.state.reciters || {})[id] || {}).surahs || {}).filter(e => isUp(e)).length;
   const rows = []; let left = r ? 114 - nUp(r.id) : 0;
   const startOf = (n, i) => { for (const p of S.plan) if (p.items.some(x => !x.maybe && x.next === n)) return p.t;
     return Date.now() + (left + i * 114) / rate * DAY; };

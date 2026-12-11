@@ -1,0 +1,47 @@
+name: rename-sweep
+# One-time: old channel name/handle -> new, in titles/descriptions of published videos and playlists.
+# Max 20 edits per run (quota-safe); re-runs itself every 5.5 h until everything is checked.
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/rename-sweep.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: rename-sweep
+  cancel-in-progress: false
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q "google-api-python-client==2.*" "google-auth==2.*" "Pillow>=10.0" "numpy>=1.26"
+      - name: Git identity
+        run: |
+          git config user.name "quran-channel-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Sweep
+        id: run
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          set +e
+          python src/rename_sweep.py
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          [ "$code" = "0" ] || [ "$code" = "3" ] || exit $code
+      - name: Continue later
+        if: steps.run.outputs.code == '3'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 19800
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/rename-sweep.yml/dispatches" -f ref=main

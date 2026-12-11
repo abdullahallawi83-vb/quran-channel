@@ -122,7 +122,7 @@ class _Particles:
                 d.ellipse((x - r, y - r, x + r, y + r), fill=c + (int(255 * a * self.a[i]),))
 
 
-def _birds(dr, rng_state, t, near):
+def _birds(dr, rng_state, t, near, near_scale=3.6, near_y=0.24, near_spread=1.0):
     """Flock crossing once per loop. Far: small, behind minarets, first half. Near: large, in front of the
     text, second half, so the two flocks never overlap."""
     k, fx, fy, size, flap, ph = rng_state
@@ -130,12 +130,12 @@ def _birds(dr, rng_state, t, near):
     if not 0 <= u <= 1:
         return
     if near:
-        cx, cy, sc = W + 300 - u * (W + 600), 0.24 * H + 50 * np.sin(u * np.pi) - 70 * u, 3.6
+        cx, cy, sc = W + 300 - u * (W + 600), near_y * H + 50 * np.sin(u * np.pi) - 70 * u, near_scale
     else:
         cx, cy, sc = -300 + u * (W + 600), 0.38 * H - 30 * np.sin(u * np.pi) - 20 * u, 1.0
     for i in range(k):
         dx = fx[i] * sc * (1 if near else -1)
-        render._bird(dr, cx + dx, cy + fy[i] * sc, size[i] * sc, 2 * np.pi * flap[i] * t + ph[i])
+        render._bird(dr, cx + dx, cy + fy[i] * sc * (near_spread if near else 1.0), size[i] * sc, 2 * np.pi * flap[i] * t + ph[i])
 
 
 def _flock(rng, k):
@@ -227,7 +227,8 @@ def fx_layers(bg_path, effects, cache_dir, opts=None):
         ffb.stdin.write(np.clip(fr, 0, 255).astype(np.uint8).tobytes())
         if ffn:
             lay = Image.new("L", (W, H), 0)
-            _birds(ImageDraw.Draw(lay), nearf, t, near=True)
+            _birds(ImageDraw.Draw(lay), nearf, t, near=True, near_scale=float(opts.get("near_scale", 3.6)),
+                   near_y=float(opts.get("near_y", 0.24)), near_spread=float(opts.get("near_spread", 1.0)))
             a = np.asarray(lay.filter(ImageFilter.GaussianBlur(1.0)), np.uint8)
             rgba = np.zeros((H, W, 4), np.uint8)
             rgba[..., :3] = (45, 38, 40)

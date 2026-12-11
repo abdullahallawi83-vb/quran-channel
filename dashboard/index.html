@@ -186,13 +186,15 @@ function ytCap(ups) {
 }
 function pending(rid) {
   const su = ((S.state.reciters || {})[rid] || {}).surahs || {}, o = [];
+  const only = (S.cfg.find(r => r.id === rid) || {}).only_surahs;
   for (let n = 1; n <= 114; n++) { const e = su[n] || {};
+    if (only && !only.includes(n)) continue;
     if (e.status === "uploaded" || e.status === "missing" || (e.status === "error" && (e.attempts || 0) >= MAX_ATTEMPTS)) continue; o.push({ r: rid, n }); }
   return o;
 }
 function slots(t0, n) { const o = [], d = new Date(t0); d.setUTCMinutes(0, 0, 0);
   for (let t = d.getTime(); o.length < n; t += H) if (SLOTS_UTC.includes(new Date(t).getUTCHours()) && t > t0 - 15 * 60e3) o.push(t); return o; }
-function nextNames() { const done = S.cfg.map(r => r.name_ar); return QUEUE.filter(q => !done.some(d => d.includes(q) || q.includes(d))); }
+function nextNames() { const done = S.cfg.filter(r => !r.only_surahs).map(r => r.name_ar);  // one-off picks (only_surahs) still get their full campaign later return QUEUE.filter(q => !done.some(d => d.includes(q) || q.includes(d))); }
 function makePlan() {
   const ups = uploads(), cap = ytCap(ups), daily = +(S.settings.daily_count || 10), names = nextNames();
   const queue = [...(S.state.replace_queue || []).map(([r, n]) => ({ r, n: +n, re: true }))];

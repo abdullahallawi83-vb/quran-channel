@@ -935,11 +935,20 @@
   },
   "maher-almuaiqly": {
    "surahs": {
-    "1": {}
+    "1": {
+     "attempts": 1,
+     "status": "error",
+     "error": "No module named 'cv2'",
+     "at": "2026-12-11T18:11:28+00:00"
+    }
    }
   }
  },
  "alerts": [
+  {
+   "at": "2026-12-11T18:11:25+00:00",
+   "msg": "maher-almuaiqly: could not detect the basmala in Al-Fatihah; set basmala_end in config."
+  },
   {
    "at": "2026-12-11T18:10:50+00:00",
    "msg": "فيديوهات مكررة على القناة: سورة الإخلاص: 0OFdnhjctLc, Mw5_UZqoUlU; سورة الفاتحة: N__-M_ZISn4, Vqn_svG4pg8"
@@ -1054,10 +1063,6 @@
   },
   {
    "at": "2026-12-09T00:59:42+00:00",
-   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  },
-  {
-   "at": "2026-12-08T23:00:09+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
   }
  ],
@@ -1807,7 +1812,7 @@
    {
     "r": "maher-almuaiqly",
     "n": 1,
-    "st": "rendering"
+    "st": "failed"
    },
    {
     "r": "yasser-aldosari",

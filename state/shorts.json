@@ -1,6 +1,30 @@
 {
  "published": [
   {
+   "key": "husary:20:25-28:1",
+   "reciter": "husary",
+   "surah": 20,
+   "video_id": "oTKbUfv3-E8",
+   "privacy": "public",
+   "at": "2026-12-11T16:44:01+00:00",
+   "bg": {
+    "source": "pixabay",
+    "category": "nature",
+    "id": "pixabay-158229",
+    "credit": "JayShawflybydrones – Pixabay"
+   },
+   "bg_spec": null,
+   "first": 25,
+   "last": 28,
+   "seconds": 22.31,
+   "cues": [
+    0.0,
+    5.75,
+    11.75,
+    18.23
+   ]
+  },
+  {
    "key": "yasser-aldosari:103:1",
    "reciter": "yasser-aldosari",
    "surah": 103,

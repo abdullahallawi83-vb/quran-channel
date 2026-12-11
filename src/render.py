@@ -81,15 +81,17 @@ WM_FONT = ROOT / "assets" / "wm.ttf"  # Tajawal Light (OFL)
 LOGO_SYMBOL = ROOT / "assets" / "logo_symbol.png"  # app logo, symbol only (white, transparent)
 
 
-def draw_watermark(img, name=None, handle=None, color=None, shadow_alpha=140):
+def draw_watermark(img, name=None, handle=None, color=None, shadow_alpha=140, shadow=None, pos=None):
     """Top-left lockup: hollow app-logo symbol | hairline | channel name over handle.
     The logo is as tall as the two text lines together; it takes the text colour (reciter style)."""
     ch = channel_cfg()
     name, handle = name or ch["name_ar"], handle or ch["handle"]
-    x0, y0, gap, hair = 64, 56, 22, 2
+    (x0, y0), gap, hair = (pos or (64, 56)), 22, 2
     f1, f2 = ImageFont.truetype(str(WM_FONT), 40), ImageFont.truetype(str(WM_FONT), 30)
     col = (255, 255, 255) if color is None else tuple(color)
     sh_col, sh_a = ((0, 0, 0), 170) if color is None else ((255, 255, 255), shadow_alpha)
+    if shadow is not None:
+        sh_col = tuple(shadow)
     # measure the two text lines
     rows, y = [], y0
     for text, font, d, lang in ((name, f1, "rtl", "ar"), (handle, f2, "ltr", "en")):
@@ -144,7 +146,9 @@ def make_card(surah, surah_en, reciter, reciter_en, out, photo=None, theme=None,
         ov.alpha_composite(border)
         ov.alpha_composite(circle_photo(photo, d), (cx - d // 2, cy - d // 2))
     if watermark:
-        draw_watermark(ov, color=(layout or {}).get("color"), shadow_alpha=int((layout or {}).get("glow_alpha", 140)))
+        lo = layout or {}
+        draw_watermark(ov, color=lo.get("color"), shadow_alpha=int(lo.get("glow_alpha", 140)), shadow=lo.get("glow"),
+                       pos=lo.get("wm_pos"))
     img.alpha_composite(ov)
     img.convert("RGB").save(out, quality=92)
     if overlay_out:

@@ -1,5 +1,5 @@
 {
-  "daily_count": 8,
+  "daily_count": 7,
   "privacy": "public",
   "order": [],
   "description_footer": "",
@@ -16,58 +16,55 @@
       "drift_px": 40,
       "note": "golden-hour sky (Higgsfield), slow cloud drift + light flock of birds"
     },
-    "morning": {
-      "image_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3AMUAZbhmUVhDK85FcPq0npg5aJ/hf_20261208_230354_a35e60fb-435d-4135-9862-858c58dc80a6.png",
-      "note": "Higgsfield sunrise image; clouds + birds (far flock behind minarets + large near flock in front of the picture, below the title); photo circle top-right on the first surah",
+    "window": {
+      "note": "User-approved interior window view of the Haram in rain (2026-12-11); text left over the curtain; light rain only behind the glass",
       "layout": {
-        "cx": 1180,
+        "cx": 240,
         "color": [
-          122,
-          86,
-          42
+          250,
+          242,
+          228
         ],
         "glow": [
-          255,
-          250,
-          240
+          0,
+          0,
+          0
         ],
-        "glow_alpha": 0,
+        "glow_alpha": 150,
+        "wm_pos": [
+          36,
+          22
+        ],
         "lines": [
           [
             "الشيخ {reciter}",
-            95,
-            76
+            440,
+            62
           ],
           [
             "سورة {surah}",
-            205,
-            92
+            522,
+            80
           ]
         ],
         "photo": {
-          "cx": 1590,
-          "cy": 228,
-          "d": 240,
+          "cx": 241,
+          "cy": 300,
+          "d": 210,
           "ring": 6
         }
       },
       "effects": [
-        "clouds",
-        "birds"
+        "rain"
       ],
       "fx": {
-        "birds": 6,
-        "near_birds": true,
-        "near_birds_count": 7,
-        "near_scale": 4.4,
-        "near_y": 0.42,
-        "near_spread": 0.4,
-        "drift_px": 40
+        "mask": "window",
+        "density": 0.7
       }
     }
   },
   "reciter_styles": {
-    "المعيقلي": "morning"
+    "المعيقلي": "window"
   },
   "channel": {
     "name_ar": "القرآن الصوتي",

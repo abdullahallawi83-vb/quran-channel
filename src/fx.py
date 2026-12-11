@@ -40,6 +40,28 @@ def _sky(img):
     return m
 
 
+def window_mask(img, erode=9):
+    """Outside view through the glass: cool (blue-grey) regions; each pane filled column-wise from its top
+    down to the first foreground object, then eroded so frames, curtains and furniture edges stay untouched."""
+    import cv2
+    a = np.asarray(img.convert("RGB")).astype(np.int16)
+    cool = ((a[..., 2] - a[..., 0]) > 18).astype(np.uint8)
+    cool = cv2.morphologyEx(cool, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    cool = cv2.morphologyEx(cool, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(cool)
+    out = np.zeros_like(cool)
+    for i in range(1, n):
+        if st[i, cv2.CC_STAT_AREA] < 20000:
+            continue
+        comp = lab == i
+        for x in range(st[i, 0], st[i, 0] + st[i, 2]):
+            ys = np.flatnonzero(comp[:, x])
+            if len(ys):
+                out[ys[0]:ys[-1] + 1, x] = 1
+    out = cv2.erode(out, np.ones((erode, erode), np.uint8))
+    return cv2.GaussianBlur(out.astype(np.float32), (5, 5), 0)
+
+
 def _fbm(h, w, rng, octaves=6):
     out = np.zeros((h, w), np.float32)
     amp = tot = 0.0
@@ -196,6 +218,7 @@ def fx_layers(bg_path, effects, cache_dir, opts=None):
         if opts.get("rays_sky_only") and m is not None:     # light only through the sky, never over the crowd/Kaaba
             rays = rays * m
 
+    pmask = window_mask(img)[..., None] if opts.get("mask") == "window" else None  # particles only behind the glass
     ffb = _ff(bg_out)
     ffn = _ff(fg_out, alpha=True) if near else None
     for f in range(nf):
@@ -223,6 +246,8 @@ def fx_layers(bg_path, effects, cache_dir, opts=None):
             lay = lay.filter(ImageFilter.GaussianBlur(0.7))
             la = np.asarray(lay, np.float32)
             a = la[..., 3:4] / 255
+            if pmask is not None:
+                a = a * pmask
             fr = fr * (1 - a) + la[..., :3] * a
         ffb.stdin.write(np.clip(fr, 0, 255).astype(np.uint8).tobytes())
         if ffn:

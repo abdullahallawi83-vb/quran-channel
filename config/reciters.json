@@ -24,12 +24,12 @@
     "name_en": "Maher Al-Muaiqly",
     "source": "mp3quran",
     "mp3q_match": "ماهر المعيقلي",
-    "status": "approved",
+    "status": "hold",
     "only_surahs": [
       1
     ],
     "photo_surah": 1,
-    "style": "morning",
+    "style": "window",
     "effect": true,
     "density": 0.6,
     "keep_copy": true,

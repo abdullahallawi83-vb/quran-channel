@@ -54,15 +54,6 @@
           "ring": 6
         },
         "surah_glyph": {
-          "cx": 250,
-          "cy": 560,
-          "frame": 117,
-          "w": 500,
-          "inner_w": 0.42,
-          "inner_h": 0.78,
-          "dy": -2
-        },
-        "surah_glyph_alt_no_frame": {
           "cx": 240,
           "cy": 585,
           "h": 100,

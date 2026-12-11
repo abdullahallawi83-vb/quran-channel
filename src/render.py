@@ -76,6 +76,7 @@ def circle_photo(path, d):
 
 
 WM_FONT = ROOT / "assets" / "wm.ttf"  # Tajawal Light (OFL)
+WM_FONT_BOLD = ROOT / "assets" / "wm_bold.ttf"  # Tajawal Bold (OFL), channel name
 
 
 LOGO_SYMBOL = ROOT / "assets" / "logo_symbol.png"  # app logo, symbol only (white, transparent)
@@ -87,7 +88,7 @@ def draw_watermark(img, name=None, handle=None, color=None, shadow_alpha=140, sh
     ch = channel_cfg()
     name, handle = name or ch["name_ar"], handle or ch["handle"]
     (x0, y0), gap, hair = (pos or (64, 56)), 22, 2
-    f1, f2 = ImageFont.truetype(str(WM_FONT), 40), ImageFont.truetype(str(WM_FONT), 30)
+    f1, f2 = ImageFont.truetype(str(WM_FONT_BOLD), 40), ImageFont.truetype(str(WM_FONT), 30)
     col = (255, 255, 255) if color is None else tuple(color)
     sh_col, sh_a = ((0, 0, 0), 170) if color is None else ((255, 255, 255), shadow_alpha)
     if shadow is not None:
@@ -173,7 +174,11 @@ def make_card(surah, surah_en, reciter, reciter_en, out, photo=None, theme=None,
     else:
         draw_text_centered(ov, "الشيخ", 95, 100, WHITE)
         draw_text_centered(ov, reciter, 235, 110, WHITE)
-        draw_text_centered(ov, f"سورة {surah}", 380, 110, WHITE)
+        if surah_n:  # surah name in Naskh calligraphy (GF Surah Name Naskh)
+            draw_surah_glyph(ov, surah_n, {"cx": W // 2, "cy": 478, "h": 140, "w": 900, "glow_blur": 10}, WHITE,
+                             glow_alpha=200)
+        else:
+            draw_text_centered(ov, f"سورة {surah}", 380, 110, WHITE)
 
     if photo:  # round photo with white ring; omitted entirely when no photo is provided
         pl = (layout or {}).get("photo", {})

@@ -304,39 +304,43 @@ def meta_version(settings):
 
 
 def video_description(r, s, playlist_id, settings):
-    """Channel's approved description template; only surah and reciter details change."""
+    """Description template for new uploads (rewritten for «القرآن الصوتي»); only surah and reciter details change."""
     ar, en, n = s["ar"], s["en"], s["n"]
     sub = subscribe_line(settings)
+    name = CH["name_ar"]
     bio_ar = f"، {r['bio_ar']}" if r.get("bio_ar") else ""
     bio_en = f", {r['bio_en']}" if r.get("bio_en") else ""
-    focus = "في أعظم سورة في القرآن الكريم (السبع المثاني)" if n == 1 else f"في آيات سورة {ar}"
+    meaning = f" ({s['meaning']})" if s.get("meaning") else ""
+    ayat = len(QURAN[str(n)])
+    ayat_ar = f"{ayat} {'آيات' if 3 <= ayat <= 10 else 'آية'}"
+    focus = "أعظم سورة في القرآن الكريم، السبع المثاني" if n == 1 else f"آيات سورة {ar}"
     riw_ar, riw_en = r.get("riwayah_ar", "حفص عن عاصم"), r.get("riwayah_en", "Hafs 'an 'Asim")
-    tags_ar = [_tag(f"سورة {ar}"), _tag(r["name_ar"]), "#القرآن_الكريم"]
-    all_ar = tags_ar + ["#القرآن_الصوتي", "#تلاوة_خاشعة", _tag("الشيخ " + r["name_ar"]), "#تلاوة_هادئة",
+    tags_ar = [_tag(f"سورة {ar}"), _tag(r["name_ar"]), "#القرآن_الصوتي"]
+    all_ar = tags_ar + ["#القرآن_الكريم", "#تلاوة_خاشعة", _tag("الشيخ " + r["name_ar"]), "#تلاوة_هادئة",
                         *[_tag(t) for t in r.get("tags_ar_extra", [])], "#قرآن"]
-    all_en = [_en_tag("Surah" + en), _en_tag(r["name_en"]), "#Quran", "#HolyQuran", "#QuranRecitation",
-              *[_en_tag(t) for t in r.get("tags_en_extra", [])], "#PeacefulQuran", "#Islam"]
+    all_en = [_en_tag("Surah" + en), _en_tag(r["name_en"]), _en_tag(CH["name_en"]), "#Quran", "#HolyQuran",
+              "#QuranRecitation", *[_en_tag(t) for t in r.get("tags_en_extra", [])], "#PeacefulQuran", "#Islam"]
+    pl = [f"▶️ القرآن الكريم بصوت الشيخ {r['name_ar']} مرتّباً حسب المصحف | Full playlist: "
+          f"https://www.youtube.com/playlist?list={playlist_id}"] if playlist_id else []
     head = ([sub] if sub else []) + [
         " ".join(tags_ar),
-        f"تلاوة خاشعة ومبكية لسورة {ar} بصوت فضيلة الشيخ {r['name_ar']}{bio_ar}. استمع إلى هذه التلاوة الهادئة "
-        f"التي تبعث السكينة والطمأنينة في القلوب، وتساعد على الخشوع والتدبر {focus}.",
-        f"A heart-soothing and emotional recitation of Surah {en} ({s.get('meaning', '')}) by Sheikh "
-        f"{r['name_en']}{bio_en}. Listen to this peaceful Quran recitation for relaxation, stress relief, "
-        "and deep reflection.",
-        "📌 تفاصيل التلاوة | Recitation Details:",
-        f"• السورة / Surah: سورة {ar} (Surah {en} - Chapter {n})",
+        f"سورة {ar} كاملة بصوت فضيلة الشيخ {r['name_ar']}{bio_ar}، تلاوة هادئة خاشعة تبعث السكينة في القلب "
+        f"وتعين على تدبّر {focus}.",
+        f"Surah {en}{meaning} recited in full by Sheikh {r['name_en']}{bio_en}. A calm, moving recitation for "
+        "reflection, peace of heart and focused listening.",
+        "📌 تفاصيل التلاوة | Recitation details:",
+        f"• السورة / Surah: سورة {ar} – رقم {n} في المصحف، {ayat_ar} (Surah {en}, chapter {n}, {ayat} verses)",
         f"• القارئ / Reciter: الشيخ {r['name_ar']} (Sheikh {r['name_en']})",
         f"• الرواية / Riwayah: {riw_ar} ({riw_en})",
-        f"📖 نص سورة {ar} مكتوبة:",
+        *pl,
+        f"📖 نص سورة {ar}:",
     ]
     tail = [
-        "🤲 انشر الخير:",
-        "شارك هذه التلاوة مع من تحب لتكون صدقة جارية لك، ولا تنسَ الاشتراك في القناة وتفعيل جرس التنبيهات "
-        "ليصلك كل جديد من تلاوات القرآن الكريم.",
-        "Share this recitation to earn continuous rewards (Sadaqah Jariyah), and subscribe for more peaceful "
-        "Quran recitations.",
-        f"📺 «{CH['name_ar']}»: تلاوات القرآن الكريم بأصوات جميع القرّاء | {CH['name_en']}: the complete Quran "
-        "in the voices of all reciters.",
+        f"🎧 «{name}» | {CH['name_en']}: قناة تجمع تلاوات القرآن الكريم كلّه بأصوات جميع القرّاء، سورةً بعد سورة، "
+        "في قائمة تشغيل مرتّبة لكل قارئ، وتلاوة جديدة كل يوم.",
+        f"{CH['name_en']} gathers the complete Quran in the voices of all reciters, surah by surah, with an ordered "
+        "playlist for every reciter and new recitations every day.",
+        "🤲 شارك التلاوة مع من تحب لتكون صدقة جارية لك | Share it as Sadaqah Jariyah.",
         " ".join(all_ar),
         " ".join(all_en),
     ]
@@ -489,7 +493,7 @@ def build_video(r, s, raw_audio, work, basmala=None):
         if abs(a - v) > 2.0:
             raise RuntimeError(f"duration mismatch audio={a:.1f}s video={v:.1f}s")
         return out, card, audio
-    render.make_card(s["ar"], s["en"], r["name_ar"], r["name_en"], card, photo, theme, watermark=wm)
+    render.make_card(s["ar"], s["en"], r["name_ar"], r["name_en"], card, photo, theme, watermark=wm, surah_n=s["n"])
     if r.get("effect", True):
         loop = work / f"loop-{s['n']:03d}.mp4"
         render.make_loop(card, loop, float(r.get("density", 0.6)))

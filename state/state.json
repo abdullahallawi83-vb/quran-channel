@@ -908,7 +908,7 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-088-Al-Ghashiyah.mp4"
     },
     "89": {
-     "attempts": 1
+     "attempts": 0
     },
     "90": {},
     "91": {},
@@ -939,6 +939,10 @@
   }
  },
  "alerts": [
+  {
+   "at": "2026-12-11T23:00:03+00:00",
+   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  },
   {
    "at": "2026-12-11T19:00:07+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
@@ -1054,38 +1058,15 @@
   {
    "at": "2026-12-09T07:09:55+00:00",
    "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  },
-  {
-   "at": "2026-12-09T07:00:03+00:00",
-   "msg": "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
   }
  ],
  "last_run": {
-  "at": "2026-12-11T19:00:09+00:00",
-  "start": "2026-12-11T18:10:48+00:00",
+  "at": "2026-12-11T23:00:03+00:00",
   "mode": "daily",
-  "published": 0,
-  "items": [],
-  "failed": [
-   {
-    "r": "maher-almuaiqly",
-    "n": 1,
-    "why": "No module named 'cv2'"
-   }
-  ],
-  "notes": [
-   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم.",
-   "maher-almuaiqly: could not detect the basmala in Al-Fatihah; set basmala_end in config.",
-   "فيديوهات مكررة على القناة: سورة الإخلاص: 0OFdnhjctLc, Mw5_UZqoUlU; سورة الفاتحة: N__-M_ZISn4, Vqn_svG4pg8"
-  ],
-  "error": null,
-  "stopped": "limit"
+  "published": 0
  },
  "previews": [],
- "now": {
-  "at": "2026-12-11T23:00:01+00:00",
-  "text": "رفع سورة الفجر إلى يوتيوب"
- },
+ "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
@@ -1808,49 +1789,5 @@
    "stopped": null
   }
  },
- "prep": {
-  "publish_at": "2026-12-11T23:00:00+00:00",
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 89,
-    "st": "ready"
-   },
-   {
-    "r": "maher-almuaiqly",
-    "n": 1,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 90,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 91,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 92,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 93,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 94,
-    "st": "ready"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 95,
-    "st": "ready"
-   }
-  ]
- }
+ "prep": null
 }

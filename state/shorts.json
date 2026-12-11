@@ -1,6 +1,33 @@
 {
  "published": [
   {
+   "key": "abdulbasit:50:16-19:1",
+   "reciter": "abdulbasit",
+   "surah": 50,
+   "video_id": "AbjpOS-0850",
+   "privacy": "public",
+   "at": "2026-12-11T16:55:00+00:00",
+   "bg": {
+    "source": "pixabay",
+    "category": "nature",
+    "id": "pixabay-161385",
+    "credit": "JayShawflybydrones – Pixabay"
+   },
+   "bg_spec": null,
+   "first": 16,
+   "last": 19,
+   "seconds": 45.77,
+   "cues": [
+    0.0,
+    6.31,
+    9.8,
+    14.1,
+    15.62,
+    25.29,
+    33.91
+   ]
+  },
+  {
    "key": "minshawi:17:23-24:1",
    "reciter": "minshawi",
    "surah": 17,

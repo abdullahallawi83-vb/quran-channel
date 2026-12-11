@@ -1171,7 +1171,7 @@ def _main(a):
                         pass
             # public Shorts share the channel's upload limit: count Shorts published in the last 24h, and keep
             # the rest of today's Shorts quota (settings.shorts.daily) free for them
-            pend = 0
+            pend, s24 = 0, 0
             try:
                 sh = load(ROOT / "state" / "shorts.json", {"published": []})
                 s24 = sum(1 for x in sh.get("published", []) if x.get("video_id") and
@@ -1179,16 +1179,19 @@ def _main(a):
                 log(f"Shorts in last 24h: {s24} (not counted against the reciters' daily quota)")
             except Exception as e:  # noqa: BLE001
                 log(f"shorts count skipped: {e}")
-            daily = int(settings.get("daily_count", 5))
-            # auto-raise: full quota reached in 24h with no YouTube limit stop -> YouTube allows more
+            daily = int(settings.get("daily_count", 8))  # fixed khatma quota (8); never auto-raised
+            # surplus rule: khatma quota full AND Shorts quota full in 24h with no YouTube limit stop -> YouTube allows
+            # more -> the extra capacity goes to Shorts (shorts.daily += shorts_step, up to shorts_max)
             hit_limit = any(r.get("stopped") and r.get("at", "") > dt.datetime.fromtimestamp(cut, dt.timezone.utc).isoformat()
                             for r in st.get("runs", {}).values())
-            if recent >= daily and not hit_limit and daily < int(settings.get("daily_max", 100)):
-                daily += int(settings.get("daily_step", 5))
-                settings["daily_count"] = daily
+            sc = settings.setdefault("shorts", {})
+            sdaily = int(sc.get("daily", 2))
+            if recent >= daily and s24 >= sdaily and not hit_limit and sdaily < int(sc.get("max", 20)):
+                sdaily += int(sc.get("step", 1))
+                sc["daily"] = sdaily
                 save(SETTINGS, settings)
-                note(f"رُفع العدد اليومي تلقائياً إلى {daily} (يوتيوب سمح بالعدد السابق كاملاً)")
-                commit(f"auto-raise daily_count to {daily}")
+                note(f"الفائض من حد يوتيوب يذهب للشورتس: العدد اليومي للشورتس صار {sdaily}")
+                commit(f"surplus to Shorts: shorts.daily {sdaily}")
             left = daily - recent  # reciters first: Shorts never take the long videos' share
             log(f"published in last 24h: {recent}; remaining today: {max(left, 0)}")
             if left <= 0:

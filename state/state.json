@@ -1061,28 +1061,24 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-11T23:00:03+00:00",
+  "at": "2026-12-11T23:00:04+00:00",
+  "start": "2026-12-11T22:10:47+00:00",
   "mode": "daily",
-  "published": 0
+  "published": 0,
+  "items": [],
+  "failed": [],
+  "notes": [
+   "الشورتس مؤجلة: حد يوتيوب أوقف سور الختمة في هذا التشغيل",
+   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+  ],
+  "error": null,
+  "stopped": "limit"
  },
  "previews": [],
  "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
-  "47797367236": {
-   "at": "2026-12-07T11:00:04+00:00",
-   "start": "2026-12-07T10:10:33+00:00",
-   "mode": "daily",
-   "published": 0,
-   "items": [],
-   "failed": [],
-   "notes": [
-    "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-   ],
-   "error": null,
-   "stopped": "limit"
-  },
   "47816541134": {
    "at": "2026-12-07T12:07:13+00:00",
    "start": "2026-12-07T12:06:27+00:00",
@@ -1787,6 +1783,20 @@
    "notes": [],
    "error": null,
    "stopped": null
+  },
+  "48886350470": {
+   "at": "2026-12-11T23:00:04+00:00",
+   "start": "2026-12-11T22:10:47+00:00",
+   "mode": "daily",
+   "published": 0,
+   "items": [],
+   "failed": [],
+   "notes": [
+    "الشورتس مؤجلة: حد يوتيوب أوقف سور الختمة في هذا التشغيل",
+    "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
+   ],
+   "error": null,
+   "stopped": "limit"
   }
  },
  "prep": null

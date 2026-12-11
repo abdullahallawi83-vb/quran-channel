@@ -450,7 +450,7 @@ def render_styled(style, s, r_name_ar, r_name_en, card, work, photo, theme, wm, 
         if img_p:  # full new background image (e.g. "morning"): own layout + colour, its own sky drifts
             bg = Image.open(img_p)
             render.make_card(s["ar"], s["en"], r_name_ar, r_name_en, card, photo, bg, watermark=wm,
-                             overlay_out=ovl, layout=meta.get("layout"))
+                             overlay_out=ovl, layout=meta.get("layout"), surah_n=s["n"])
             bg_loop, near = fx.fx_layers(img_p, meta.get("effects", ["clouds", "birds"]), FX_CACHE, meta.get("fx", {}))
             fx.compose_loop(bg_loop, ovl, near, loop)
             return loop

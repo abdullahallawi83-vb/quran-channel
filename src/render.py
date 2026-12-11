@@ -119,8 +119,42 @@ def draw_watermark(img, name=None, handle=None, color=None, shadow_alpha=140, sh
     img.alpha_composite(layer)
 
 
+SURAH_FONT = ROOT / "assets" / "surah_naskh.ttf"  # GF Surah Name Naskh: "1".."114" -> surah name ligature, "117"/"118" frames
+
+
+def _glyph(code, h_max, w_max, color):
+    """RGBA image of a ligature from the surah-name font, scaled to fit (w_max, h_max), tight-cropped."""
+    f = ImageFont.truetype(str(SURAH_FONT), 400)
+    l, t, r, b = f.getbbox(code)
+    im = Image.new("RGBA", (r - l + 20, b - t + 20), tuple(color) + (0,))
+    ImageDraw.Draw(im).text((10 - l, 10 - t), code, font=f, fill=tuple(color) + (255,))
+    a = np.asarray(im.getchannel("A"), np.float32)
+    rows, cols = np.flatnonzero(a.sum(1) > a.sum(1).max() * 0.02), np.flatnonzero(a.sum(0) > a.sum(0).max() * 0.02)
+    im = im.crop((cols[0], rows[0], cols[-1] + 1, rows[-1] + 1))  # ignore stray specks in the font's glyphs
+    k = min(w_max / im.width, h_max / im.height)
+    return im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+
+
+def draw_surah_glyph(base, n, g, color, glow=(0, 0, 0), glow_alpha=150):
+    """Surah name in Naskh calligraphy (font ligature = surah number), optionally inside the mushaf frame."""
+    cx, cy = g["cx"], g["cy"]
+    lay = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    if g.get("frame"):
+        fr = _glyph(str(g["frame"]), 10 ** 4, g["w"], color)
+        lay.alpha_composite(fr, (round(cx - fr.width / 2), round(cy - fr.height / 2)))
+        nm = _glyph(str(n), fr.height * g.get("inner_h", 0.62), fr.width * g.get("inner_w", 0.40), color)
+    else:
+        nm = _glyph(str(n), g["h"], g["w"], color)
+    lay.alpha_composite(nm, (round(cx - nm.width / 2), round(cy - nm.height / 2 + g.get("dy", 0))))
+    if glow_alpha > 0:
+        sh = Image.new("RGBA", base.size, tuple(glow) + (0,))
+        sh.putalpha(lay.getchannel("A").point(lambda v: v * glow_alpha // 255))
+        base.alpha_composite(sh.filter(ImageFilter.GaussianBlur(g.get("glow_blur", 6))))
+    base.alpha_composite(lay)
+
+
 def make_card(surah, surah_en, reciter, reciter_en, out, photo=None, theme=None, watermark=False, overlay_out=None,
-              layout=None):
+              layout=None, surah_n=None):
     """Layout follows the channel's approved design: 3 centered lines + round photo top-right.
     overlay_out: also save the text/photo/watermark layer alone (RGBA PNG) for animated-sky loops."""
     src = theme if isinstance(theme, Image.Image) else Image.open(theme or THEME)
@@ -128,7 +162,12 @@ def make_card(surah, surah_en, reciter, reciter_en, out, photo=None, theme=None,
     ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
     if layout:  # style layout: lines placed where the design asks, in the style's colour, light soft halo
         col, glow = tuple(layout.get("color", WHITE)), tuple(layout.get("glow", (255, 255, 255)))
+        sg = layout.get("surah_glyph") if surah_n else None
+        if sg:
+            draw_surah_glyph(ov, surah_n, sg, col, glow, int(layout.get("glow_alpha", 120)))
         for text, y, size in layout["lines"]:
+            if sg and "{surah}" in text:
+                continue
             draw_text_centered(ov, text.format(reciter=reciter, surah=surah), y, size, col, glow=glow,
                                cx=layout.get("cx"), glow_alpha=int(layout.get("glow_alpha", 120)))
     else:

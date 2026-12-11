@@ -28,8 +28,8 @@ OUT_STATE = ROOT / "state" / "shorts.json"
 W, H, FPS, XFADE = 1080, 1920, 30, 0.35
 WHITE = (255, 255, 255)
 _CH = json.loads((ROOT / "config" / "settings.json").read_text(encoding="utf-8")).get("channel", {})
-CHANNEL = _CH.get("handle", "@AlQuranKamel")             # change in config/settings.json -> channel
-CHANNEL_AR = _CH.get("name_ar", "قناة القرآن الكريم كاملاً")
+CHANNEL = _CH.get("handle", "@AlQuranAlSawti")          # change in config/settings.json -> channel
+CHANNEL_AR = _CH.get("name_ar", "القرآن الصوتي")
 WM_FONT = ROOT / "assets" / "wm.ttf"
 SUB_TEXT = "اشترك في القناة واستمع إلى القرآن كاملاً لجميع القرّاء"
 ZOOM = 0.08  # slow push-in over the whole Short (motion from the first frame)
@@ -359,9 +359,11 @@ def metadata(r, n, names, first=1, last=None, pname=None):
     ar_ = f"{first}" if first == last else f"{first}-{last}"
     rng = f" ({ar_})" if part else ""
     if pname:  # famous passage, e.g. آية الكرسي
-        title = f"{pname['ar']} | {r['name_ar']} | {pname['en']} – {r['name_en']} #shorts"
+        title = f"{pname['ar']} | {r['name_ar']} | {pname['en']} – {r['name_en']}"
     else:
-        title = f"سورة {s['ar']}{rng} | {r['name_ar']} | Surah {s['en']} – {r['name_en']} #shorts"
+        title = f"سورة {s['ar']}{rng} | {r['name_ar']} | Surah {s['en']} – {r['name_en']}"
+    # channel name before #shorts, only when the whole title still fits in 100 characters
+    title = f"{title} | {CHANNEL_AR} #shorts" if len(title) + len(CHANNEL_AR) + 12 <= 100 else f"{title} #shorts"
     ayat = " ".join(f"{shorts.AR[f'{n}:{a}'].rsplit(chr(160), 1)[0]} ﴿{a}﴾" for a in range(first, last + 1))
     tag_ar = s["ar"].replace(" ", "_")
     tag_en = s["en"].replace("-", "").replace(" ", "")
@@ -377,9 +379,9 @@ def metadata(r, n, names, first=1, last=None, pname=None):
         f"Sourate {fr}{(f' {ar_}' if part else '')} – récitation par Cheikh {r['name_en']}\n\n"
         f"{ayat}\n\n"
         f"{long_links(r, n)}"
-        f"🔔 اشترك ليصلك القرآن كاملاً بأصوات كبار القرّاء:\nhttps://www.youtube.com/{CHANNEL}?sub_confirmation=1\n\n"
+        f"🔔 اشترك في «{CHANNEL_AR}» — القرآن الكريم كاملاً بأصوات جميع القرّاء:\nhttps://www.youtube.com/{CHANNEL}?sub_confirmation=1\n\n"
         f"📺 القناة: https://www.youtube.com/{CHANNEL}\n\n"
-        f"#سورة_{tag_ar} #{rec_ar} #القرآن_الكريم #{tag_en} #{rec_en} #Quran #Shorts"
+        f"#سورة_{tag_ar} #{rec_ar} #القرآن_الكريم #القرآن_الصوتي #{tag_en} #{rec_en} #Quran #Shorts"
     )
     tags = [f"سورة {s['ar']}", s["ar"], r["name_ar"], "القرآن الكريم", "تلاوة خاشعة", f"Surah {s['en']}",
             s["en"], r["name_en"], "Quran", "Quran recitation", f"Sura {es}", f"Sourate {fr}", "Coran", "Corán",

@@ -6,6 +6,7 @@ Usage:
   python render.py video --loop loop.mp4 --audio 001.mp3 --out 001.mp4
 """
 import argparse
+import json
 import subprocess
 from pathlib import Path
 
@@ -16,6 +17,16 @@ if not features.check("raqm"):
     raise SystemExit("Pillow lacks libraqm: Arabic text would render broken. Install libraqm0/libfribidi0.")
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def channel_cfg():
+    """Channel identity (single source of truth: config/settings.json -> channel)."""
+    try:
+        c = json.loads((ROOT / "config" / "settings.json").read_text(encoding="utf-8")).get("channel", {})
+    except Exception:  # noqa: BLE001  (never break rendering over a missing/invalid settings file)
+        c = {}
+    return {"name_ar": c.get("name_ar") or "القرآن الصوتي", "name_en": c.get("name_en") or "Audio Quran",
+            "handle": c.get("handle") or "@AlQuranAlSawti"}
 THEME = ROOT / "assets" / "theme.jpg"
 FONT = ROOT / "assets" / "font.ttf"
 W, H = 1920, 1080
@@ -67,8 +78,10 @@ def circle_photo(path, d):
 WM_FONT = ROOT / "assets" / "wm.ttf"  # Tajawal Light (OFL)
 
 
-def draw_watermark(img, name="قناة القرآن الكريم كاملاً", handle="@AlQuranKamel", color=None, shadow_alpha=140):
+def draw_watermark(img, name=None, handle=None, color=None, shadow_alpha=140):
     """Channel name + handle, top-left; light weight, faint soft shadow, no box."""
+    ch = channel_cfg()
+    name, handle = name or ch["name_ar"], handle or ch["handle"]
     x0, y = 64, 56
     f1, f2 = ImageFont.truetype(str(WM_FONT), 40), ImageFont.truetype(str(WM_FONT), 30)
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))

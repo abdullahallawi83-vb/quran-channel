@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config" / "reciters.json"
 SETTINGS = ROOT / "config" / "settings.json"
 STATE = ROOT / "state" / "state.json"
+CH = render.channel_cfg()  # channel name / handle from config/settings.json -> channel
 STATS = ROOT / "state" / "stats.json"
 SURAHS = {s["n"]: s for s in json.loads((ROOT / "data" / "surahs.json").read_text(encoding="utf-8"))}
 MAX_ATTEMPTS = 3
@@ -261,7 +262,10 @@ def video_title(r, s, settings=None):
     prefix = ((settings or {}).get("title_prefix") or "").strip()
     prefix = prefix + " " if prefix else ""
     t = f"{prefix}سورة {s['ar']} الشيخ {r['name_ar']} - Surah {s['en']} – Sheikh {r['name_en']}"
-    return t if len(t) <= 100 else f"{prefix}سورة {s['ar']} الشيخ {r['name_ar']} - Surah {s['en']}"
+    if len(t) > 100:
+        t = f"{prefix}سورة {s['ar']} الشيخ {r['name_ar']} - Surah {s['en']}"
+    suf = f" | {CH['name_ar']}"  # channel name last: builds the brand in search, only when it fits in 100 chars
+    return t + suf if len(t) + len(suf) <= 100 else t
 
 
 QURAN = json.loads((ROOT / "data" / "quran_uthmani.json").read_text(encoding="utf-8"))
@@ -276,7 +280,8 @@ def _en_tag(x):
     return "#" + re.sub(r"[^A-Za-z0-9]", "", x)
 
 
-SUBSCRIBE_LINE = "🔔 اشترك لتصلك تلاوة كاملة يومياً لكل القرّاء: https://www.youtube.com/@AlQuranKamel?sub_confirmation=1"
+SUBSCRIBE_LINE = (f"🔔 اشترك في «{CH['name_ar']}» — القرآن الكريم كاملاً بأصوات جميع القرّاء، تلاوة جديدة يومياً: "
+                  f"https://www.youtube.com/{CH['handle']}?sub_confirmation=1")
 
 
 def subscribe_line(settings):
@@ -299,7 +304,7 @@ def video_description(r, s, playlist_id, settings):
     focus = "في أعظم سورة في القرآن الكريم (السبع المثاني)" if n == 1 else f"في آيات سورة {ar}"
     riw_ar, riw_en = r.get("riwayah_ar", "حفص عن عاصم"), r.get("riwayah_en", "Hafs 'an 'Asim")
     tags_ar = [_tag(f"سورة {ar}"), _tag(r["name_ar"]), "#القرآن_الكريم"]
-    all_ar = tags_ar + ["#تلاوة_خاشعة", _tag("الشيخ " + r["name_ar"]), "#تلاوة_هادئة",
+    all_ar = tags_ar + ["#القرآن_الصوتي", "#تلاوة_خاشعة", _tag("الشيخ " + r["name_ar"]), "#تلاوة_هادئة",
                         *[_tag(t) for t in r.get("tags_ar_extra", [])], "#قرآن"]
     all_en = [_en_tag("Surah" + en), _en_tag(r["name_en"]), "#Quran", "#HolyQuran", "#QuranRecitation",
               *[_en_tag(t) for t in r.get("tags_en_extra", [])], "#PeacefulQuran", "#Islam"]
@@ -322,6 +327,8 @@ def video_description(r, s, playlist_id, settings):
         "ليصلك كل جديد من تلاوات القرآن الكريم.",
         "Share this recitation to earn continuous rewards (Sadaqah Jariyah), and subscribe for more peaceful "
         "Quran recitations.",
+        f"📺 «{CH['name_ar']}»: القرآن الكريم كاملاً بأصوات جميع القرّاء | {CH['name_en']}: the complete Quran "
+        "in the voices of all reciters.",
         " ".join(all_ar),
         " ".join(all_en),
     ]
@@ -342,7 +349,7 @@ def video_description(r, s, playlist_id, settings):
 
 def video_tags(r, s):
     return ["القرآن الكريم", "قرآن", f"سورة {s['ar']}", r["name_ar"], f"الشيخ {r['name_ar']}",
-            "Quran", f"Surah {s['en']}", r["name_en"], "Quran recitation", "تلاوة"]
+            "Quran", f"Surah {s['en']}", r["name_en"], "Quran recitation", "تلاوة", CH["name_ar"], CH["name_en"]]
 
 
 # ---------------------------------------------------------------- build

@@ -127,7 +127,7 @@ def frame(bg, header, ar, en):
     total = len(ar_lines) * alh + 50 + len(en_lines) * elh
     y = block(img, ar_lines, far, (H - total) // 2 - 40, WHITE, alh, rtl)
     block(img, en_lines, fen, y + 50, SOFT, elh, {})
-    block(img, ["@AlQuranKamel"], ImageFont.truetype(str(EN_FONT), 40), H - 170, GOLD, 50, {})
+    block(img, [pipeline.CH["handle"]], ImageFont.truetype(str(EN_FONT), 40), H - 170, GOLD, 50, {})
     return np.asarray(img.convert("RGB"), dtype=np.float32)
 
 

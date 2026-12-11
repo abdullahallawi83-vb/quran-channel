@@ -83,18 +83,31 @@ def text_layer(header_top, header_main, ayah, end=False):
     for i, ln in enumerate(lines):
         line(ln, far, y + i * lh)
 
-    fw1 = ImageFont.truetype(str(WM_FONT), 46)
-    fw2 = ImageFont.truetype(str(WM_FONT), 36)
-    line(CHANNEL_AR, fw1, CH_Y, 235)
-    x = (W - dl.textlength(CHANNEL, font=fw2)) / 2
-    ds.text((x, CH_Y + 62), CHANNEL, font=fw2, fill=(0, 0, 0, 200))
-    dl.text((x, CH_Y + 62), CHANNEL, font=fw2, fill=WHITE + (215,))
-
     sh = sh.filter(ImageFilter.GaussianBlur(9))
     out = Image.alpha_composite(sh, lay)
+    out.alpha_composite(lockup())  # same logo | name / handle lockup as the long videos
     a = np.asarray(out, np.float32)
     al = a[..., 3:4] / 255
     return a[..., :3] * al, al
+
+
+_LOCKUP = None
+
+
+def lockup(scale=1.3):
+    """Channel lockup from the long videos (render.draw_watermark: logo | hairline | name over handle),
+    scaled for the vertical frame and centred at CH_Y. Name/handle/logo come from settings + assets."""
+    global _LOCKUP
+    if _LOCKUP is None:
+        import render
+        tmp = Image.new("RGBA", (1400, 300), (0, 0, 0, 0))
+        render.draw_watermark(tmp, pos=(20, 20))
+        box = tmp.getchannel("A").getbbox()
+        lk = tmp.crop(box)
+        lk = lk.resize((round(lk.width * scale), round(lk.height * scale)), Image.LANCZOS)
+        _LOCKUP = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        _LOCKUP.alpha_composite(lk, ((W - lk.width) // 2, CH_Y))
+    return _LOCKUP
 
 
 def sub_layer():

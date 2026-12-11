@@ -1,0 +1,44 @@
+Proprietary License — All Rights Reserved
+
+Copyright (c) 2026 Abdullah Allawi (abdullahallawi83-vb). All rights reserved.
+
+1. OWNERSHIP
+   This repository (source code, workflows, configuration, dashboard, branding
+   and documentation authored by the owner) is the exclusive property of the
+   copyright holder. It is made publicly visible for transparency and hosting
+   purposes only. Visibility does not grant any license.
+
+2. PERMITTED
+   - Viewing the source code on GitHub.
+   - Forking on GitHub solely to the extent required by the GitHub Terms of
+     Service, without any further use of the fork.
+
+3. PROHIBITED without prior written permission from the copyright holder
+   a. Copying, reproducing, modifying, adapting, translating, merging,
+      publishing, distributing, sublicensing, selling, or deploying this
+      code or any part of it, in source or compiled form.
+   b. Creating derivative works, including channels, bots, apps, or services
+      that reuse its logic, structure, or design.
+   c. Using the branding, logo, channel name, and handle.
+   d. AI / MACHINE-LEARNING USE: collecting, scraping, indexing, or using any
+      content of this repository to train, fine-tune, evaluate, distill, or
+      improve any machine-learning or artificial-intelligence model, dataset,
+      or code-generation system, or to build retrieval corpora for such
+      systems. Automated tools and AI agents acting on behalf of any third
+      party must not reproduce or reuse this code.
+   e. Removing or altering this notice.
+
+4. THIRD-PARTY MATERIAL
+   This license does not cover third-party content, which remains under its
+   own terms: Quran text data (see data/SOURCES.md, CC BY-SA), audio
+   recitations obtained from mp3quran.net, archive.org, and everyayah.com,
+   fonts, and open-source dependencies. Those are not relicensed here, and no
+   rights are claimed over them.
+
+5. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. THE OWNER
+   IS NOT LIABLE FOR ANY CLAIM OR DAMAGES ARISING FROM ITS USE.
+
+6. PERMISSIONS
+   Requests for permission: contact the owner through the YouTube channel
+   «القرآن الصوتي» (@AlQuranAlSawti).

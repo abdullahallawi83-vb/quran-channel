@@ -1,6 +1,34 @@
 {
  "published": [
   {
+   "key": "minshawi:17:23-24:1",
+   "reciter": "minshawi",
+   "surah": 17,
+   "video_id": "f39J7K3N5ss",
+   "privacy": "public",
+   "at": "2026-12-11T16:53:02+00:00",
+   "bg": {
+    "source": "pixabay",
+    "category": "nature",
+    "id": "pixabay-175000",
+    "credit": "nuwaus – Pixabay"
+   },
+   "bg_spec": null,
+   "first": 23,
+   "last": 24,
+   "seconds": 53.11,
+   "cues": [
+    0.0,
+    7.81,
+    12.2,
+    19.45,
+    26.95,
+    41.4,
+    45.78,
+    49.92
+   ]
+  },
+  {
    "key": "minshawi:39:53-54:1",
    "reciter": "minshawi",
    "surah": 39,

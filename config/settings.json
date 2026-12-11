@@ -1,5 +1,5 @@
 {
-  "daily_count": 30,
+  "daily_count": 8,
   "privacy": "public",
   "order": [],
   "description_footer": "",
@@ -18,7 +18,7 @@
     },
     "morning": {
       "image_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3AMUAZbhmUVhDK85FcPq0npg5aJ/hf_20261208_230354_a35e60fb-435d-4135-9862-858c58dc80a6.png",
-      "note": "Higgsfield sunrise image from the user's Haram photo; text on the right sky (2K upscale)",
+      "note": "Higgsfield sunrise image; clouds + warm sun rays from the low sun (birds dropped: too faint); photo circle top-right on the first surah",
       "layout": {
         "cx": 1180,
         "color": [
@@ -43,17 +43,33 @@
             205,
             92
           ]
-        ]
+        ],
+        "photo": {
+          "cx": 1590,
+          "cy": 228,
+          "d": 240,
+          "ring": 6
+        }
       },
       "effects": [
         "clouds",
-        "birds"
+        "rays"
       ],
       "fx": {
-        "birds": 6,
-        "near_birds": true,
-        "near_birds_count": 5,
-        "drift_px": 40
+        "drift_px": 40,
+        "rays_origin": [
+          230,
+          690
+        ],
+        "rays_n": 16,
+        "rays_reach": 1.0,
+        "rays_strength": 1.1,
+        "rays_sky_only": true,
+        "rays_color": [
+          95,
+          70,
+          30
+        ]
       }
     }
   },
@@ -66,7 +82,7 @@
     "handle": "@AlQuranAlSawti"
   },
   "shorts": {
-    "daily": 4,
+    "daily": 2,
     "reciter": "yasser-aldosari",
     "max_seconds": 180,
     "slots_utc": [

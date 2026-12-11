@@ -172,7 +172,7 @@ def fx_layers(bg_path, effects, cache_dir, opts=None):
     base = np.asarray(img, dtype=np.float32)
     nf = FPS * SECONDS
     rng = np.random.default_rng(11)
-    need_sky = "clouds" in effects or "birds" in effects
+    need_sky = "clouds" in effects or "birds" in effects or (opts.get("rays_sky_only") and "rays" in effects)
     m = _sky(img) if need_sky else None
     m3 = m[..., None] if m is not None else None
     drift = int(opts.get("drift_px", 40))
@@ -189,8 +189,12 @@ def fx_layers(bg_path, effects, cache_dir, opts=None):
     rays = None
     if "rays" in effects:
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-        ang = np.arctan2(yy + 200, xx + 200)
-        rays = (0.5 + 0.5 * np.sin(ang * 22)) ** 4 * np.exp(-np.hypot(xx, yy) / (W * 0.7)) * 0.5
+        ox, oy = opts.get("rays_origin", (-200, -200))          # default: shafts from the top-left corner
+        ang = np.arctan2(yy - oy, xx - ox)
+        rays = (0.5 + 0.5 * np.sin(ang * float(opts.get("rays_n", 22)))) ** 4 * \
+            np.exp(-np.hypot(xx - ox, yy - oy) / (W * float(opts.get("rays_reach", 0.7)))) * 0.5 * float(opts.get("rays_strength", 1.0))
+        if opts.get("rays_sky_only") and m is not None:     # light only through the sky, never over the crowd/Kaaba
+            rays = rays * m
 
     ffb = _ff(bg_out)
     ffn = _ff(fg_out, alpha=True) if near else None
@@ -211,7 +215,7 @@ def fx_layers(bg_path, effects, cache_dir, opts=None):
             fg_ = (fog[:, o1:o1 + W] * (1 - t) + fog[:, o2:o2 + W] * t)[..., None] * 0.38
             fr = fr * (1 - fg_) + 240 * fg_
         if rays is not None:
-            fr = fr + rays[..., None] * (0.6 + 0.4 * np.sin(2 * np.pi * 2 * t)) * np.array([60, 45, 20])
+            fr = fr + rays[..., None] * (0.6 + 0.4 * np.sin(2 * np.pi * 2 * t)) * np.array(opts.get("rays_color", [60, 45, 20]))
         if parts:
             lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
             for p in parts:

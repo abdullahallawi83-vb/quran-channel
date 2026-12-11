@@ -184,6 +184,11 @@ def mp3quran_candidates():
 
 
 def source_files(r):
+    if r.get("source") == "mp3quran" and not r.get("server"):  # resolve by name (same candidate list auto_queue uses)
+        c = next((c for c in mp3quran_candidates() if r["mp3q_match"] in c["name_ar"]), None)
+        if not c:
+            raise RuntimeError(f"mp3quran: no complete Hafs murattal found for {r['mp3q_match']}")
+        r = dict(r, server=c["server"], surah_list=c["surah_list"])
     if r.get("source") == "mp3quran":
         return {int(n): f"{r['server']}{int(n):03d}.mp3" for n in str(r["surah_list"]).split(",") if n.strip()}
     return archive_files(r["archive_id"])
@@ -202,7 +207,10 @@ def auto_queue(cfg, state, settings):
         return cfg
     for r in cfg:
         if r.get("status") == "approved":
-            r["status"] = "complete"
+            if r.pop("only_surahs", None):  # one-off picks done: the reciter's full campaign starts later, in turn
+                r["status"] = "new"
+            else:
+                r["status"] = "complete"
     waiting = [r for r in cfg if r.get("status") in (None, "new")]
     if waiting:
         waiting[0]["status"] = "approved"
@@ -459,6 +467,8 @@ def render_styled(style, s, r_name_ar, r_name_en, card, work, photo, theme, wm, 
 
 def build_video(r, s, raw_audio, work, basmala=None):
     photo, theme = reciter_assets(r["id"])
+    if r.get("photo_surah") and s["n"] != int(r["photo_surah"]):
+        photo = None  # photo only on the playlist's first video
     prefix = basmala if (basmala and r.get("add_basmala", True) and s["n"] not in (1, 9)) else None
     if prefix:  # many sources are inconsistent: some surahs include the basmala, some don't
         found, heard = render.has_basmala(raw_audio)
@@ -592,9 +602,19 @@ def publish_one(yt, r, n, state, settings, files):
         return bool(made) and upload_one(yt, r, n, state, settings, made)
 
 
+def _photo_missing(r, n):
+    """A reciter can require his photo on one surah (e.g. Al-Fatihah = playlist cover): hold it until the file exists."""
+    return bool(r.get("photo_surah")) and n == int(r["photo_surah"]) and reciter_assets(r["id"])[0] is None
+
+
 def next_surahs(r, state, order):
     rs = state["reciters"].get(r["id"], {}).get("surahs", {})
+    only = r.get("only_surahs")
     for n in order:
+        if only and n not in only:
+            continue
+        if _photo_missing(r, n):
+            continue
         e = rs.get(str(n), {})
         if e.get("status") in ("uploaded", "missing"):
             continue

@@ -1,21 +1,45 @@
 [
- {
-  "id": "yasser-aldosari",
-  "name_ar": "ياسر الدوسري",
-  "name_en": "Yasser Al-Dosari",
-  "archive_id": "Yasser_Aldosari_MP3_Quran",
-  "status": "approved",
-  "effect": true,
-  "density": 0.6,
-  "keep_copy": true,
-  "bio_ar": "إمام وخطيب المسجد الحرام",
-  "bio_en": "Imam of Masjid Al-Haram in Makkah",
-  "tags_ar_extra": [
-   "الحرم المكي"
-  ],
-  "tags_en_extra": [
-   "Makkah"
-  ],
-  "add_basmala": false
- }
+  {
+    "id": "yasser-aldosari",
+    "name_ar": "ياسر الدوسري",
+    "name_en": "Yasser Al-Dosari",
+    "archive_id": "Yasser_Aldosari_MP3_Quran",
+    "status": "approved",
+    "effect": true,
+    "density": 0.6,
+    "keep_copy": true,
+    "bio_ar": "إمام وخطيب المسجد الحرام",
+    "bio_en": "Imam of Masjid Al-Haram in Makkah",
+    "tags_ar_extra": [
+      "الحرم المكي"
+    ],
+    "tags_en_extra": [
+      "Makkah"
+    ],
+    "add_basmala": false
+  },
+  {
+    "id": "maher-almuaiqly",
+    "name_ar": "ماهر المعيقلي",
+    "name_en": "Maher Al-Muaiqly",
+    "source": "mp3quran",
+    "mp3q_match": "ماهر المعيقلي",
+    "status": "approved",
+    "only_surahs": [
+      1
+    ],
+    "photo_surah": 1,
+    "style": "morning",
+    "effect": true,
+    "density": 0.6,
+    "keep_copy": true,
+    "bio_ar": "إمام وخطيب المسجد الحرام",
+    "bio_en": "Imam of Masjid Al-Haram in Makkah",
+    "tags_ar_extra": [
+      "الحرم المكي"
+    ],
+    "tags_en_extra": [
+      "Makkah"
+    ]
+  }
 ]

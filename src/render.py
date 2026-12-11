@@ -135,7 +135,8 @@ def make_card(surah, surah_en, reciter, reciter_en, out, photo=None, theme=None,
         draw_text_centered(ov, f"سورة {surah}", 380, 110, WHITE)
 
     if photo:  # round photo with white ring; omitted entirely when no photo is provided
-        d, cx, cy, ring = 330, 1450, 255, 8
+        pl = (layout or {}).get("photo", {})
+        d, cx, cy, ring = pl.get("d", 330), pl.get("cx", 1450), pl.get("cy", 255), pl.get("ring", 8)
         border = Image.new("RGBA", img.size, (0, 0, 0, 0))
         ImageDraw.Draw(border).ellipse((cx - d // 2 - ring, cy - d // 2 - ring, cx + d // 2 + ring, cy + d // 2 + ring),
                                        fill=(255, 255, 255, 255))

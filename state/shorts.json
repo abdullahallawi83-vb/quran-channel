@@ -1,6 +1,29 @@
 {
  "published": [
   {
+   "key": "minshawi:33:56-56:1",
+   "reciter": "minshawi",
+   "surah": 33,
+   "video_id": "do2vG8iGR3I",
+   "privacy": "public",
+   "at": "2026-12-11T16:41:46+00:00",
+   "bg": {
+    "source": "pixabay",
+    "category": "nature",
+    "id": "pixabay-37088",
+    "credit": "Ronin_Studio_Munich – Pixabay"
+   },
+   "bg_spec": null,
+   "first": 56,
+   "last": 56,
+   "seconds": 18.65,
+   "cues": [
+    0.0,
+    7.03,
+    14.84
+   ]
+  },
+  {
    "key": "husary:13:28-28:1",
    "reciter": "husary",
    "surah": 13,

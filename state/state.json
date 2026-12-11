@@ -1050,28 +1050,24 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-11T11:00:07+00:00",
+  "at": "2026-12-11T11:00:09+00:00",
+  "start": "2026-12-11T10:10:43+00:00",
   "mode": "daily",
-  "published": 0
+  "published": 0,
+  "items": [],
+  "failed": [],
+  "notes": [
+   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم.",
+   "فيديوهات مكررة على القناة: سورة الإخلاص: 0OFdnhjctLc, Mw5_UZqoUlU; سورة الفاتحة: N__-M_ZISn4, Vqn_svG4pg8"
+  ],
+  "error": null,
+  "stopped": "limit"
  },
  "previews": [],
  "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
-  "47708386343": {
-   "at": "2026-12-06T23:00:05+00:00",
-   "start": "2026-12-06T22:10:52+00:00",
-   "mode": "daily",
-   "published": 0,
-   "items": [],
-   "failed": [],
-   "notes": [
-    "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-   ],
-   "error": null,
-   "stopped": "limit"
-  },
   "47723749183": {
    "at": "2026-12-07T00:39:55+00:00",
    "start": "2026-12-07T00:39:09+00:00",
@@ -1758,6 +1754,20 @@
   "48754102886": {
    "at": "2026-12-11T09:27:44+00:00",
    "start": "2026-12-11T09:27:08+00:00",
+   "mode": "daily",
+   "published": 0,
+   "items": [],
+   "failed": [],
+   "notes": [
+    "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم.",
+    "فيديوهات مكررة على القناة: سورة الإخلاص: 0OFdnhjctLc, Mw5_UZqoUlU; سورة الفاتحة: N__-M_ZISn4, Vqn_svG4pg8"
+   ],
+   "error": null,
+   "stopped": "limit"
+  },
+  "48761029417": {
+   "at": "2026-12-11T11:00:09+00:00",
+   "start": "2026-12-11T10:10:43+00:00",
    "mode": "daily",
    "published": 0,
    "items": [],

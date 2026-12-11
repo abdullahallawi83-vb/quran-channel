@@ -1,6 +1,35 @@
 {
  "published": [
   {
+   "key": "abdulbasit:94:1",
+   "reciter": "abdulbasit",
+   "surah": 94,
+   "video_id": "3EiWuqWSkx0",
+   "privacy": "public",
+   "at": "2026-12-11T16:47:27+00:00",
+   "bg": {
+    "source": "pixabay",
+    "category": "nature",
+    "id": "pixabay-83375",
+    "credit": "Kililla – Pixabay"
+   },
+   "bg_spec": null,
+   "first": 1,
+   "last": null,
+   "seconds": 38.45,
+   "cues": [
+    0.0,
+    3.92,
+    7.5,
+    12.1,
+    17.82,
+    21.47,
+    26.23,
+    30.59,
+    35.24
+   ]
+  },
+  {
    "key": "yasser-aldosari:2:186-186:1",
    "reciter": "yasser-aldosari",
    "surah": 2,

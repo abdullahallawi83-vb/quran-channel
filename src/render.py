@@ -78,21 +78,41 @@ def circle_photo(path, d):
 WM_FONT = ROOT / "assets" / "wm.ttf"  # Tajawal Light (OFL)
 
 
+LOGO_SYMBOL = ROOT / "assets" / "logo_symbol.png"  # app logo, symbol only (white, transparent)
+
+
 def draw_watermark(img, name=None, handle=None, color=None, shadow_alpha=140):
-    """Channel name + handle, top-left; light weight, faint soft shadow, no box."""
+    """Top-left lockup: hollow app-logo symbol | hairline | channel name over handle.
+    The logo is as tall as the two text lines together; it takes the text colour (reciter style)."""
     ch = channel_cfg()
     name, handle = name or ch["name_ar"], handle or ch["handle"]
-    x0, y = 64, 56
+    x0, y0, gap, hair = 64, 56, 22, 2
     f1, f2 = ImageFont.truetype(str(WM_FONT), 40), ImageFont.truetype(str(WM_FONT), 30)
-    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    col = (255, 255, 255) if color is None else tuple(color)
+    sh_col, sh_a = ((0, 0, 0), 170) if color is None else ((255, 255, 255), shadow_alpha)
+    # measure the two text lines
+    rows, y = [], y0
     for text, font, d, lang in ((name, f1, "rtl", "ar"), (handle, f2, "ltr", "en")):
         l, t, r, b = font.getbbox(text, direction=d, language=lang)
-        styles = ((shadow, (0, 0, 0, 170), 1), (layer, (255, 255, 255, 240), 0)) if color is None else \
-            ((shadow, (255, 255, 255, shadow_alpha), 1), (layer, tuple(color) + (235,), 0))
-        for lay, fill, off in styles:
-            ImageDraw.Draw(lay).text((x0 - l + off, y - t + off), text, font=font, fill=fill, direction=d, language=lang)
+        rows.append((text, font, d, lang, l, t, y))
         y += (b - t) + 12
+    block_h = y - 12 - y0
+    # logo: height = both lines
+    sym = Image.open(LOGO_SYMBOL).convert("RGBA")
+    lw = round(sym.width * block_h / sym.height)
+    mask = sym.getchannel("A").resize((lw, block_h), Image.LANCZOS)
+    xs = x0 + lw + gap                 # hairline x
+    xt = xs + hair + gap               # text start x
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    for lay, fill, off, a_logo in ((shadow, sh_col + (sh_a,), 1, sh_a), (layer, col + (235,), 0, 235)):
+        lg = Image.new("RGBA", (lw, block_h), fill[:3] + (0,))
+        lg.putalpha(mask.point(lambda v, a=a_logo: v * a // 255))
+        lay.alpha_composite(lg, (x0 + off, y0 + off))
+        ImageDraw.Draw(lay).rectangle((xs + off, y0 - 2 + off, xs + hair - 1 + off, y0 + block_h + 2 + off),
+                                      fill=fill[:3] + (int(fill[3] * 0.38),))
+        for text, font, d, lang, l, t, yy in rows:
+            ImageDraw.Draw(lay).text((xt - l + off, yy - t + off), text, font=font, fill=fill, direction=d, language=lang)
     img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(4)))
     img.alpha_composite(layer)
 

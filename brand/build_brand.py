@@ -55,7 +55,7 @@ def banner(out, W=2560, H=1440):
     t2 = CH["name_en"].upper()
     b2 = f2.getbbox(t2)
     f3 = ImageFont.truetype(str(ROOT / "assets" / "font.ttf"), 40)
-    t3 = "القرآن الكريم كاملاً بأصوات جميع القرّاء"
+    t3 = "تلاوات القرآن الكريم بأصوات جميع القرّاء"
     b3 = f3.getbbox(t3, **RTL)
     f4 = ImageFont.truetype(str(ROOT / "assets" / "garamond.ttf"), 40)
     b4 = f4.getbbox(CH["handle"])

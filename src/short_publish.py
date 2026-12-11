@@ -340,7 +340,7 @@ def long_links(r, n):
         if v.get("video_id") and v.get("status") == "uploaded" and pub <= pipeline.now():
             out += f"🎧 سورة {s_['ar']} كاملة بصوت الشيخ {r['name_ar']}:\nhttps://youtu.be/{v['video_id']}\n\n"
         if rs.get("playlist_id"):
-            out += f"📖 تلاوات الشيخ {r['name_ar']} للقرآن كاملاً:\nhttps://www.youtube.com/playlist?list={rs['playlist_id']}\n\n"
+            out += f"📖 تلاوات الشيخ {r['name_ar']} للقرآن الكريم:\nhttps://www.youtube.com/playlist?list={rs['playlist_id']}\n\n"
         return out
     except Exception as e:  # noqa: BLE001
         log(f"long links skipped: {e}")
@@ -392,7 +392,7 @@ def metadata(r, n, names, first=1, last=None, pname=None):
         f"Sourate {fr}{(f' {ar_}' if part else '')} – récitation par Cheikh {r['name_en']}\n\n"
         f"{ayat}\n\n"
         f"{long_links(r, n)}"
-        f"🔔 اشترك في «{CHANNEL_AR}» — القرآن الكريم كاملاً بأصوات جميع القرّاء:\nhttps://www.youtube.com/{CHANNEL}?sub_confirmation=1\n\n"
+        f"🔔 اشترك في «{CHANNEL_AR}» — تلاوات القرآن الكريم بأصوات جميع القرّاء:\nhttps://www.youtube.com/{CHANNEL}?sub_confirmation=1\n\n"
         f"📺 القناة: https://www.youtube.com/{CHANNEL}\n\n"
         f"#سورة_{tag_ar} #{rec_ar} #القرآن_الكريم #القرآن_الصوتي #{tag_en} #{rec_en} #Quran #Shorts"
     )

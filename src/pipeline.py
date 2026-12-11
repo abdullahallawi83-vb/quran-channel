@@ -262,7 +262,7 @@ def reciter_assets(rid):
 
 
 def playlist_title(r):
-    return f"القرآن الكريم كاملاً الشيخ {r['name_ar']} - Full Quran – Sheikh {r['name_en']}"
+    return f"الشيخ {r['name_ar']} – تلاوة القرآن الكريم | Sheikh {r['name_en']} – Full Quran"  # new playlists only
 
 
 def video_title(r, s, settings=None):
@@ -288,7 +288,7 @@ def _en_tag(x):
     return "#" + re.sub(r"[^A-Za-z0-9]", "", x)
 
 
-SUBSCRIBE_LINE = (f"🔔 اشترك في «{CH['name_ar']}» — القرآن الكريم كاملاً بأصوات جميع القرّاء، تلاوة جديدة يومياً: "
+SUBSCRIBE_LINE = (f"🔔 اشترك في «{CH['name_ar']}» — تلاوات القرآن الكريم بأصوات جميع القرّاء، تلاوة جديدة يومياً: "
                   f"https://www.youtube.com/{CH['handle']}?sub_confirmation=1")
 
 
@@ -335,7 +335,7 @@ def video_description(r, s, playlist_id, settings):
         "ليصلك كل جديد من تلاوات القرآن الكريم.",
         "Share this recitation to earn continuous rewards (Sadaqah Jariyah), and subscribe for more peaceful "
         "Quran recitations.",
-        f"📺 «{CH['name_ar']}»: القرآن الكريم كاملاً بأصوات جميع القرّاء | {CH['name_en']}: the complete Quran "
+        f"📺 «{CH['name_ar']}»: تلاوات القرآن الكريم بأصوات جميع القرّاء | {CH['name_en']}: the complete Quran "
         "in the voices of all reciters.",
         " ".join(all_ar),
         " ".join(all_en),

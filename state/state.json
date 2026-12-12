@@ -962,7 +962,9 @@
      "meta_v": "a9e53cae",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-093-Ad-Duha.mp4"
     },
-    "94": {},
+    "94": {
+     "attempts": 1
+    },
     "95": {},
     "96": {},
     "97": {},
@@ -1131,8 +1133,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-12T03:00:56+00:00",
-  "text": "رفع سورة الضحى إلى يوتيوب"
+  "at": "2026-12-12T03:01:06+00:00",
+  "text": "رفع سورة الشرح إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

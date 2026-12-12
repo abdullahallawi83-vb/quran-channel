@@ -951,7 +951,9 @@
      "meta_v": "a9e53cae",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-092-Al-Layl.mp4"
     },
-    "93": {},
+    "93": {
+     "attempts": 1
+    },
     "94": {},
     "95": {},
     "96": {},
@@ -1121,8 +1123,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-12T03:00:46+00:00",
-  "text": "رفع سورة الليل إلى يوتيوب"
+  "at": "2026-12-12T03:00:56+00:00",
+  "text": "رفع سورة الضحى إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

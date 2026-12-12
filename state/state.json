@@ -929,7 +929,9 @@
      "meta_v": "a9e53cae",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-090-Al-Balad.mp4"
     },
-    "91": {},
+    "91": {
+     "attempts": 1
+    },
     "92": {},
     "93": {},
     "94": {},
@@ -1101,8 +1103,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-12T03:00:24+00:00",
-  "text": "رفع سورة البلد إلى يوتيوب"
+  "at": "2026-12-12T03:00:33+00:00",
+  "text": "رفع سورة الشمس إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

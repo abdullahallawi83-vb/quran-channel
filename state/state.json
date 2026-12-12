@@ -940,7 +940,9 @@
      "meta_v": "a9e53cae",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-091-Ash-Shams.mp4"
     },
-    "92": {},
+    "92": {
+     "attempts": 1
+    },
     "93": {},
     "94": {},
     "95": {},
@@ -1111,8 +1113,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-12T03:00:33+00:00",
-  "text": "رفع سورة الشمس إلى يوتيوب"
+  "at": "2026-12-12T03:00:46+00:00",
+  "text": "رفع سورة الليل إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

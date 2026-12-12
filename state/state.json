@@ -974,7 +974,15 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-094-Ash-Sharh.mp4"
     },
     "95": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "GU-sphsOXtA",
+     "at": "2026-12-12T03:01:18+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 36,
+     "meta_v": "a9e53cae",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-095-At-Tin.mp4"
     },
     "96": {},
     "97": {},
@@ -1910,7 +1918,7 @@
    {
     "r": "yasser-aldosari",
     "n": 95,
-    "st": "ready"
+    "st": "uploaded"
    }
   ]
  }

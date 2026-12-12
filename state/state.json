@@ -1136,24 +1136,12 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-11T23:00:04+00:00",
-  "start": "2026-12-11T22:10:47+00:00",
+  "at": "2026-12-12T03:01:26+00:00",
   "mode": "daily",
-  "published": 0,
-  "items": [],
-  "failed": [],
-  "notes": [
-   "الشورتس مؤجلة: حد يوتيوب أوقف سور الختمة في هذا التشغيل",
-   "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-  ],
-  "error": null,
-  "stopped": "limit"
+  "published": 8
  },
  "previews": [],
- "now": {
-  "at": "2026-12-12T03:01:16+00:00",
-  "text": "رفع سورة التين إلى يوتيوب"
- },
+ "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
@@ -1877,49 +1865,5 @@
    "stopped": "limit"
   }
  },
- "prep": {
-  "publish_at": "2026-12-12T03:00:00+00:00",
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 89,
-    "st": "uploaded"
-   },
-   {
-    "r": "maher-almuaiqly",
-    "n": 1,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 90,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 91,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 92,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 93,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 94,
-    "st": "uploaded"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 95,
-    "st": "uploaded"
-   }
-  ]
- }
+ "prep": null
 }

@@ -939,11 +939,18 @@
    "surahs": {
     "1": {
      "attempts": 2,
-     "status": "error",
-     "error": "No module named 'cv2'",
-     "at": "2026-12-11T18:11:28+00:00"
+     "status": "uploaded",
+     "error": null,
+     "at": "2026-12-12T03:00:15+00:00",
+     "video_id": "kEoHt-xxQ3E",
+     "basmala_added": false,
+     "duration": 38,
+     "meta_v": "a9e53cae",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-maher-almuaiqly/maher-almuaiqly-001-Al-Fatihah.mp4"
     }
-   }
+   },
+   "playlist_id": "PLDxje2PqPE4o",
+   "playlist_ordered": true
   }
  },
  "alerts": [
@@ -1821,7 +1828,7 @@
    {
     "r": "maher-almuaiqly",
     "n": 1,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",

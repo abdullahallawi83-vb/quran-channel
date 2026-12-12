@@ -1136,54 +1136,15 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-12T03:01:27+00:00",
-  "start": "2026-12-12T02:10:41+00:00",
+  "at": "2026-12-12T03:44:57+00:00",
+  "start": "2026-12-12T03:44:56+00:00",
   "mode": "daily",
-  "published": 8,
-  "items": [
-   {
-    "r": "yasser-aldosari",
-    "n": 89,
-    "v": "MfdNLogN-8o"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 90,
-    "v": "2fQxKmcDLr8"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 91,
-    "v": "-GqqPovOCJI"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 92,
-    "v": "LRRtYt8-qic"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 93,
-    "v": "wTPwGeixndo"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 94,
-    "v": "bYFcocSSEUg"
-   },
-   {
-    "r": "yasser-aldosari",
-    "n": 95,
-    "v": "GU-sphsOXtA"
-   },
-   {
-    "r": "maher-almuaiqly",
-    "n": 1,
-    "v": "kEoHt-xxQ3E"
-   }
-  ],
+  "published": 0,
+  "items": [],
   "failed": [],
-  "notes": [],
+  "notes": [
+   "اكتمل العدد اليومي (8 خلال آخر 24 ساعة) — لا نشر في هذا التشغيل"
+  ],
   "error": null,
   "stopped": null
  },
@@ -1192,17 +1153,6 @@
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
-  "47830309490": {
-   "at": "2026-12-07T13:25:31+00:00",
-   "start": "2026-12-07T13:25:29+00:00",
-   "mode": "stats",
-   "published": 0,
-   "items": [],
-   "failed": [],
-   "notes": [],
-   "error": null,
-   "stopped": null
-  },
   "47838633601": {
    "at": "2026-12-07T15:00:04+00:00",
    "start": "2026-12-07T14:10:48+00:00",
@@ -1947,6 +1897,19 @@
    ],
    "failed": [],
    "notes": [],
+   "error": null,
+   "stopped": null
+  },
+  "48926779601": {
+   "at": "2026-12-12T03:44:57+00:00",
+   "start": "2026-12-12T03:44:56+00:00",
+   "mode": "daily",
+   "published": 0,
+   "items": [],
+   "failed": [],
+   "notes": [
+    "اكتمل العدد اليومي (8 خلال آخر 24 ساعة) — لا نشر في هذا التشغيل"
+   ],
    "error": null,
    "stopped": null
   }

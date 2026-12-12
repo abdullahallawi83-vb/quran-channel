@@ -1136,28 +1136,62 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-12T03:01:26+00:00",
+  "at": "2026-12-12T03:01:27+00:00",
+  "start": "2026-12-12T02:10:41+00:00",
   "mode": "daily",
-  "published": 8
+  "published": 8,
+  "items": [
+   {
+    "r": "yasser-aldosari",
+    "n": 89,
+    "v": "MfdNLogN-8o"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 90,
+    "v": "2fQxKmcDLr8"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 91,
+    "v": "-GqqPovOCJI"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 92,
+    "v": "LRRtYt8-qic"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 93,
+    "v": "wTPwGeixndo"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 94,
+    "v": "bYFcocSSEUg"
+   },
+   {
+    "r": "yasser-aldosari",
+    "n": 95,
+    "v": "GU-sphsOXtA"
+   },
+   {
+    "r": "maher-almuaiqly",
+    "n": 1,
+    "v": "kEoHt-xxQ3E"
+   }
+  ],
+  "failed": [],
+  "notes": [],
+  "error": null,
+  "stopped": null
  },
  "previews": [],
  "now": null,
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
-  "47816541134": {
-   "at": "2026-12-07T12:07:13+00:00",
-   "start": "2026-12-07T12:06:27+00:00",
-   "mode": "daily",
-   "published": 0,
-   "items": [],
-   "failed": [],
-   "notes": [
-    "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-   ],
-   "error": null,
-   "stopped": "limit"
-  },
   "47830309490": {
    "at": "2026-12-07T13:25:31+00:00",
    "start": "2026-12-07T13:25:29+00:00",
@@ -1863,6 +1897,58 @@
    ],
    "error": null,
    "stopped": "limit"
+  },
+  "48917472433": {
+   "at": "2026-12-12T03:01:27+00:00",
+   "start": "2026-12-12T02:10:41+00:00",
+   "mode": "daily",
+   "published": 8,
+   "items": [
+    {
+     "r": "yasser-aldosari",
+     "n": 89,
+     "v": "MfdNLogN-8o"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 90,
+     "v": "2fQxKmcDLr8"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 91,
+     "v": "-GqqPovOCJI"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 92,
+     "v": "LRRtYt8-qic"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 93,
+     "v": "wTPwGeixndo"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 94,
+     "v": "bYFcocSSEUg"
+    },
+    {
+     "r": "yasser-aldosari",
+     "n": 95,
+     "v": "GU-sphsOXtA"
+    },
+    {
+     "r": "maher-almuaiqly",
+     "n": 1,
+     "v": "kEoHt-xxQ3E"
+    }
+   ],
+   "failed": [],
+   "notes": [],
+   "error": null,
+   "stopped": null
   }
  },
  "prep": null

@@ -918,7 +918,9 @@
      "meta_v": "a9e53cae",
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-089-Al-Fajr.mp4"
     },
-    "90": {},
+    "90": {
+     "attempts": 1
+    },
     "91": {},
     "92": {},
     "93": {},
@@ -1091,8 +1093,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-12T03:00:12+00:00",
-  "text": "رفع سورة الفاتحة إلى يوتيوب"
+  "at": "2026-12-12T03:00:24+00:00",
+  "text": "رفع سورة البلد إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

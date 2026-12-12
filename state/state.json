@@ -938,7 +938,7 @@
   "maher-almuaiqly": {
    "surahs": {
     "1": {
-     "attempts": 1,
+     "attempts": 2,
      "status": "error",
      "error": "No module named 'cv2'",
      "at": "2026-12-11T18:11:28+00:00"
@@ -1084,8 +1084,8 @@
  },
  "previews": [],
  "now": {
-  "at": "2026-12-12T03:00:01+00:00",
-  "text": "رفع سورة الفجر إلى يوتيوب"
+  "at": "2026-12-12T03:00:12+00:00",
+  "text": "رفع سورة الفاتحة إلى يوتيوب"
  },
  "delete_queue": [],
  "replace_queue": [],

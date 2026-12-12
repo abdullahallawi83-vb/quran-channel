@@ -908,7 +908,15 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-088-Al-Ghashiyah.mp4"
     },
     "89": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "MfdNLogN-8o",
+     "at": "2026-12-12T03:00:04+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 170,
+     "meta_v": "a9e53cae",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-089-Al-Fajr.mp4"
     },
     "90": {},
     "91": {},
@@ -1808,7 +1816,7 @@
    {
     "r": "yasser-aldosari",
     "n": 89,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "maher-almuaiqly",

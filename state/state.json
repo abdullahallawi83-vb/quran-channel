@@ -1136,8 +1136,8 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-12T06:10:50+00:00",
-  "start": "2026-12-12T06:10:48+00:00",
+  "at": "2026-12-12T07:15:33+00:00",
+  "start": "2026-12-12T07:15:32+00:00",
   "mode": "daily",
   "published": 0,
   "items": [],
@@ -1153,70 +1153,6 @@
  "delete_queue": [],
  "replace_queue": [],
  "runs": {
-  "47887389401": {
-   "at": "2026-12-07T19:02:56+00:00",
-   "start": "2026-12-07T18:10:38+00:00",
-   "mode": "daily",
-   "published": 10,
-   "items": [
-    {
-     "r": "yasser-aldosari",
-     "n": 51,
-     "v": "wCLwvh0niUA"
-    },
-    {
-     "r": "yasser-aldosari",
-     "n": 52,
-     "v": "YyzaBXPPVj4"
-    },
-    {
-     "r": "yasser-aldosari",
-     "n": 53,
-     "v": "IyPDUEqsG_s"
-    },
-    {
-     "r": "yasser-aldosari",
-     "n": 54,
-     "v": "Fu4s7r4cPGs"
-    },
-    {
-     "r": "yasser-aldosari",
-     "n": 55,
-     "v": "QsMGVqSrP7U"
-    },
-    {
-     "r": "yasser-aldosari",
-     "n": 56,
-     "v": "ioEv62P4-U0"
-    },
-    {
-     "r": "yasser-aldosari",
-     "n": 57,
-     "v": "07Vi29Wr0y4"
-    },
-    {
-     "r": "yasser-aldosari",
-     "n": 58,
-     "v": "JS9rx0GcoIk"
-    },
-    {
-     "r": "yasser-aldosari",
-     "n": 59,
-     "v": "R18MeIXZJ5k"
-    },
-    {
-     "r": "yasser-aldosari",
-     "n": 60,
-     "v": "l2o0YJwfB_Y"
-    }
-   ],
-   "failed": [],
-   "notes": [
-    "وصلت القناة لحد الرفع اليومي في يوتيوب (YouTube daily upload limit reached)؛ يكمل النظام تلقائياً في التشغيل القادم."
-   ],
-   "error": null,
-   "stopped": "limit_partial"
-  },
   "47931057692": {
    "at": "2026-12-07T23:00:05+00:00",
    "start": "2026-12-07T22:10:56+00:00",
@@ -1903,6 +1839,19 @@
   "48940086027": {
    "at": "2026-12-12T06:10:50+00:00",
    "start": "2026-12-12T06:10:48+00:00",
+   "mode": "daily",
+   "published": 0,
+   "items": [],
+   "failed": [],
+   "notes": [
+    "اكتمل العدد اليومي (8 خلال آخر 24 ساعة) — لا نشر في هذا التشغيل"
+   ],
+   "error": null,
+   "stopped": null
+  },
+  "48945883023": {
+   "at": "2026-12-12T07:15:33+00:00",
+   "start": "2026-12-12T07:15:32+00:00",
    "mode": "daily",
    "published": 0,
    "items": [],

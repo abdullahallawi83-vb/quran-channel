@@ -930,7 +930,15 @@
      "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-090-Al-Balad.mp4"
     },
     "91": {
-     "attempts": 1
+     "attempts": 1,
+     "status": "uploaded",
+     "video_id": "-GqqPovOCJI",
+     "at": "2026-12-12T03:00:36+00:00",
+     "error": null,
+     "basmala_added": false,
+     "duration": 60,
+     "meta_v": "a9e53cae",
+     "copy_url": "https://github.com/abdullahallawi83-vb/quran-channel/releases/download/reciter-yasser-aldosari/yasser-aldosari-091-Ash-Shams.mp4"
     },
     "92": {},
     "93": {},
@@ -1850,7 +1858,7 @@
    {
     "r": "yasser-aldosari",
     "n": 91,
-    "st": "ready"
+    "st": "uploaded"
    },
    {
     "r": "yasser-aldosari",
